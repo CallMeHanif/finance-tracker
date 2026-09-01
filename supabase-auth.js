@@ -44,6 +44,63 @@
         return document.getElementById(id);
     }
 
+    function cleanAuthCallbackUrl() {
+        const url =
+            new URL(window.location.href);
+
+        const authParams = [
+            'code',
+            'access_token',
+            'refresh_token',
+            'expires_in',
+            'expires_at',
+            'token_type',
+            'type',
+            'token',
+            'token_hash',
+            'error',
+            'error_code',
+            'error_description'
+        ];
+
+        let changed = false;
+
+        authParams.forEach(param => {
+            if (url.searchParams.has(param)) {
+                url.searchParams.delete(param);
+                changed = true;
+            }
+        });
+
+        if (
+            url.hash &&
+            (
+                url.hash.includes(
+                    'access_token='
+                ) ||
+                url.hash.includes(
+                    'refresh_token='
+                ) ||
+                url.hash.includes(
+                    'error='
+                )
+            )
+        ) {
+            url.hash = '';
+            changed = true;
+        }
+
+        if (!changed) {
+            return;
+        }
+
+        window.history.replaceState(
+            {},
+            document.title,
+            `${url.pathname}${url.search}${url.hash}`
+        );
+    }
+
     function setButtonBusy(button, busy, busyLabel, idleLabel) {
         if (!button) return;
         button.disabled = Boolean(busy);
@@ -56,7 +113,6 @@
         const element = getElement('authMessage');
         if (!element) return;
 
-        // Login & Register tetap clean: hanya error yang ditampilkan.
         if ((currentMode === 'login' || currentMode === 'register') && type !== 'error') {
             element.classList.add('hidden');
             element.textContent = '';
@@ -153,20 +209,103 @@
     }
 
 
-    function hideStartupLoader() {
-        const loader = getElement('startupLoader');
-        if (!loader || loader.dataset.closed === '1') return;
+        function hideStartupLoader() {
+        const loader =
+            getElement('startupLoader');
 
-        loader.dataset.closed = '1';
+        if (
+            !loader ||
+            loader.dataset.closed === '1'
+        ) {
+            return;
+        }
 
-        const elapsed = performance.now() - startupLoaderShownAt;
-        const remaining = Math.max(0, startupLoaderMinimumMs - elapsed);
+        const transitionToken =
+            String(
+                (
+                    Number(
+                        loader.dataset
+                            .transitionToken
+                    ) || 0
+                ) + 1
+            );
+
+        loader.dataset.transitionToken =
+            transitionToken;
+
+        const elapsed =
+            performance.now() -
+            startupLoaderShownAt;
+
+        const remaining =
+            Math.max(
+                0,
+                startupLoaderMinimumMs -
+                elapsed
+            );
 
         window.setTimeout(() => {
-            loader.classList.add('startup-loader-leave');
-            window.setTimeout(() => loader.classList.add('hidden'), 220);
+
+            if (
+                loader.dataset
+                    .transitionToken !==
+                transitionToken
+            ) {
+                return;
+            }
+
+            loader.classList.add(
+                'startup-loader-leave'
+            );
+
+            window.setTimeout(() => {
+
+                if (
+                    loader.dataset
+                        .transitionToken !==
+                    transitionToken
+                ) {
+                    return;
+                }
+
+                loader.classList.add(
+                    'hidden'
+                );
+
+                loader.dataset.closed =
+                    '1';
+
+            }, 220);
+
         }, remaining);
     }
+
+    function showStartupLoader() {
+    const loader =
+        getElement('startupLoader');
+
+    if (!loader) return;
+
+    const transitionToken =
+        String(
+            (
+                Number(
+                    loader.dataset
+                        .transitionToken
+                ) || 0
+            ) + 1
+        );
+
+    loader.dataset.transitionToken =
+        transitionToken;
+
+    loader.dataset.closed = '0';
+
+    loader.classList.remove(
+        'hidden',
+        'startup-loader-leave'
+    );
+}
 
     function showGate() {
         const gate = getElement('authGate');
@@ -232,11 +371,22 @@
     }
 
     function resolveVaultPasswordWaiters(password) {
-        const cleanPassword = String(password || '');
-        if (!cleanPassword || !vaultPasswordWaiters.length) return;
+        const cleanPassword =
+            String(password || '');
 
-        const waiters = vaultPasswordWaiters;
+        if (
+            !cleanPassword ||
+            !vaultPasswordWaiters.length
+        ) {
+            return;
+        }
+
+        const waiters =
+            vaultPasswordWaiters;
+
         vaultPasswordWaiters = [];
+
+        showStartupLoader();
 
         waiters.forEach(resolve => {
             try {
@@ -246,10 +396,14 @@
     }
 
     async function waitForVaultPassword(message = 'Masukkan password untuk membuka data ARAH.') {
-        if (pendingVaultPassword) return pendingVaultPassword;
+        if (pendingVaultPassword) {
+        return pendingVaultPassword;
+}
 
         showGate();
         showMode('login');
+
+        hideStartupLoader();
 
         const emailInput = getElement('authLoginEmail');
         const passwordInput = getElement('authLoginPassword');
@@ -265,8 +419,6 @@
             window.setTimeout(() => passwordInput.focus(), 50);
         }
 
-        // Tidak perlu banner informasi Vault di halaman login.
-        // Error tetap ditampilkan lewat authMessage seperti biasa.
         showMessage('');
 
         return new Promise(resolve => {
@@ -278,10 +430,6 @@
         const cleanPassword = String(password || '');
         const cleanEmail = String(email || '').trim();
 
-        // Penting: simpan password SEBELUM signInWithPassword dipanggil.
-        // Supabase dapat memicu SIGNED_IN sebelum promise signIn selesai.
-        // Tanpa ini, loader data bisa berjalan lebih dulu dan Vault mengira
-        // password tidak tersedia.
         pendingVaultPassword = cleanPassword;
 
         const { data, error } = await client.auth.signInWithPassword({
@@ -325,7 +473,6 @@
         if (error) throw error;
 
         if (data?.session) {
-            // Sama seperti login: hanya disimpan sementara di RAM.
             pendingVaultPassword = String(password || '');
             resolveAuthenticated(data.session);
             return { requiresEmailConfirmation: false };
@@ -344,16 +491,59 @@
     }
 
     async function signOut() {
-        const { error } = await client.auth.signOut();
-        if (error) {
-            alert(friendlyAuthError(error));
-            return;
+        let signOutError = null;
+
+        try {
+
+            const { error } =
+                await client.auth.signOut({
+                    scope: 'local'
+                });
+
+            signOutError = error || null;
+        } catch (error) {
+            signOutError = error;
         }
 
         currentSession = null;
         pendingVaultPassword = '';
         vaultPasswordWaiters = [];
-        window.location.reload();
+
+        const emailInput =
+            getElement('authLoginEmail');
+
+        if (emailInput) {
+            emailInput.readOnly = false;
+        }
+
+        getElement('licenseGate')
+            ?.classList.add('hidden');
+
+        updateAccountUI(null);
+
+        showMode('login');
+        showGate();
+        hideStartupLoader();
+
+        if (
+            signOutError &&
+            !String(
+                signOutError?.message || ''
+            )
+                .toLowerCase()
+                .includes(
+                    'auth session missing'
+                )
+        ) {
+            console.warn(
+                'Logout ARAH selesai secara lokal, tetapi Supabase mengembalikan peringatan:',
+                signOutError
+            );
+        }
+
+        window.location.replace(
+            `${window.location.origin}${window.location.pathname}`
+        );
     }
 
     async function requireSession() {
@@ -453,22 +643,94 @@
             }
         });
 
-        const { data, error } = await client.auth.getSession();
+        const {
+    data,
+    error
+} = await client.auth.getSession();
 
-        if (error) {
-            console.error('Gagal membaca sesi ARAH:', error);
-            showMessage(friendlyAuthError(error));
+if (error) {
+    console.error(
+        'Gagal membaca sesi ARAH:',
+        error
+    );
+
+    showMessage(
+        friendlyAuthError(error)
+    );
+}
+
+cleanAuthCallbackUrl();
+
+let verifiedSession =
+    data?.session || null;
+
+if (verifiedSession) {
+    try {
+        const {
+            data: userData,
+            error: userError
+        } =
+            await client.auth.getUser();
+
+        if (
+            userError ||
+            !userData?.user
+        ) {
+            const errorMessage =
+                String(
+                    userError?.message || ''
+                ).toLowerCase();
+
+            const authSessionMissing =
+                errorMessage.includes(
+                    'auth session missing'
+                ) ||
+                Number(userError?.status) === 401 ||
+                Number(userError?.status) === 403;
+
+            if (authSessionMissing) {
+                console.warn(
+                    'Session lokal ARAH sudah tidak valid. Kembali ke halaman login.'
+                );
+
+                verifiedSession = null;
+                currentSession = null;
+                pendingVaultPassword = '';
+                vaultPasswordWaiters = [];
+
+                try {
+                    await client.auth.signOut({
+                        scope: 'local'
+                    });
+                } catch (_) {}
+            } else {
+
+                console.warn(
+                    'Validasi session ARAH belum dapat dilakukan:',
+                    userError
+                );
+            }
         }
+    } catch (validationError) {
+        console.warn(
+            'Validasi session ARAH belum dapat dilakukan:',
+            validationError
+        );
+    }
+}
 
-        if (data?.session) {
-            resolveAuthenticated(data.session);
-        } else {
-            showGate();
-        }
+if (verifiedSession) {
+    resolveAuthenticated(
+        verifiedSession
+    );
+} else {
+    showMode('login');
+    showGate();
+    hideStartupLoader();
+}
 
-        hideStartupLoader();
-
-        client.auth.onAuthStateChange((event, session) => {
+        client.auth.onAuthStateChange(
+            (event, session) => {
             currentSession = session || null;
 
             if (session) {
@@ -477,8 +739,25 @@
             }
 
             if (event === 'SIGNED_OUT') {
+                currentSession = null;
+                pendingVaultPassword = '';
+                vaultPasswordWaiters = [];
+
+                const emailInput =
+                    getElement('authLoginEmail');
+
+                if (emailInput) {
+                    emailInput.readOnly = false;
+                }
+
+                getElement('licenseGate')
+                    ?.classList.add('hidden');
+
                 updateAccountUI(null);
+
+                showMode('login');
                 showGate();
+                hideStartupLoader();
             }
         });
     }
@@ -492,15 +771,10 @@
         getSession: () => currentSession,
         getUser: () => currentSession?.user || null,
 
-        // Dipakai Privacy Vault v4 hanya selama proses unlock.
         getVaultPassword: () => pendingVaultPassword,
 
-        // Jika session sudah ada (mis. setelah klik link verifikasi email)
-        // tetapi perangkat belum memiliki kunci Vault, minta password lagi
-        // melalui form login yang sama.
         waitForVaultPassword,
 
-        // Wajib dipanggil Privacy Vault setelah password selesai digunakan.
         clearVaultPassword: () => {
             pendingVaultPassword = '';
         }

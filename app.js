@@ -877,21 +877,57 @@ function showLicenseGate(result = {}) {
     const status = document.getElementById('licenseGateStatus');
     const reason = String(result?.reason || 'pending');
 
-    if (reason === 'suspended') {
-        if (title) title.textContent = 'Lisensi Dinonaktifkan';
-        if (description) description.textContent = 'Akses akun ini sedang dinonaktifkan. Hubungi ARAH jika kamu membutuhkan bantuan.';
+        if (reason === 'check_error') {
+        if (title) {
+            title.textContent =
+                'Lisensi Belum Terverifikasi';
+        }
+
+        if (description) {
+            description.textContent =
+                'Status lisensi belum dapat diperiksa. Coba lagi beberapa saat.';
+        }
+    } else if (reason === 'suspended') {
+        if (title) {
+            title.textContent =
+                'Lisensi Dinonaktifkan';
+        }
+
+        if (description) {
+            description.textContent =
+                'Akses akun ini sedang dinonaktifkan. Hubungi ARAH jika kamu membutuhkan bantuan.';
+        }
     } else if (reason === 'inactive') {
-        if (title) title.textContent = 'Lisensi Tidak Aktif';
-        if (description) description.textContent = 'Lisensi akun ini sedang tidak aktif.';
+        if (title) {
+            title.textContent =
+                'Lisensi Tidak Aktif';
+        }
+
+        if (description) {
+            description.textContent =
+                'Lisensi akun ini sedang tidak aktif.';
+        }
     } else {
-        if (title) title.textContent = 'Aktifkan ARAH';
-        if (description) description.textContent = 'Akun ini belum memiliki lisensi ARAH yang aktif.';
+        if (title) {
+            title.textContent =
+                'Aktifkan ARAH';
+        }
+
+        if (description) {
+            description.textContent =
+                'Akun ini belum memiliki lisensi ARAH yang aktif.';
+        }
     }
 
     const purchaseUrl = String(result?.purchaseUrl || '').trim();
     if (purchaseButton) {
         purchaseButton.href = purchaseUrl || '#';
-        purchaseButton.classList.toggle('hidden', !purchaseUrl || reason === 'suspended');
+        purchaseButton.classList.toggle(
+            'hidden',
+            !purchaseUrl ||
+            reason === 'suspended' ||
+            reason === 'check_error'
+        );
     }
 
     if (status) {
@@ -926,6 +962,125 @@ async function readCommercialPublicConfig() {
     };
 }
 
+function waitForLicenseRetry(
+    delayMs = 300
+) {
+    return new Promise(resolve => {
+        window.setTimeout(
+            resolve,
+            delayMs
+        );
+    });
+}
+
+async function requestLicenseStatusOnce() {
+    const client =
+        window.ARAHAuth?.client;
+
+    if (!client) {
+        throw new Error(
+            'Koneksi akun ARAH belum tersedia.'
+        );
+    }
+
+    const {
+        data: sessionData,
+        error: sessionError
+    } =
+        await client.auth
+            .getSession();
+
+    if (sessionError) {
+        throw sessionError;
+    }
+
+    if (
+        !sessionData
+            ?.session
+            ?.access_token
+    ) {
+        throw new Error(
+            'Sesi ARAH belum siap.'
+        );
+    }
+
+    const {
+        data,
+        error
+    } =
+        await client.functions.invoke(
+            'license-api',
+            {
+                body: {
+                    action: 'status'
+                }
+            }
+        );
+
+    if (error) {
+        throw error;
+    }
+
+    if (!data?.ok) {
+        throw new Error(
+            data?.error ||
+            'Lisensi ARAH tidak dapat diperiksa.'
+        );
+    }
+
+    return data;
+}
+
+async function requestVerifiedLicenseStatus() {
+    let deniedResult = null;
+    let lastError = null;
+
+    for (
+        let attempt = 0;
+        attempt < 3;
+        attempt += 1
+    ) {
+        try {
+            const result =
+                await requestLicenseStatusOnce();
+
+            if (result.access) {
+                return result;
+            }
+
+            if (deniedResult) {
+                return result;
+            }
+
+            deniedResult = result;
+        } catch (error) {
+            lastError = error;
+        }
+
+        if (attempt < 2) {
+            await waitForLicenseRetry();
+        }
+    }
+
+    if (deniedResult) {
+        const error =
+            new Error(
+                'Status lisensi belum dapat diverifikasi ulang. Coba lagi beberapa saat.'
+            );
+
+        error.cause = lastError;
+
+        throw error;
+    }
+
+    throw (
+        lastError ||
+        new Error(
+            'Lisensi ARAH belum dapat diperiksa.'
+        )
+    );
+}
+
 async function checkCommercialAccess({ showChecking = false } = {}) {
     const client = window.ARAHAuth?.client;
     if (!client) return false;
@@ -939,7 +1094,6 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
     }
 
     try {
-        // Fail-safe rollout: while commercial mode is OFF, license-api is not required.
         const publicConfig = await readCommercialPublicConfig();
         arahLicenseState.purchaseUrl = publicConfig.purchaseUrl;
 
@@ -949,9 +1103,8 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
             return true;
         }
 
-        const { data, error } = await client.functions.invoke('license-api', { body: { action: 'status' } });
-        if (error) throw error;
-        if (!data?.ok) throw new Error(data?.error || 'Lisensi ARAH tidak dapat diperiksa.');
+        const data =
+        await requestVerifiedLicenseStatus();
 
         arahLicenseState = {
             commercialModeEnabled: Boolean(data.commercialModeEnabled),
@@ -972,13 +1125,48 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
         }
         return false;
     } catch (error) {
-        console.error('Pemeriksaan lisensi ARAH gagal:', error);
-        showLicenseGate({ reason: 'pending', purchaseUrl: arahLicenseState.purchaseUrl });
-        if (status) {
-            status.textContent = 'Lisensi belum dapat diperiksa. Coba lagi beberapa saat.';
-            status.classList.remove('hidden');
-        }
+    console.error(
+        'Pemeriksaan lisensi ARAH gagal:',
+        error
+    );
+
+    if (
+        !window.ARAHAuth
+            ?.getSession?.()
+    ) {
+        hideLicenseGate();
+
+        document
+            .getElementById(
+                'authGate'
+            )
+            ?.classList.remove(
+                'hidden'
+            );
+
+        window.ARAHAuth
+            ?.showMode?.('login');
+
         return false;
+    }
+
+    showLicenseGate({
+        reason: 'check_error',
+        purchaseUrl:
+            arahLicenseState.purchaseUrl
+    });
+
+    if (status) {
+        status.textContent =
+            'Lisensi belum dapat diperiksa. Coba lagi beberapa saat.';
+
+        status.classList.remove(
+            'hidden'
+        );
+    }
+
+    return false;
+
     } finally {
         if (recheckButton) {
             recheckButton.disabled = false;
@@ -992,34 +1180,70 @@ async function handleLicenseRecheck() {
     if (allowed) window.location.reload();
 }
 
-window.addEventListener('DOMContentLoaded', async () => {
+window.addEventListener(
+    'DOMContentLoaded',
+    async () => {
 
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    if (
+        localStorage.getItem('theme') ===
+        'dark'
+    ) {
+        document.documentElement
+            .classList.add('dark');
+    }
 
-    if (!window.ARAHAuth?.ready || !window.ARAHAuth?.requireSession) {
-        console.error('Modul autentikasi ARAH tidak tersedia.');
+    if (
+        !window.ARAHAuth?.ready ||
+        !window.ARAHAuth
+            ?.requireSession
+    ) {
+        console.error(
+            'Modul autentikasi ARAH tidak tersedia.'
+        );
         return;
     }
 
     await window.ARAHAuth.ready;
-    await window.ARAHAuth.requireSession();
+    await window.ARAHAuth
+        .requireSession();
 
-    const commercialAccessAllowed = await checkCommercialAccess();
+    showLoader();
+
+    const commercialAccessAllowed =
+        await checkCommercialAccess();
+
     if (!commercialAccessAllowed) {
-        window.lucide?.createIcons?.();
+        hideLoader();
+
+        window.lucide
+            ?.createIcons?.();
+
         return;
     }
 
     await loadFeatureFlags();
     await loadUserMessages();
+
     initializeUserMessageCenter();
-    if (localStorage.getItem('isBalanceObscured') === 'true') isBalanceObscured = true;
+
+    if (
+        localStorage.getItem(
+            'isBalanceObscured'
+        ) === 'true'
+    ) {
+        isBalanceObscured = true;
+    }
 
     const now = new Date();
-    const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    const currentYearMonth =
+        `${now.getFullYear()}-${String(
+            now.getMonth() + 1
+        ).padStart(2, '0')}`;
+
     document.getElementById(
-    'dashboardMonthFilter'
-).value = currentYearMonth;
+        'dashboardMonthFilter'
+    ).value = currentYearMonth;
 
     updateObscureUI();
     populateFormDropdowns();
@@ -1050,31 +1274,52 @@ window.addEventListener('DOMContentLoaded', async () => {
             initialTransactionMonth;
     }
 
-    if (transactionMonthFilterMobile) {
+    if (
+        transactionMonthFilterMobile
+    ) {
         transactionMonthFilterMobile.value =
             initialTransactionMonth;
     }
 
     switchPage('dashboard');
+
     initializeFloatingTransactionButton();
 
-    await loadWorkspace();
-    await initializeRealtime();
-    initializeRefreshFallback();
+    await loadWorkspace({
+        silent: false,
+        manageLoader: false
+    });
 
     lucide.createIcons();
+
+    await new Promise(resolve => {
+        requestAnimationFrame(() => {
+            requestAnimationFrame(
+                resolve
+            );
+        });
+    });
+
+    hideLoader();
+
+    await initializeRealtime();
+    initializeRefreshFallback();
 });
 
 
 document.getElementById('licenseRecheckButton')?.addEventListener('click', handleLicenseRecheck);
 
-document.getElementById('licenseLogoutButton')?.addEventListener('click', async () => {
-    try {
-        await window.ARAHAuth?.signOut?.();
-    } finally {
-        window.location.reload();
-    }
-});
+document
+    .getElementById(
+        'licenseLogoutButton'
+    )
+    ?.addEventListener(
+        'click',
+        async () => {
+            await window.ARAHAuth
+                ?.signOut?.();
+        }
+    );
 
 
 function toggleObscure() {
@@ -3039,6 +3284,25 @@ function getTransactionListPresentation(transaction) {
     };
 }
 
+function getTransactionExpenseAmount(
+    transaction
+) {
+    if (
+        !transaction ||
+        transaction.isTransfer ||
+        !isCategoryCalculatedToIncomeExpense(
+            transaction.category
+        )
+    ) {
+        return 0;
+    }
+
+    return Math.max(
+        0,
+        Number(transaction.credit) || 0
+    );
+}
+
 function renderTransactionList(transactionList) {
     const container = document.getElementById(
         'txTransactionList'
@@ -3066,28 +3330,101 @@ function renderTransactionList(transactionList) {
         return;
     }
 
-    let html = '';
+        let html = '';
     let currentDate = '';
 
-    transactionList.forEach(transaction => {
+    const dailyExpenseTotals =
+        transactionList.reduce(
+            (
+                totals,
+                transaction
+            ) => {
+
+                const date =
+                    normalizeDateValue(
+                        transaction.date
+                    );
+
+                if (!date) {
+                    return totals;
+                }
+
+                totals.set(
+                    date,
+
+                    (
+                        totals.get(date) ||
+                        0
+                    ) +
+                    getTransactionExpenseAmount(
+                        transaction
+                    )
+                );
+
+                return totals;
+            },
+            new Map()
+        );
+
+    transactionList.forEach(
+        transaction => {
         if (transaction.date !== currentDate) {
             if (currentDate) {
                 html += '</div></div></section>';
             }
 
-            currentDate = transaction.date;
+                        currentDate =
+                transaction.date;
+
+            const dailyExpense =
+                dailyExpenseTotals.get(
+                    normalizeDateValue(
+                        currentDate
+                    )
+                ) || 0;
 
             html += `
                 <section class="mb-5 last:mb-0">
-                    <h3 class="
+
+                    <div class="
                         px-1 pb-2 pt-1
-                        text-xs font-bold
-                        text-slate-500 dark:text-slate-400
+                        flex items-center
+                        justify-between gap-3
                     ">
-                        ${escapeHtml(
-                            formatTanggalIndo(transaction.date)
-                        )}
-                    </h3>
+
+                        <h3 class="
+                            min-w-0
+                            text-xs font-bold
+                            text-slate-500
+                            dark:text-slate-400
+                        ">
+                            ${escapeHtml(
+                                formatTanggalIndo(
+                                    transaction.date
+                                )
+                            )}
+                        </h3>
+
+                        ${dailyExpense > 0 ? `
+                            <span
+                                class="
+                                    shrink-0
+                                    whitespace-nowrap
+                                    text-[11px]
+                                    font-bold
+                                    text-rose-600
+                                    dark:text-rose-400
+                                "
+                                title="Total pengeluaran pada tanggal ini"
+                            >
+                                − ${formatRupiah(
+                                    dailyExpense,
+                                    true
+                                )}
+                            </span>
+                        ` : ''}
+
+                    </div>
 
                     <div class="
                         rounded-2xl
@@ -7068,46 +7405,74 @@ function applyWorkspaceData(data = {}) {
 }
 
 async function loadWorkspace({
-    silent = false
+    silent = false,
+    manageLoader = !silent
 } = {}) {
-    if (loadInFlight || !window.ARAHData?.loadWorkspace) return;
+    if (
+        loadInFlight ||
+        !window.ARAHData?.loadWorkspace
+    ) {
+        return false;
+    }
 
     loadInFlight = true;
     isInitialLoading = true;
     saveBlocked = true;
 
-    if (!silent) {
+    let loadedSuccessfully = false;
+
+    if (manageLoader) {
         showLoader();
     }
 
     try {
-        const resData = await window.ARAHData.loadWorkspace();
-        applyWorkspaceData(resData);
+        const resData =
+            await window.ARAHData
+                .loadWorkspace();
+
+        applyWorkspaceData(
+            resData
+        );
+
         saveBlocked = false;
+        loadedSuccessfully = true;
     } catch (error) {
-        console.error('Gagal memuat data:', error);
+        console.error(
+            'Gagal memuat data:',
+            error
+        );
+
         if (!silent) {
             const message =
-                window.ARAHData?.friendlyDataError?.(error) ||
+                window.ARAHData
+                    ?.friendlyDataError
+                    ?.(error) ||
                 error?.message ||
                 'Data belum dapat dimuat. Coba lagi.';
+
             alert(message);
         }
     } finally {
         loadInFlight = false;
         isInitialLoading = false;
 
-        if (!silent) {
+        if (manageLoader) {
             hideLoader();
         }
 
-        if (!silent && !dashboardChartAnimationPlayed) {
-            dashboardChartAnimationPending = true;
+        if (
+            !silent &&
+            !dashboardChartAnimationPlayed
+        ) {
+            dashboardChartAnimationPending =
+                true;
         }
 
         populateFormDropdowns();
         renderDashboard();
     }
+
+    return loadedSuccessfully;
 }
 
 function scheduleRealtimeRefresh() {
@@ -7672,17 +8037,99 @@ async function processTransactionCSV(csvText) {
 }
 
 function showLoader() {
-    const loader = document.getElementById('globalLoader');
-    if (loader) loader.classList.remove('hidden');
-}
-function hideLoader() {
-    const loader = document.getElementById('globalLoader');
+    const loader =
+        document.getElementById(
+            'startupLoader'
+        );
+
     if (!loader) return;
 
-    const startedAt = Number(window.ARAH_BOOT_STARTED_AT) || Date.now();
-    const elapsed = Date.now() - startedAt;
-    const delay = Math.max(0, 850 - elapsed);
-    window.setTimeout(() => loader.classList.add('hidden'), delay);
+    const transitionToken =
+        String(
+            (
+                Number(
+                    loader.dataset
+                        .transitionToken
+                ) || 0
+            ) + 1
+        );
+
+    loader.dataset.transitionToken =
+        transitionToken;
+
+    loader.dataset.shownAt =
+        String(
+            performance.now()
+        );
+
+    loader.dataset.closed = '0';
+
+    loader.classList.remove(
+        'hidden',
+        'startup-loader-leave'
+    );
+}
+
+function hideLoader() {
+    const loader =
+        document.getElementById(
+            'startupLoader'
+        );
+
+    if (!loader) return;
+
+    const transitionToken =
+        loader.dataset
+            .transitionToken || '';
+
+    const shownAt =
+        Number(
+            loader.dataset.shownAt
+        ) ||
+        performance.now();
+
+    const elapsed =
+        performance.now() -
+        shownAt;
+
+    const remaining =
+        Math.max(
+            0,
+            650 - elapsed
+        );
+
+    window.setTimeout(() => {
+        if (
+            loader.dataset
+                .transitionToken !==
+            transitionToken
+        ) {
+            return;
+        }
+
+        loader.classList.add(
+            'startup-loader-leave'
+        );
+
+        window.setTimeout(() => {
+            if (
+                loader.dataset
+                    .transitionToken !==
+                transitionToken
+            ) {
+                return;
+            }
+
+            loader.classList.add(
+                'hidden'
+            );
+
+            loader.dataset.closed =
+                '1';
+
+        }, 220);
+
+    }, remaining);
 }
 
 function openSuccessModal(message) {

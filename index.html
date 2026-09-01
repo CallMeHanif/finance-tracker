@@ -68,7 +68,6 @@
 }
 
 
-        /* ARAH User UI — aligned with Admin, intentionally softer */
         :root {
             --arah-user-blue: #0b75c9;
             --arah-user-cyan: #22b8cf;
@@ -265,7 +264,6 @@
         }
 
 
-        /* Selected user cards: Admin-inspired, but intentionally softer */
         .user-polish main [class~="rounded-2xl"][class~="border"] {
             overflow: hidden;
         }
@@ -295,7 +293,6 @@
             opacity: .82;
         }
 
-        /* Transaction filters: consistent shape, no native arrow collision */
         .tx-filter-grid {
             display: grid;
             grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 1.18fr);
@@ -341,7 +338,6 @@
             .tx-filter-control:nth-child(3) { width: 156px; }
         }
 
-        /* Startup loader before auth/session decision */
         #startupLoader {
             transition: opacity .18s ease, visibility .18s ease;
         }
@@ -352,8 +348,6 @@
             pointer-events: none;
         }
 
-
-        /* Loader: logo only, no spinner */
         .startup-loader-logo {
             opacity: 0;
             animation: arahStartupLogoFade .55s ease forwards;
@@ -364,7 +358,6 @@
             to { opacity: 1; }
         }
 
-        /* User cards: rounded full border, Admin-like stroke/glow without sci-fi corner cuts */
         .user-polish main [class~="rounded-2xl"][class~="border"],
         .user-auth-card {
             overflow: hidden;
@@ -393,7 +386,6 @@
         }
 
 
-        /* User message center */
         .user-message-button {
             position: relative;
             width: 36px;
@@ -607,7 +599,6 @@
         }
 
 
-        /* Auth UI refinements */
         #authTabs .auth-tab-selected {
             background: #ffffff !important;
             color: #0056a3 !important;
@@ -638,7 +629,6 @@
         }
 
 
-        /* Commercial license gate */
         #licenseGate {
             background: #f8fafc;
         }
@@ -3420,10 +3410,10 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0"></script>
     <script src="supabase-config.js?v=20260813-v4"></script>
-    <script src="supabase-auth.js?v=20260814-authui562"></script>
+    <script src="supabase-auth.js?v=20260901-loader5"></script>
     <script src="privacy-vault.js?v=20260813-emailreset1"></script>
     <script src="supabase-data.js?v=20260813-user5"></script>
     <script src="activity.js?v=20260813-v4.1"></script>
-    <script src="app.js?v=20260813-commercial1"></script>
+    <script src="app.js?v=20260901-loader-license-expense2"></script>
 </body>
 </html>
