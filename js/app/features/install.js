@@ -1,5 +1,4 @@
 // Install ARAH to the home screen (PWA) and register the service worker.
-let installPromptEvent = null;
 
 function isInstalledApp() {
     return (
@@ -29,18 +28,33 @@ function showInstallGuide(mode) {
     lucide.createIcons();
 }
 
+// Chrome may deliver the install prompt a moment after the page opens.
+function waitForInstallPrompt(timeout) {
+    if (window.arahInstallPrompt) return Promise.resolve(window.arahInstallPrompt);
+    return new Promise(resolve => {
+        const done = () => resolve(window.arahInstallPrompt || null);
+        window.addEventListener('beforeinstallprompt', () => setTimeout(done), { once: true });
+        setTimeout(done, timeout);
+    });
+}
+
 async function openInstallApp() {
-    // Chrome / Edge / Android: the browser's own install dialog.
-    if (installPromptEvent) {
-        const promptEvent = installPromptEvent;
-        installPromptEvent = null;
+    if (isIosDevice()) {
+        showInstallGuide('ios');
+        return;
+    }
+
+    // Chrome / Edge / Samsung Internet on Android: the browser's own install dialog.
+    const promptEvent = await waitForInstallPrompt(1500);
+    if (promptEvent) {
+        window.arahInstallPrompt = null;
         promptEvent.prompt();
         await promptEvent.userChoice.catch(() => null);
         updateInstallEntry();
         return;
     }
 
-    showInstallGuide(isIosDevice() ? 'ios' : 'other');
+    showInstallGuide('other');
 }
 
 function closeInstallApp() {
@@ -51,13 +65,8 @@ function handleInstallBackdrop(event) {
     if (event.target === event.currentTarget) closeInstallApp();
 }
 
-window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    installPromptEvent = event;
-});
-
 window.addEventListener('appinstalled', () => {
-    installPromptEvent = null;
+    window.arahInstallPrompt = null;
     updateInstallEntry();
     closeInstallApp();
 });
