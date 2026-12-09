@@ -4,55 +4,28 @@ function getLoanStatusClasses(status) {
             'bg-emerald-50',
             'text-emerald-600',
             'dark:bg-emerald-900/30',
-            'dark:text-emerald-400'
+            'dark:text-emerald-400',
         ];
     }
 
     if (status === 'partial') {
-        return [
-            'bg-amber-50',
-            'text-amber-600',
-            'dark:bg-amber-900/30',
-            'dark:text-amber-400'
-        ];
+        return ['bg-amber-50', 'text-amber-600', 'dark:bg-amber-900/30', 'dark:text-amber-400'];
     }
 
-    return [
-        'bg-slate-100',
-        'text-slate-600',
-        'dark:bg-slate-800',
-        'dark:text-slate-300'
-    ];
+    return ['bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-300'];
 }
 
-function renderLoanLinkedTransactionRow(
-    loan,
-    transaction,
-    { allowUnlink = false } = {}
-) {
-    const legacyRole = normalizeText(
-        transaction.loanRole
-    ).toLocaleLowerCase('id-ID');
+function renderLoanLinkedTransactionRow(loan, transaction, { allowUnlink = false } = {}) {
+    const legacyRole = normalizeText(transaction.loanRole).toLocaleLowerCase('id-ID');
 
     const isRepayment =
-        legacyRole === 'repayment' ||
-        getLoanAllocationAmount(
-            transaction,
-            loan.id
-        ) > 0;
+        legacyRole === 'repayment' || getLoanAllocationAmount(transaction, loan.id) > 0;
 
     const amount = isRepayment
         ? getLoanRepaymentAmount(loan, transaction)
-        : Math.max(
-            0,
-            Number(transaction.credit) ||
-            Number(transaction.debit) ||
-            0
-        );
+        : Math.max(0, Number(transaction.credit) || Number(transaction.debit) || 0);
 
-    const encodedTransactionId = encodeActionValue(
-        transaction.id
-    );
+    const encodedTransactionId = encodeActionValue(transaction.id);
 
     return `
         <div class="
@@ -98,7 +71,9 @@ function renderLoanLinkedTransactionRow(
                 </span>
             </button>
 
-            ${allowUnlink ? `
+            ${
+                allowUnlink
+                    ? `
                 <button
                     type="button"
                     onclick="openLoanUnlinkConfirm(
@@ -118,7 +93,9 @@ function renderLoanLinkedTransactionRow(
                 >
                     <i data-lucide="unlink" class="w-3.5 h-3.5"></i>
                 </button>
-            ` : ''}
+            `
+                    : ''
+            }
         </div>
     `;
 }
@@ -139,27 +116,13 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
         ? 'text-rose-600 dark:text-rose-400'
         : 'text-blueSystem-500 dark:text-blueSystem-100';
 
-    const typeElement = document.getElementById(
-        'loanDetailType'
-    );
-    const nameElement = document.getElementById(
-        'loanDetailName'
-    );
-    const metaElement = document.getElementById(
-        'loanDetailMeta'
-    );
-    const statusElement = document.getElementById(
-        'loanDetailStatus'
-    );
-    const notesElement = document.getElementById(
-        'loanDetailNotes'
-    );
-    const dueDateElement = document.getElementById(
-        'loanDetailDueDate'
-    );
-    const principalTitleElement = document.getElementById(
-        'loanDetailPrincipalTitle'
-    );
+    const typeElement = document.getElementById('loanDetailType');
+    const nameElement = document.getElementById('loanDetailName');
+    const metaElement = document.getElementById('loanDetailMeta');
+    const statusElement = document.getElementById('loanDetailStatus');
+    const notesElement = document.getElementById('loanDetailNotes');
+    const dueDateElement = document.getElementById('loanDetailDueDate');
+    const principalTitleElement = document.getElementById('loanDetailPrincipalTitle');
 
     if (typeElement) {
         typeElement.className = `text-[11px] font-semibold ${typeColor}`;
@@ -171,10 +134,7 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
     }
 
     if (metaElement) {
-        metaElement.textContent = [
-            formatDate(loan.date),
-            loan.party
-        ].filter(Boolean).join(' • ');
+        metaElement.textContent = [formatDate(loan.date), loan.party].filter(Boolean).join(' • ');
     }
 
     if (statusElement) {
@@ -186,7 +146,7 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
             'py-1',
             'text-[10px]',
             'font-semibold',
-            ...getLoanStatusClasses(progress.status)
+            ...getLoanStatusClasses(progress.status),
         ].join(' ');
 
         statusElement.textContent = progress.statusLabel;
@@ -200,11 +160,7 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
 
     if (dueDateElement) {
         const dueDate = normalizeDateValue(loan.dueDate);
-        const isOverdue = Boolean(
-            dueDate &&
-            progress.status !== 'paid' &&
-            dueDate < getToday()
-        );
+        const isOverdue = Boolean(dueDate && progress.status !== 'paid' && dueDate < getToday());
 
         dueDateElement.textContent = dueDate
             ? `Jatuh tempo: ${formatDate(dueDate)}${isOverdue ? ' • Terlambat' : ''}`
@@ -216,26 +172,22 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
     }
 
     if (principalTitleElement) {
-        principalTitleElement.textContent = isDebt
-            ? 'Dana Diterima'
-            : 'Dana Diberikan';
+        principalTitleElement.textContent = isDebt ? 'Dana Diterima' : 'Dana Diberikan';
     }
 
     const summaryValues = {
         loanDetailPrincipal: progress.principal,
         loanDetailPaid: progress.paid,
-        loanDetailRemaining: progress.remaining
+        loanDetailRemaining: progress.remaining,
     };
 
-    Object.entries(summaryValues).forEach(
-        ([elementId, amount]) => {
-            const element = document.getElementById(elementId);
+    Object.entries(summaryValues).forEach(([elementId, amount]) => {
+        const element = document.getElementById(elementId);
 
-            if (element) {
-                element.textContent = formatRupiah(amount);
-            }
+        if (element) {
+            element.textContent = formatRupiah(amount);
         }
-    );
+    });
 
     const principalTransactions = sortTransactionsNewestFirst(
         getLoanTransactions(loan.id, 'principal')
@@ -245,30 +197,23 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
         getLoanTransactions(loan.id, 'repayment')
     );
 
-    const principalCountElement = document.getElementById(
-        'loanDetailPrincipalCount'
-    );
-    const principalList = document.getElementById(
-        'loanDetailPrincipalList'
-    );
+    const principalCountElement = document.getElementById('loanDetailPrincipalCount');
+    const principalList = document.getElementById('loanDetailPrincipalList');
 
     if (principalCountElement) {
-        principalCountElement.textContent = principalTransactions.length > 0
-            ? `${principalTransactions.length} transaksi`
-            : 'Tanpa arus kas';
+        principalCountElement.textContent =
+            principalTransactions.length > 0
+                ? `${principalTransactions.length} transaksi`
+                : 'Tanpa arus kas';
     }
 
     if (principalList) {
-        principalList.innerHTML = principalTransactions.length > 0
-            ? principalTransactions
-                .map(transaction =>
-                    renderLoanLinkedTransactionRow(
-                        loan,
-                        transaction
-                    )
-                )
-                .join('')
-            : `
+        principalList.innerHTML =
+            principalTransactions.length > 0
+                ? principalTransactions
+                      .map(transaction => renderLoanLinkedTransactionRow(loan, transaction))
+                      .join('')
+                : `
                 <div class="
                     rounded-xl
                     border border-dashed
@@ -282,30 +227,22 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
             `;
     }
 
-    const repaymentCountElement = document.getElementById(
-        'loanDetailRepaymentCount'
-    );
-    const repaymentList = document.getElementById(
-        'loanDetailRepaymentList'
-    );
+    const repaymentCountElement = document.getElementById('loanDetailRepaymentCount');
+    const repaymentList = document.getElementById('loanDetailRepaymentList');
 
     if (repaymentCountElement) {
-        repaymentCountElement.textContent =
-            `${repaymentTransactions.length} transaksi`;
+        repaymentCountElement.textContent = `${repaymentTransactions.length} transaksi`;
     }
 
     if (repaymentList) {
-        repaymentList.innerHTML = repaymentTransactions.length > 0
-            ? repaymentTransactions
-                .map(transaction =>
-                    renderLoanLinkedTransactionRow(
-                        loan,
-                        transaction,
-                        { allowUnlink: true }
-                    )
-                )
-                .join('')
-            : `
+        repaymentList.innerHTML =
+            repaymentTransactions.length > 0
+                ? repaymentTransactions
+                      .map(transaction =>
+                          renderLoanLinkedTransactionRow(loan, transaction, { allowUnlink: true })
+                      )
+                      .join('')
+                : `
                 <div class="
                     rounded-xl
                     border border-dashed
@@ -324,20 +261,13 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
             `;
     }
 
-    const repaymentButton = document.getElementById(
-        'loanDetailRepaymentButton'
-    );
+    const repaymentButton = document.getElementById('loanDetailRepaymentButton');
 
     if (repaymentButton) {
-        repaymentButton.classList.toggle(
-            'hidden',
-            progress.status === 'paid'
-        );
+        repaymentButton.classList.toggle('hidden', progress.status === 'paid');
     }
 
-    const footerActions = document.getElementById(
-        'loanDetailFooterActions'
-    );
+    const footerActions = document.getElementById('loanDetailFooterActions');
 
     if (footerActions) {
         footerActions.className = [
@@ -351,7 +281,7 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
             'border-slate-200',
             'dark:border-slate-800',
             'bg-white',
-            'dark:bg-slate-950'
+            'dark:bg-slate-950',
         ].join(' ');
     }
 
@@ -408,7 +338,6 @@ function openLoanRepaymentFromDetail() {
     }, 80);
 }
 
-
 function openLoanEditFromDetail() {
     const loanId = loanDetailTargetId;
 
@@ -425,9 +354,7 @@ function openLoanEditFromDetail() {
 
 function openLoanDeleteConfirm() {
     const loan = getLoanById(loanDetailTargetId);
-    const modal = document.getElementById(
-        'loanDeleteConfirmModal'
-    );
+    const modal = document.getElementById('loanDeleteConfirmModal');
 
     if (!loan || !modal) {
         return;
@@ -438,12 +365,8 @@ function openLoanDeleteConfirm() {
     const progress = getLoanProgress(loan);
     const linkedTransactions = getLoanTransactions(loan.id);
 
-    const nameElement = document.getElementById(
-        'loanDeleteConfirmName'
-    );
-    const infoElement = document.getElementById(
-        'loanDeleteConfirmInfo'
-    );
+    const nameElement = document.getElementById('loanDeleteConfirmName');
+    const infoElement = document.getElementById('loanDeleteConfirmInfo');
 
     if (nameElement) {
         nameElement.textContent = loan.name || '-';
@@ -453,7 +376,7 @@ function openLoanDeleteConfirm() {
         infoElement.textContent = [
             loan.type,
             `Nominal ${formatRupiah(progress.principal)}`,
-            `${linkedTransactions.length} transaksi terkait`
+            `${linkedTransactions.length} transaksi terkait`,
         ].join(' • ');
     }
 
@@ -465,9 +388,7 @@ function openLoanDeleteConfirm() {
 }
 
 function closeLoanDeleteConfirm() {
-    const modal = document.getElementById(
-        'loanDeleteConfirmModal'
-    );
+    const modal = document.getElementById('loanDeleteConfirmModal');
 
     if (!modal) {
         return;
@@ -477,14 +398,9 @@ function closeLoanDeleteConfirm() {
     modal.style.display = '';
     loanDeleteTargetId = null;
 
-    const detailModal = document.getElementById(
-        'loanDetailModal'
-    );
+    const detailModal = document.getElementById('loanDetailModal');
 
-    const detailIsOpen = Boolean(
-        detailModal &&
-        !detailModal.classList.contains('hidden')
-    );
+    const detailIsOpen = Boolean(detailModal && !detailModal.classList.contains('hidden'));
 
     if (!detailIsOpen) {
         document.body.classList.remove('overflow-hidden');
@@ -506,49 +422,36 @@ function confirmLoanDelete() {
         return;
     }
 
-    userLoans = userLoans.filter(
-        item => item.id !== loanId
-    );
+    userLoans = userLoans.filter(item => item.id !== loanId);
 
     transactions = transactions.map(transaction => {
         let nextTransaction = transaction;
 
-        if (
-            normalizeText(transaction.loanId) === loanId
-        ) {
+        if (normalizeText(transaction.loanId) === loanId) {
             nextTransaction = {
                 ...nextTransaction,
                 loanId: '',
-                loanRole: ''
+                loanRole: '',
             };
         }
 
-        const currentAllocations = normalizeLoanAllocations(
-            nextTransaction.loanAllocations
-        );
+        const currentAllocations = normalizeLoanAllocations(nextTransaction.loanAllocations);
         const nextAllocations = currentAllocations.filter(
             allocation => allocation.loanId !== loanId
         );
 
-        if (
-            nextAllocations.length !==
-            currentAllocations.length
-        ) {
+        if (nextAllocations.length !== currentAllocations.length) {
             nextTransaction = {
                 ...nextTransaction,
-                loanAllocations: nextAllocations
+                loanAllocations: nextAllocations,
             };
         }
 
         return nextTransaction;
     });
 
-    const deleteModal = document.getElementById(
-        'loanDeleteConfirmModal'
-    );
-    const detailModal = document.getElementById(
-        'loanDetailModal'
-    );
+    const deleteModal = document.getElementById('loanDeleteConfirmModal');
+    const detailModal = document.getElementById('loanDetailModal');
 
     deleteModal?.classList.add('hidden');
 
@@ -578,9 +481,7 @@ function openLinkedLoanTransactionDetail(transactionId) {
 }
 
 function openLoanUnlinkConfirm(transactionId) {
-    const transaction = transactions.find(
-        item => item.id === String(transactionId)
-    );
+    const transaction = transactions.find(item => item.id === String(transactionId));
     const loan = getLoanById(loanDetailTargetId);
 
     if (!transaction || !loan) {
@@ -589,13 +490,9 @@ function openLoanUnlinkConfirm(transactionId) {
 
     const hasLegacyRepayment =
         normalizeText(transaction.loanId) === loan.id &&
-        normalizeText(transaction.loanRole)
-            .toLocaleLowerCase('id-ID') === 'repayment';
+        normalizeText(transaction.loanRole).toLocaleLowerCase('id-ID') === 'repayment';
 
-    const hasAllocation = getLoanAllocationAmount(
-        transaction,
-        loan.id
-    ) > 0;
+    const hasAllocation = getLoanAllocationAmount(transaction, loan.id) > 0;
 
     if (!hasLegacyRepayment && !hasAllocation) {
         return;
@@ -603,26 +500,18 @@ function openLoanUnlinkConfirm(transactionId) {
 
     loanUnlinkTargetTransactionId = transaction.id;
 
-    const nameElement = document.getElementById(
-        'loanUnlinkConfirmName'
-    );
-    const amountElement = document.getElementById(
-        'loanUnlinkConfirmAmount'
-    );
+    const nameElement = document.getElementById('loanUnlinkConfirmName');
+    const amountElement = document.getElementById('loanUnlinkConfirmAmount');
 
     if (nameElement) {
         nameElement.textContent = transaction.name || '-';
     }
 
     if (amountElement) {
-        amountElement.textContent = formatRupiah(
-            getLoanRepaymentAmount(loan, transaction)
-        );
+        amountElement.textContent = formatRupiah(getLoanRepaymentAmount(loan, transaction));
     }
 
-    const modal = document.getElementById(
-        'loanUnlinkConfirmModal'
-    );
+    const modal = document.getElementById('loanUnlinkConfirmModal');
 
     if (!modal) {
         return;
@@ -636,9 +525,7 @@ function openLoanUnlinkConfirm(transactionId) {
 }
 
 function closeLoanUnlinkConfirm() {
-    const modal = document.getElementById(
-        'loanUnlinkConfirmModal'
-    );
+    const modal = document.getElementById('loanUnlinkConfirmModal');
 
     if (!modal) {
         return;
@@ -663,9 +550,7 @@ function confirmLoanRepaymentUnlink() {
         return;
     }
 
-    const transaction = transactions.find(
-        item => item.id === String(transactionId)
-    );
+    const transaction = transactions.find(item => item.id === String(transactionId));
 
     if (!transaction) {
         closeLoanUnlinkConfirm();
@@ -681,35 +566,29 @@ function confirmLoanRepaymentUnlink() {
 
         if (
             normalizeText(item.loanId) === currentLoanId &&
-            normalizeText(item.loanRole)
-                .toLocaleLowerCase('id-ID') === 'repayment'
+            normalizeText(item.loanRole).toLocaleLowerCase('id-ID') === 'repayment'
         ) {
             nextItem = {
                 ...nextItem,
                 loanId: '',
-                loanRole: ''
+                loanRole: '',
             };
         }
 
-        const nextAllocations = normalizeLoanAllocations(
-            nextItem.loanAllocations
-        ).filter(
+        const nextAllocations = normalizeLoanAllocations(nextItem.loanAllocations).filter(
             allocation => allocation.loanId !== currentLoanId
         );
 
         return {
             ...nextItem,
-            loanAllocations: nextAllocations
+            loanAllocations: nextAllocations,
         };
     });
 
     closeLoanUnlinkConfirm();
     commitDataChange();
 
-    if (
-        loanDetailTargetId &&
-        loanDetailTargetId === currentLoanId
-    ) {
+    if (loanDetailTargetId && loanDetailTargetId === currentLoanId) {
         renderLoanDetailModalContent(currentLoanId);
     }
 }
@@ -723,18 +602,12 @@ function renderLoanRecordCard(loan) {
         ? 'text-rose-600 dark:text-rose-400'
         : 'text-blueSystem-500 dark:text-blueSystem-100';
 
-    const statusColor = getLoanStatusClasses(
-        progress.status
-    ).join(' ');
+    const statusColor = getLoanStatusClasses(progress.status).join(' ');
 
-    const normalizedDueDate = normalizeDateValue(
-        loan.dueDate
-    );
+    const normalizedDueDate = normalizeDateValue(loan.dueDate);
 
     const isOverdue = Boolean(
-        progress.status !== 'paid' &&
-        normalizedDueDate &&
-        normalizedDueDate < getToday()
+        progress.status !== 'paid' && normalizedDueDate && normalizedDueDate < getToday()
     );
 
     return `
@@ -787,22 +660,22 @@ function renderLoanRecordCard(loan) {
 
                     <p class="mt-1 text-[11px] text-slate-400">
                         ${escapeHtml(formatDate(loan.date))}
-                        ${loan.party
-                            ? `<span class="mx-1">•</span>${escapeHtml(loan.party)}`
-                            : ''}
+                        ${loan.party ? `<span class="mx-1">•</span>${escapeHtml(loan.party)}` : ''}
                     </p>
 
-                    ${normalizedDueDate ? `
+                    ${
+                        normalizedDueDate
+                            ? `
                         <p class="mt-1 text-[10px] ${
                             isOverdue
                                 ? 'font-semibold text-rose-600 dark:text-rose-400'
                                 : 'text-slate-400'
                         }">
-                            Jatuh tempo ${escapeHtml(
-                                formatDate(normalizedDueDate)
-                            )}
+                            Jatuh tempo ${escapeHtml(formatDate(normalizedDueDate))}
                         </p>
-                    ` : ''}
+                    `
+                            : ''
+                    }
                 </div>
 
                 <div class="shrink-0 self-center text-right">
@@ -812,9 +685,7 @@ function renderLoanRecordCard(loan) {
 
                     <p class="mt-0.5 text-sm font-bold whitespace-nowrap ${amountColor}">
                         ${formatRupiah(
-                            progress.status === 'paid'
-                                ? progress.principal
-                                : progress.remaining
+                            progress.status === 'paid' ? progress.principal : progress.remaining
                         )}
                     </p>
                 </div>
@@ -842,13 +713,10 @@ function renderLoanRecordCard(loan) {
 function renderLoansPage() {
     populateLoanMonthFilter();
 
-    const sortedLoans = sortTransactionsNewestFirst(
-        normalizeLoans(userLoans)
-    );
+    const sortedLoans = sortTransactionsNewestFirst(normalizeLoans(userLoans));
 
     const monthFilteredLoans = sortedLoans.filter(loan => {
-        return !loanMonthFilter ||
-            getMonthFromDate(loan.date) === loanMonthFilter;
+        return !loanMonthFilter || getMonthFromDate(loan.date) === loanMonthFilter;
     });
 
     const totals = monthFilteredLoans.reduce(
@@ -874,7 +742,7 @@ function renderLoansPage() {
             debtUnpaid: 0,
             receivableUnpaid: 0,
             debtPaid: 0,
-            receivablePaid: 0
+            receivablePaid: 0,
         }
     );
 
@@ -882,7 +750,7 @@ function renderLoansPage() {
         loanDebtUnpaidTotal: totals.debtUnpaid,
         loanReceivableUnpaidTotal: totals.receivableUnpaid,
         loanDebtPaidTotal: totals.debtPaid,
-        loanReceivablePaidTotal: totals.receivablePaid
+        loanReceivablePaidTotal: totals.receivablePaid,
     };
 
     Object.entries(summaryValues).forEach(([elementId, amount]) => {
@@ -984,11 +852,8 @@ function renderLoansPage() {
         `;
     } else {
         container.className = 'grid grid-cols-1 xl:grid-cols-2 gap-3';
-        container.innerHTML = visibleLoans
-            .map(renderLoanRecordCard)
-            .join('');
+        container.innerHTML = visibleLoans.map(renderLoanRecordCard).join('');
     }
 
     lucide.createIcons();
 }
-

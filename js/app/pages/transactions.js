@@ -15,7 +15,7 @@ function syncTransactionFilters(source = 'desktop') {
     const pairs = [
         ['txMonthFilter', 'txMonthFilterMobile'],
         ['txFilterAccount', 'txFilterAccountMobile'],
-        ['txFilterCategory', 'txFilterCategoryMobile']
+        ['txFilterCategory', 'txFilterCategoryMobile'],
     ];
 
     pairs.forEach(([desktopId, mobileId]) => {
@@ -29,30 +29,19 @@ function syncTransactionFilters(source = 'desktop') {
         }
     });
 
-    const selectedMonth =
-        document.getElementById(
-            'txMonthFilter'
-        )?.value ?? '';
+    const selectedMonth = document.getElementById('txMonthFilter')?.value ?? '';
 
-    localStorage.setItem(
-        'arahTransactionMonthFilter',
-        selectedMonth
-    );
+    localStorage.setItem('arahTransactionMonthFilter', selectedMonth);
 
     renderTransactionsPage(selectedMonth);
 }
 
 function scheduleTransactionSearch() {
-    clearTimeout(
-        transactionSearchTimer
-    );
+    clearTimeout(transactionSearchTimer);
 
-    transactionSearchTimer = setTimeout(
-        () => {
-            renderDashboard();
-        },
-        200
-    );
+    transactionSearchTimer = setTimeout(() => {
+        renderDashboard();
+    }, 200);
 }
 
 function renderTransactionsPage(selectedMonth) {
@@ -60,16 +49,15 @@ function renderTransactionsPage(selectedMonth) {
     const summaryMonth = selectedMonth || currentMonth;
     const liveBalances = calculateBalancesUntil(summaryMonth);
 
-    const balanceContainer = document.getElementById(
-        'txAccountBalancesContainer'
-    );
+    const balanceContainer = document.getElementById('txAccountBalancesContainer');
 
     if (balanceContainer) {
         if (userAccounts.length === 0) {
             balanceContainer.innerHTML = emptyStateHTML;
         } else {
             balanceContainer.innerHTML = userAccounts
-                .map(account => `
+                .map(
+                    account => `
                     <div class="flex items-center justify-between p-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl">
                         <span class="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                             ${escapeHtml(account.name)}
@@ -78,57 +66,38 @@ function renderTransactionsPage(selectedMonth) {
                             ${formatRupiah(liveBalances[account.name] || 0)}
                         </span>
                     </div>
-                `)
+                `
+                )
                 .join('');
         }
     }
 
     const desktopSearch = document.getElementById('txSearchBar');
     const mobileSearch = document.getElementById('txSearchBarMobile');
-    const searchInput = mobileSearch?.value
-        ? mobileSearch
-        : desktopSearch;
+    const searchInput = mobileSearch?.value ? mobileSearch : desktopSearch;
 
-    const keyword = normalizeText(
-        searchInput?.value
-    ).toLowerCase();
+    const keyword = normalizeText(searchInput?.value).toLowerCase();
 
-    const filterAccount =
-        document.getElementById('txFilterAccount')?.value || '';
+    const filterAccount = document.getElementById('txFilterAccount')?.value || '';
 
-    const filterCategory =
-        document.getElementById('txFilterCategory')?.value || '';
+    const filterCategory = document.getElementById('txFilterCategory')?.value || '';
 
     const matchesActiveFilters = transaction => {
-        const transactionName = normalizeText(
-            transaction.name
-        ).toLowerCase();
+        const transactionName = normalizeText(transaction.name).toLowerCase();
 
-        const transactionNotes = normalizeText(
-            transaction.notes
-        ).toLowerCase();
+        const transactionNotes = normalizeText(transaction.notes).toLowerCase();
 
         const matchKeyword =
-            transactionName.includes(keyword) ||
-            transactionNotes.includes(keyword);
+            transactionName.includes(keyword) || transactionNotes.includes(keyword);
 
         const matchAccount =
             filterAccount === '' ||
             transaction.account === filterAccount ||
-            (
-                transaction.isTransfer &&
-                transaction.targetAccount === filterAccount
-            );
+            (transaction.isTransfer && transaction.targetAccount === filterAccount);
 
-        const matchCategory =
-            filterCategory === '' ||
-            transaction.category === filterCategory;
+        const matchCategory = filterCategory === '' || transaction.category === filterCategory;
 
-        return (
-            matchKeyword &&
-            matchAccount &&
-            matchCategory
-        );
+        return matchKeyword && matchAccount && matchCategory;
     };
 
     const filteredTransactions = transactions.filter(transaction => {
@@ -136,16 +105,12 @@ function renderTransactionsPage(selectedMonth) {
             ? getMonthFromDate(transaction.date) === selectedMonth
             : true;
 
-        return (
-            matchMonth &&
-            matchesActiveFilters(transaction)
-        );
+        return matchMonth && matchesActiveFilters(transaction);
     });
 
     const summaryTransactions = transactions.filter(transaction => {
         return (
-            getMonthFromDate(transaction.date) === summaryMonth &&
-            matchesActiveFilters(transaction)
+            getMonthFromDate(transaction.date) === summaryMonth && matchesActiveFilters(transaction)
         );
     });
 
@@ -153,12 +118,7 @@ function renderTransactionsPage(selectedMonth) {
     let expenseTotal = 0;
 
     summaryTransactions.forEach(transaction => {
-        if (
-            transaction.isTransfer ||
-            !isIncomeOrExpenseCategory(
-                transaction.category
-            )
-        ) {
+        if (transaction.isTransfer || !isIncomeOrExpenseCategory(transaction.category)) {
             return;
         }
 
@@ -166,13 +126,9 @@ function renderTransactionsPage(selectedMonth) {
         expenseTotal += Number(transaction.credit) || 0;
     });
 
-    const incomeElement = document.getElementById(
-        'tx-summary-Income'
-    );
+    const incomeElement = document.getElementById('tx-summary-Income');
 
-    const expenseElement = document.getElementById(
-        'tx-summary-Expenses'
-    );
+    const expenseElement = document.getElementById('tx-summary-Expenses');
 
     if (incomeElement) {
         incomeElement.innerText = formatRupiah(incomeTotal);
@@ -182,9 +138,7 @@ function renderTransactionsPage(selectedMonth) {
         expenseElement.innerText = formatRupiah(expenseTotal);
     }
 
-    renderTransactionList(
-        sortTransactionsNewestFirst(filteredTransactions)
-    );
+    renderTransactionList(sortTransactionsNewestFirst(filteredTransactions));
 
     lucide.createIcons();
 }
@@ -197,43 +151,37 @@ function getTransactionDisplay(transaction) {
         'bg-rose-50',
         'text-rose-600',
         'dark:bg-rose-950/30',
-        'dark:text-rose-400'
+        'dark:text-rose-400',
     ].join(' ');
 
     let category = transaction.category || '-';
     let account = transaction.account || '-';
 
     if (transaction.isTransfer) {
-        amount =
-            Number(transaction.credit) ||
-            Number(transaction.debit) ||
-            0;
+        amount = Number(transaction.credit) || Number(transaction.debit) || 0;
 
-        amountClass =
-            'text-blueSystem-500 dark:text-blueSystem-100';
+        amountClass = 'text-blueSystem-500 dark:text-blueSystem-100';
 
         icon = 'repeat-2';
         iconClass = [
             'bg-blueSystem-50',
             'text-blueSystem-500',
             'dark:bg-blueSystem-900/30',
-            'dark:text-blueSystem-100'
+            'dark:text-blueSystem-100',
         ].join(' ');
 
         category = 'Transfer Dana';
-        account =
-            `${transaction.account} ➔ ${transaction.targetAccount}`;
+        account = `${transaction.account} ➔ ${transaction.targetAccount}`;
     } else if (Number(transaction.debit) > 0) {
         amount = Number(transaction.debit) || 0;
-        amountClass =
-            'text-emerald-600 dark:text-emerald-400';
+        amountClass = 'text-emerald-600 dark:text-emerald-400';
 
         icon = 'arrow-down-left';
         iconClass = [
             'bg-emerald-50',
             'text-emerald-600',
             'dark:bg-emerald-900/30',
-            'dark:text-emerald-400'
+            'dark:text-emerald-400',
         ].join(' ');
     }
 
@@ -243,33 +191,24 @@ function getTransactionDisplay(transaction) {
         icon,
         iconClass,
         category,
-        account
+        account,
     };
 }
 
-function getTransactionExpenseAmount(
-    transaction
-) {
+function getTransactionExpenseAmount(transaction) {
     if (
         !transaction ||
         transaction.isTransfer ||
-        !isIncomeOrExpenseCategory(
-            transaction.category
-        )
+        !isIncomeOrExpenseCategory(transaction.category)
     ) {
         return 0;
     }
 
-    return Math.max(
-        0,
-        Number(transaction.credit) || 0
-    );
+    return Math.max(0, Number(transaction.credit) || 0);
 }
 
 function renderTransactionList(transactionList) {
-    const container = document.getElementById(
-        'txTransactionList'
-    );
+    const container = document.getElementById('txTransactionList');
 
     if (!container) return;
 
@@ -293,58 +232,34 @@ function renderTransactionList(transactionList) {
         return;
     }
 
-        let html = '';
+    let html = '';
     let currentDate = '';
 
-    const dailyExpenseTotals =
-        transactionList.reduce(
-            (
-                totals,
-                transaction
-            ) => {
+    const dailyExpenseTotals = transactionList.reduce((totals, transaction) => {
+        const date = normalizeDateValue(transaction.date);
 
-                const date =
-                    normalizeDateValue(
-                        transaction.date
-                    );
+        if (!date) {
+            return totals;
+        }
 
-                if (!date) {
-                    return totals;
-                }
+        totals.set(
+            date,
 
-                totals.set(
-                    date,
-
-                    (
-                        totals.get(date) ||
-                        0
-                    ) +
-                    getTransactionExpenseAmount(
-                        transaction
-                    )
-                );
-
-                return totals;
-            },
-            new Map()
+            (totals.get(date) || 0) + getTransactionExpenseAmount(transaction)
         );
 
-    transactionList.forEach(
-        transaction => {
+        return totals;
+    }, new Map());
+
+    transactionList.forEach(transaction => {
         if (transaction.date !== currentDate) {
             if (currentDate) {
                 html += '</div></div></section>';
             }
 
-                        currentDate =
-                transaction.date;
+            currentDate = transaction.date;
 
-            const dailyExpense =
-                dailyExpenseTotals.get(
-                    normalizeDateValue(
-                        currentDate
-                    )
-                ) || 0;
+            const dailyExpense = dailyExpenseTotals.get(normalizeDateValue(currentDate)) || 0;
 
             html += `
                 <section class="mb-5 last:mb-0">
@@ -361,14 +276,12 @@ function renderTransactionList(transactionList) {
                             text-slate-500
                             dark:text-slate-400
                         ">
-                            ${escapeHtml(
-                                formatDate(
-                                    transaction.date
-                                )
-                            )}
+                            ${escapeHtml(formatDate(transaction.date))}
                         </h3>
 
-                        ${dailyExpense > 0 ? `
+                        ${
+                            dailyExpense > 0
+                                ? `
                             <span
                                 class="
                                     shrink-0
@@ -380,12 +293,11 @@ function renderTransactionList(transactionList) {
                                 "
                                 title="Total pengeluaran pada tanggal ini"
                             >
-                                − ${formatRupiah(
-                                    dailyExpense,
-                                    true
-                                )}
+                                − ${formatRupiah(dailyExpense, true)}
                             </span>
-                        ` : ''}
+                        `
+                                : ''
+                        }
 
                     </div>
 
@@ -403,8 +315,7 @@ function renderTransactionList(transactionList) {
             `;
         }
 
-        const presentation =
-            getTransactionDisplay(transaction);
+        const presentation = getTransactionDisplay(transaction);
 
         const encodedId = encodeActionValue(transaction.id);
         const note = normalizeText(transaction.notes);
@@ -453,10 +364,14 @@ function renderTransactionList(transactionList) {
                         text-slate-400 truncate
                     ">
                         ${escapeHtml(presentation.category)}
-                        ${note ? `
+                        ${
+                            note
+                                ? `
                             <span class="mx-1">•</span>
                             ${escapeHtml(note)}
-                        ` : ''}
+                        `
+                                : ''
+                        }
                     </span>
                 </span>
 
@@ -497,4 +412,3 @@ function renderTransactionList(transactionList) {
         lucide.createIcons();
     }
 }
-

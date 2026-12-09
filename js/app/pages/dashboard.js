@@ -6,19 +6,11 @@ function getAccountTransactionDelta(transaction, accountName) {
     let delta = 0;
 
     if (transaction.account === accountName) {
-        delta +=
-            (Number(transaction.debit) || 0) -
-            (Number(transaction.credit) || 0);
+        delta += (Number(transaction.debit) || 0) - (Number(transaction.credit) || 0);
     }
 
-    if (
-        transaction.isTransfer &&
-        transaction.targetAccount === accountName
-    ) {
-        delta +=
-            Number(transaction.credit) ||
-            Number(transaction.debit) ||
-            0;
+    if (transaction.isTransfer && transaction.targetAccount === accountName) {
+        delta += Number(transaction.credit) || Number(transaction.debit) || 0;
     }
 
     return delta;
@@ -57,40 +49,28 @@ function calculateBalancesUntil(selectedMonthIso = null) {
             return;
         }
 
-        
         if (!referenceDate) {
             let balance = referenceBalance;
 
             transactions.forEach(transaction => {
-                const transactionDate = normalizeDateValue(
-                    transaction.date
-                );
+                const transactionDate = normalizeDateValue(transaction.date);
 
-                if (
-                    !transactionDate ||
-                    transactionDate > targetDate
-                ) {
+                if (!transactionDate || transactionDate > targetDate) {
                     return;
                 }
 
-                balance += getAccountTransactionDelta(
-                    transaction,
-                    accountName
-                );
+                balance += getAccountTransactionDelta(transaction, accountName);
             });
 
             balances[accountName] = balance;
             return;
         }
 
-        
         if (targetDate >= referenceDate) {
             let balance = referenceBalance;
 
             transactions.forEach(transaction => {
-                const transactionDate = normalizeDateValue(
-                    transaction.date
-                );
+                const transactionDate = normalizeDateValue(transaction.date);
 
                 if (
                     !transactionDate ||
@@ -100,23 +80,17 @@ function calculateBalancesUntil(selectedMonthIso = null) {
                     return;
                 }
 
-                balance += getAccountTransactionDelta(
-                    transaction,
-                    accountName
-                );
+                balance += getAccountTransactionDelta(transaction, accountName);
             });
 
             balances[accountName] = balance;
             return;
         }
 
-        
         let historicalBalance = referenceBalance;
 
         transactions.forEach(transaction => {
-            const transactionDate = normalizeDateValue(
-                transaction.date
-            );
+            const transactionDate = normalizeDateValue(transaction.date);
 
             if (
                 !transactionDate ||
@@ -126,10 +100,7 @@ function calculateBalancesUntil(selectedMonthIso = null) {
                 return;
             }
 
-            historicalBalance -= getAccountTransactionDelta(
-                transaction,
-                accountName
-            );
+            historicalBalance -= getAccountTransactionDelta(transaction, accountName);
         });
 
         balances[accountName] = historicalBalance;
@@ -139,41 +110,21 @@ function calculateBalancesUntil(selectedMonthIso = null) {
 }
 
 function openBalanceDetailModal() {
-    const modal =
-        document.getElementById(
-            'balanceDetailModal'
-        );
+    const modal = document.getElementById('balanceDetailModal');
 
-    const listContainer =
-        document.getElementById(
-            'balanceDetailList'
-        );
+    const listContainer = document.getElementById('balanceDetailList');
 
-    const totalElement =
-        document.getElementById(
-            'balanceDetailTotal'
-        );
+    const totalElement = document.getElementById('balanceDetailTotal');
 
-    const monthFilter =
-        document.getElementById(
-            'dashboardMonthFilter'
-        );
+    const monthFilter = document.getElementById('dashboardMonthFilter');
 
-    if (
-        !modal ||
-        !listContainer ||
-        !totalElement
-    ) {
+    if (!modal || !listContainer || !totalElement) {
         return;
     }
 
-    const selectedMonth =
-        monthFilter?.value || '';
+    const selectedMonth = monthFilter?.value || '';
 
-    const balances =
-        calculateBalancesUntil(
-            selectedMonth
-        );
+    const balances = calculateBalancesUntil(selectedMonth);
 
     let totalBalance = 0;
 
@@ -187,28 +138,24 @@ function openBalanceDetailModal() {
             </div>
         `;
     } else {
-        listContainer.innerHTML =
-            userAccounts
-                .map(account => {
-                    const balance =
-                        Number(
-                            balances[account.name]
-                        ) || 0;
+        listContainer.innerHTML = userAccounts
+            .map(account => {
+                const balance = Number(balances[account.name]) || 0;
 
-                    totalBalance += balance;
+                totalBalance += balance;
 
-                    const balanceColor =
-                        balance < 0
-                            ? `
+                const balanceColor =
+                    balance < 0
+                        ? `
                                 text-rose-600
                                 dark:text-rose-400
                             `
-                            : `
+                        : `
                                 text-slate-900
                                 dark:text-white
                             `;
 
-                    return `
+                return `
     <div class="
         flex items-center
         justify-between gap-4
@@ -250,12 +197,11 @@ function openBalanceDetailModal() {
         </span>
     </div>
 `;
-                })
-                .join('');
+            })
+            .join('');
     }
 
-    totalElement.textContent =
-        formatRupiah(totalBalance);
+    totalElement.textContent = formatRupiah(totalBalance);
 
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
@@ -264,10 +210,7 @@ function openBalanceDetailModal() {
 }
 
 function closeBalanceDetailModal() {
-    const modal =
-        document.getElementById(
-            'balanceDetailModal'
-        );
+    const modal = document.getElementById('balanceDetailModal');
 
     if (!modal) return;
 
@@ -279,7 +222,9 @@ function isIncomeOrExpenseCategory(categoryName) {
     const category = normalizeText(categoryName);
     if (!category) return false;
     const neutralCategories = userCategories.neutral || [];
-    return !neutralCategories.some(item => item.toLocaleLowerCase('id-ID') === category.toLocaleLowerCase('id-ID'));
+    return !neutralCategories.some(
+        item => item.toLocaleLowerCase('id-ID') === category.toLocaleLowerCase('id-ID')
+    );
 }
 
 function renderDashboard() {
@@ -311,35 +256,24 @@ function parseDate(dateValue) {
         return null;
     }
 
-    const match = normalizedDate.match(
-        /^(\d{4})-(\d{2})-(\d{2})$/
-    );
+    const match = normalizedDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 
     if (!match) {
         return null;
     }
 
-    return new Date(
-        Number(match[1]),
-        Number(match[2]) - 1,
-        Number(match[3])
-    );
+    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
 }
 
 function getDaysUntilLoanDueDate(dueDate) {
     const dueDateObject = parseDate(dueDate);
-    const todayObject = parseDate(
-        getToday()
-    );
+    const todayObject = parseDate(getToday());
 
     if (!dueDateObject || !todayObject) {
         return null;
     }
 
-    return Math.round(
-        (dueDateObject.getTime() - todayObject.getTime()) /
-        86400000
-    );
+    return Math.round((dueDateObject.getTime() - todayObject.getTime()) / 86400000);
 }
 
 function getDashboardActiveDebts() {
@@ -353,48 +287,31 @@ function getDashboardActiveDebts() {
         })
         .map(loan => {
             const progress = getLoanProgress(loan);
-            const dueDate = normalizeDateValue(
-                loan.dueDate
-            );
+            const dueDate = normalizeDateValue(loan.dueDate);
 
             return {
                 loan,
                 progress,
                 dueDate,
-                daysUntilDue:
-                    dueDate
-                        ? getDaysUntilLoanDueDate(dueDate)
-                        : null
+                daysUntilDue: dueDate ? getDaysUntilLoanDueDate(dueDate) : null,
             };
         })
         .sort((firstItem, secondItem) => {
-            const firstHasDueDate = Boolean(
-                firstItem.dueDate
-            );
+            const firstHasDueDate = Boolean(firstItem.dueDate);
 
-            const secondHasDueDate = Boolean(
-                secondItem.dueDate
-            );
+            const secondHasDueDate = Boolean(secondItem.dueDate);
 
             if (firstHasDueDate !== secondHasDueDate) {
                 return firstHasDueDate ? -1 : 1;
             }
 
-            if (
-                firstHasDueDate &&
-                firstItem.daysUntilDue !==
-                    secondItem.daysUntilDue
-            ) {
-                return (
-                    firstItem.daysUntilDue -
-                    secondItem.daysUntilDue
-                );
+            if (firstHasDueDate && firstItem.daysUntilDue !== secondItem.daysUntilDue) {
+                return firstItem.daysUntilDue - secondItem.daysUntilDue;
             }
 
-            return String(secondItem.loan.date || '')
-                .localeCompare(
-                    String(firstItem.loan.date || '')
-                );
+            return String(secondItem.loan.date || '').localeCompare(
+                String(firstItem.loan.date || '')
+            );
         });
 }
 
@@ -407,40 +324,35 @@ function getDashboardDebtReminderStyle(daysUntilDue) {
                 'border-rose-200',
                 'bg-rose-50',
                 'dark:border-rose-900/50',
-                'dark:bg-rose-900/30'
+                'dark:bg-rose-900/30',
             ].join(' '),
             iconClass: [
                 'bg-rose-100',
                 'text-rose-600',
                 'dark:bg-rose-900/30',
-                'dark:text-rose-400'
+                'dark:text-rose-400',
             ].join(' '),
-            accentClass:
-                'text-rose-600 dark:text-rose-400'
+            accentClass: 'text-rose-600 dark:text-rose-400',
         };
     }
 
     if (daysUntilDue <= 1) {
         return {
-            title:
-                daysUntilDue === 0
-                    ? 'Hutang Jatuh Tempo Hari Ini'
-                    : 'Hutang Jatuh Tempo Besok',
+            title: daysUntilDue === 0 ? 'Hutang Jatuh Tempo Hari Ini' : 'Hutang Jatuh Tempo Besok',
             icon: 'alarm-clock',
             containerClass: [
                 'border-rose-200',
                 'bg-rose-50',
                 'dark:border-rose-900/50',
-                'dark:bg-rose-900/30'
+                'dark:bg-rose-900/30',
             ].join(' '),
             iconClass: [
                 'bg-rose-100',
                 'text-rose-600',
                 'dark:bg-rose-900/30',
-                'dark:text-rose-400'
+                'dark:text-rose-400',
             ].join(' '),
-            accentClass:
-                'text-rose-600 dark:text-rose-400'
+            accentClass: 'text-rose-600 dark:text-rose-400',
         };
     }
 
@@ -452,16 +364,15 @@ function getDashboardDebtReminderStyle(daysUntilDue) {
                 'border-slate-200',
                 'bg-amber-50',
                 'dark:border-slate-800',
-                'dark:bg-amber-900/30'
+                'dark:bg-amber-900/30',
             ].join(' '),
             iconClass: [
                 'bg-white',
                 'text-amber-600',
                 'dark:bg-slate-900',
-                'dark:text-amber-400'
+                'dark:text-amber-400',
             ].join(' '),
-            accentClass:
-                'text-amber-600 dark:text-amber-400'
+            accentClass: 'text-amber-600 dark:text-amber-400',
         };
     }
 
@@ -472,16 +383,15 @@ function getDashboardDebtReminderStyle(daysUntilDue) {
             'border-blueSystem-500',
             'bg-blueSystem-50',
             'dark:border-slate-800',
-            'dark:bg-blueSystem-900/30'
+            'dark:bg-blueSystem-900/30',
         ].join(' '),
         iconClass: [
             'bg-white',
             'text-blueSystem-500',
             'dark:bg-slate-900',
-            'dark:text-blueSystem-100'
+            'dark:text-blueSystem-100',
         ].join(' '),
-        accentClass:
-            'text-blueSystem-500 dark:text-blueSystem-100'
+        accentClass: 'text-blueSystem-500 dark:text-blueSystem-100',
     };
 }
 
@@ -516,17 +426,11 @@ function openDashboardDebtList() {
 
     switchPage('loans');
 
-    const typeFilter = document.getElementById(
-        'loanTypeFilter'
-    );
+    const typeFilter = document.getElementById('loanTypeFilter');
 
-    const statusFilter = document.getElementById(
-        'loanStatusFilter'
-    );
+    const statusFilter = document.getElementById('loanStatusFilter');
 
-    const monthFilter = document.getElementById(
-        'loanMonthFilter'
-    );
+    const monthFilter = document.getElementById('loanMonthFilter');
 
     if (typeFilter) {
         typeFilter.value = 'debt';
@@ -544,20 +448,14 @@ function openDashboardDebtList() {
 }
 
 function renderDashboardDebtReminder(activeDebts) {
-    const section = document.getElementById(
-        'dashboardDebtReminderSection'
-    );
+    const section = document.getElementById('dashboardDebtReminderSection');
 
     if (!section) {
         return;
     }
 
     const reminderDebts = activeDebts.filter(item => {
-        return (
-            item.dueDate &&
-            item.daysUntilDue !== null &&
-            item.daysUntilDue <= 30
-        );
+        return item.dueDate && item.daysUntilDue !== null && item.daysUntilDue <= 30;
     });
 
     if (reminderDebts.length === 0) {
@@ -567,16 +465,11 @@ function renderDashboardDebtReminder(activeDebts) {
     }
 
     const nearestDebt = reminderDebts[0];
-    const style = getDashboardDebtReminderStyle(
-        nearestDebt.daysUntilDue
-    );
+    const style = getDashboardDebtReminderStyle(nearestDebt.daysUntilDue);
 
-    const encodedLoanId = encodeActionValue(
-        nearestDebt.loan.id
-    );
+    const encodedLoanId = encodeActionValue(nearestDebt.loan.id);
 
-    const additionalCount =
-        reminderDebts.length - 1;
+    const additionalCount = reminderDebts.length - 1;
 
     section.className = '';
     section.innerHTML = `
@@ -600,7 +493,9 @@ function renderDashboardDebtReminder(activeDebts) {
                             </h3>
                         </div>
 
-                        ${additionalCount > 0 ? `
+                        ${
+                            additionalCount > 0
+                                ? `
                             <span class="
                                 self-start shrink-0
                                 rounded-full px-2.5 py-1
@@ -610,7 +505,9 @@ function renderDashboardDebtReminder(activeDebts) {
                             ">
                                 +${additionalCount} lainnya
                             </span>
-                        ` : ''}
+                        `
+                                : ''
+                        }
                     </div>
 
                     <button
@@ -647,11 +544,7 @@ function renderDashboardDebtReminder(activeDebts) {
                                 mt-1 text-[10px]
                                 ${style.accentClass}
                             ">
-                                ${escapeHtml(
-                                    formatDate(
-                                        nearestDebt.dueDate
-                                    )
-                                )}
+                                ${escapeHtml(formatDate(nearestDebt.dueDate))}
                             </p>
                         </div>
 
@@ -669,9 +562,7 @@ function renderDashboardDebtReminder(activeDebts) {
                                 whitespace-nowrap
                                 ${style.accentClass}
                             ">
-                                ${formatRupiah(
-                                    nearestDebt.progress.remaining
-                                )}
+                                ${formatRupiah(nearestDebt.progress.remaining)}
                             </p>
                         </div>
                     </button>
@@ -682,9 +573,7 @@ function renderDashboardDebtReminder(activeDebts) {
 }
 
 function renderDashboardActiveDebts(activeDebts) {
-    const section = document.getElementById(
-        'dashboardActiveDebtSection'
-    );
+    const section = document.getElementById('dashboardActiveDebtSection');
 
     if (!section) {
         return;
@@ -696,30 +585,23 @@ function renderDashboardActiveDebts(activeDebts) {
         return;
     }
 
-    const totalRemaining = activeDebts.reduce(
-        (total, item) =>
-            total + item.progress.remaining,
-        0
-    );
+    const totalRemaining = activeDebts.reduce((total, item) => total + item.progress.remaining, 0);
 
     const displayedDebts = activeDebts.slice(0, 3);
 
-    const debtRows = displayedDebts.map(item => {
-        const encodedLoanId = encodeActionValue(
-            item.loan.id
-        );
+    const debtRows = displayedDebts
+        .map(item => {
+            const encodedLoanId = encodeActionValue(item.loan.id);
 
-        const isUrgent = Boolean(
-            item.dueDate &&
-            item.daysUntilDue !== null &&
-            item.daysUntilDue <= 7
-        );
+            const isUrgent = Boolean(
+                item.dueDate && item.daysUntilDue !== null && item.daysUntilDue <= 7
+            );
 
-        const dueTextClass = isUrgent
-            ? 'text-rose-600 dark:text-rose-400 font-semibold'
-            : 'text-slate-400';
+            const dueTextClass = isUrgent
+                ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                : 'text-slate-400';
 
-        return `
+            return `
             <button
                 type="button"
                 onclick="
@@ -749,13 +631,15 @@ function renderDashboardActiveDebts(activeDebts) {
                         mt-1 text-[10px]
                         ${dueTextClass}
                     ">
-                        ${escapeHtml(
-                            getDashboardDebtDueText(item)
-                        )}
-                        ${item.loan.party ? `
+                        ${escapeHtml(getDashboardDebtDueText(item))}
+                        ${
+                            item.loan.party
+                                ? `
                             <span class="mx-1">•</span>
                             ${escapeHtml(item.loan.party)}
-                        ` : ''}
+                        `
+                                : ''
+                        }
                     </p>
                 </div>
 
@@ -773,9 +657,7 @@ function renderDashboardActiveDebts(activeDebts) {
                         text-rose-600 dark:text-rose-400
                         whitespace-nowrap
                     ">
-                        ${formatRupiah(
-                            item.progress.remaining
-                        )}
+                        ${formatRupiah(item.progress.remaining)}
                     </p>
                 </div>
 
@@ -788,7 +670,8 @@ function renderDashboardActiveDebts(activeDebts) {
                 ></i>
             </button>
         `;
-    }).join('');
+        })
+        .join('');
 
     section.className = [
         'bg-white',
@@ -798,7 +681,7 @@ function renderDashboardActiveDebts(activeDebts) {
         'dark:border-slate-800',
         'rounded-2xl',
         'shadow-sm',
-        'overflow-hidden'
+        'overflow-hidden',
     ].join(' ');
 
     section.innerHTML = `
@@ -884,7 +767,9 @@ function renderDashboardActiveDebts(activeDebts) {
             ${debtRows}
         </div>
 
-        ${activeDebts.length > displayedDebts.length ? `
+        ${
+            activeDebts.length > displayedDebts.length
+                ? `
             <button
                 type="button"
                 onclick="openDashboardDebtList()"
@@ -900,7 +785,9 @@ function renderDashboardActiveDebts(activeDebts) {
                 Lihat ${activeDebts.length - displayedDebts.length}
                 hutang lainnya
             </button>
-        ` : ''}
+        `
+                : ''
+        }
     `;
 }
 
@@ -913,8 +800,12 @@ function renderDashboardDebtInformation() {
 
 function renderDashboardPage(selectedMonth) {
     const balances = calculateBalancesUntil(selectedMonth);
-    let netWorth = 0, totalBank = 0, totalWallet = 0, totalCash = 0, totalSaving = 0;
-    
+    let netWorth = 0,
+        totalBank = 0,
+        totalWallet = 0,
+        totalCash = 0,
+        totalSaving = 0;
+
     userAccounts.forEach(a => {
         const bal = balances[a.name] ?? 0;
         netWorth += bal;
@@ -927,15 +818,16 @@ function renderDashboardPage(selectedMonth) {
     document.getElementById('dash-net-worth').innerText = formatRupiah(netWorth);
     document.getElementById('dash-donut-total').innerText = formatRupiah(netWorth);
 
-    let overallIncome = 0, overallExpense = 0;
+    let overallIncome = 0,
+        overallExpense = 0;
     const categorySums = {};
 
     transactions.forEach(t => {
         if (t.date && getMonthFromDate(t.date) === selectedMonth && !t.isTransfer) {
-            if(isIncomeOrExpenseCategory(t.category)) {
-                overallIncome += (Number(t.debit) || 0);
-                overallExpense += (Number(t.credit) || 0);
-                
+            if (isIncomeOrExpenseCategory(t.category)) {
+                overallIncome += Number(t.debit) || 0;
+                overallExpense += Number(t.credit) || 0;
+
                 if (t.category && t.credit > 0) {
                     categorySums[t.category] = (categorySums[t.category] || 0) + Number(t.credit);
                 }
@@ -950,68 +842,44 @@ function renderDashboardPage(selectedMonth) {
 
     const ctx = document.getElementById('chartSaldoDonut');
 
-if (ctx) {
-    const isEmpty =
-        netWorth === 0 &&
-        userAccounts.length === 0;
+    if (ctx) {
+        const isEmpty = netWorth === 0 && userAccounts.length === 0;
 
-    const chartLabels = isEmpty
-        ? []
-        : [
-            'Dana di Bank',
-            'Dana Tabungan',
-            'Dana Cash',
-            'Dana E Wallet'
-        ];
+        const chartLabels = isEmpty
+            ? []
+            : ['Dana di Bank', 'Dana Tabungan', 'Dana Cash', 'Dana E Wallet'];
 
-    const chartData = isEmpty
-        ? [1]
-        : [
-            totalBank,
-            totalSaving,
-            totalCash,
-            totalWallet
-        ];
+        const chartData = isEmpty ? [1] : [totalBank, totalSaving, totalCash, totalWallet];
 
-    const chartColors = isEmpty
-        ? ['#e2e8f0']
-        : [
-            '#3b82f6',
-            '#10b981',
-            '#ef4444',
-            '#a855f7'
-        ];
+        const chartColors = isEmpty ? ['#e2e8f0'] : ['#3b82f6', '#10b981', '#ef4444', '#a855f7'];
 
-    const borderColor =
-        document.documentElement.classList.contains('dark')
+        const borderColor = document.documentElement.classList.contains('dark')
             ? '#020617'
             : '#ffffff';
 
-    const shouldAnimate =
-        dashboardChartAnimationPending &&
-        !dashboardChartAnimationPlayed;
+        const shouldAnimate = dashboardChartAnimationPending && !dashboardChartAnimationPlayed;
 
-    if (shouldAnimate && chartBalanceInstance) {
-        chartBalanceInstance.destroy();
-        chartBalanceInstance = null;
-    }
+        if (shouldAnimate && chartBalanceInstance) {
+            chartBalanceInstance.destroy();
+            chartBalanceInstance = null;
+        }
 
-    if (!chartBalanceInstance) {
-        chartBalanceInstance = new Chart(
-            ctx.getContext('2d'),
-            {
+        if (!chartBalanceInstance) {
+            chartBalanceInstance = new Chart(ctx.getContext('2d'), {
                 type: 'doughnut',
 
                 data: {
                     labels: chartLabels,
 
-                    datasets: [{
-                        data: chartData,
-                        backgroundColor: chartColors,
-                        borderWidth: isEmpty ? 0 : 2,
-                        borderColor: borderColor,
-                        hoverOffset: isEmpty ? 0 : 4
-                    }]
+                    datasets: [
+                        {
+                            data: chartData,
+                            backgroundColor: chartColors,
+                            borderWidth: isEmpty ? 0 : 2,
+                            borderColor: borderColor,
+                            hoverOffset: isEmpty ? 0 : 4,
+                        },
+                    ],
                 },
 
                 options: {
@@ -1021,70 +889,62 @@ if (ctx) {
 
                     animation: shouldAnimate
                         ? {
-                            duration: 1000,
-                            easing: 'easeOutQuart'
-                        }
+                              duration: 1000,
+                              easing: 'easeOutQuart',
+                          }
                         : false,
 
                     plugins: {
                         legend: {
-                            display: false
+                            display: false,
                         },
 
                         tooltip: {
-                            enabled: !isEmpty
-                        }
-                    }
-                }
+                            enabled: !isEmpty,
+                        },
+                    },
+                },
+            });
+
+            if (shouldAnimate) {
+                dashboardChartAnimationPlayed = true;
+                dashboardChartAnimationPending = false;
             }
-        );
+        } else {
+            const dataset = chartBalanceInstance.data.datasets[0];
 
-        if (shouldAnimate) {
-            dashboardChartAnimationPlayed = true;
-            dashboardChartAnimationPending = false;
+            chartBalanceInstance.data.labels = chartLabels;
+
+            dataset.data = chartData;
+
+            dataset.backgroundColor = chartColors;
+
+            dataset.borderWidth = isEmpty ? 0 : 2;
+
+            dataset.borderColor = borderColor;
+
+            dataset.hoverOffset = isEmpty ? 0 : 4;
+
+            chartBalanceInstance.options.plugins.tooltip.enabled = !isEmpty;
+
+            chartBalanceInstance.update('none');
         }
-    } else {
-        const dataset =
-            chartBalanceInstance.data.datasets[0];
-
-        chartBalanceInstance.data.labels =
-            chartLabels;
-
-        dataset.data =
-            chartData;
-
-        dataset.backgroundColor =
-            chartColors;
-
-        dataset.borderWidth =
-            isEmpty ? 0 : 2;
-
-        dataset.borderColor =
-            borderColor;
-
-        dataset.hoverOffset =
-            isEmpty ? 0 : 4;
-
-        chartBalanceInstance.options.plugins.tooltip.enabled =
-            !isEmpty;
-
-        chartBalanceInstance.update('none');
     }
-}
 
     const legendData = [
         { label: 'Dana di Bank', amount: totalBank, color: 'bg-blue-500' },
         { label: 'Dana Tabungan', amount: totalSaving, color: 'bg-emerald-500' },
         { label: 'Dana Cash', amount: totalCash, color: 'bg-rose-500' },
-        { label: 'Dana E Wallet', amount: totalWallet, color: 'bg-purple-500' }
+        { label: 'Dana E Wallet', amount: totalWallet, color: 'bg-purple-500' },
     ];
 
     if (userAccounts.length === 0) {
         document.getElementById('dashSaldoLegend').innerHTML = emptyStateHTML;
     } else {
-        document.getElementById('dashSaldoLegend').innerHTML = legendData.map(item => {
-            const pct = netWorth > 0 ? ((item.amount / netWorth) * 100).toFixed(1) : 0;
-            return `
+        document.getElementById('dashSaldoLegend').innerHTML = legendData
+            .map(item => {
+                const pct = netWorth > 0 ? ((item.amount / netWorth) * 100).toFixed(1) : 0;
+                return `
                 <div class="flex items-center justify-between py-2.5">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full ${item.color}"></span>
@@ -1095,19 +955,21 @@ if (ctx) {
                         <span class="text-slate-400 w-8 text-right">${pct}%</span>
                     </div>
                 </div>`;
-        }).join('');
+            })
+            .join('');
     }
 
-    const categories = Object.keys(categorySums).sort((a,b) => categorySums[b] - categorySums[a]);
+    const categories = Object.keys(categorySums).sort((a, b) => categorySums[b] - categorySums[a]);
     const catContainer = document.getElementById('dashCategoriesContainer');
-    
+
     if (categories.length === 0) {
         catContainer.innerHTML = emptyStateHTML;
     } else {
-        catContainer.innerHTML = categories.map(cat => {
-            const amt = categorySums[cat];
-            const pct = overallExpense > 0 ? Math.round((amt / overallExpense) * 100) : 0;
-            return `
+        catContainer.innerHTML = categories
+            .map(cat => {
+                const amt = categorySums[cat];
+                const pct = overallExpense > 0 ? Math.round((amt / overallExpense) * 100) : 0;
+                return `
                 <div class="space-y-1.5 py-2 shrink-0">
                     <div class="flex justify-between text-[11px]">
                         <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(cat)}</span>
@@ -1117,16 +979,13 @@ if (ctx) {
                         <div class="bg-blueSystem-500 h-full rounded-full" style="width: ${pct}%"></div>
                     </div>
                 </div>`;
-        }).join('');
+            })
+            .join('');
     }
 
-    const recentTx = sortTransactionsNewestFirst(
-        transactions
-    ).slice(0, 5);
+    const recentTx = sortTransactionsNewestFirst(transactions).slice(0, 5);
 
-    const recentList = document.getElementById(
-        'dashboardRecentList'
-    );
+    const recentList = document.getElementById('dashboardRecentList');
 
     if (recentList) {
         if (recentTx.length === 0) {
@@ -1142,62 +1001,50 @@ if (ctx) {
                 </div>
             `;
         } else {
-            recentList.innerHTML = recentTx.map(transaction => {
-                let amount = Number(transaction.credit) || 0;
-                let amountClass =
-                    'text-rose-600 dark:text-rose-400';
-                let icon = 'arrow-up-right';
-                let iconClass = [
-                    'bg-rose-50',
-                    'text-rose-600',
-                    'dark:bg-rose-950/30',
-                    'dark:text-rose-400'
-                ].join(' ');
-                let displayCategory =
-                    transaction.category || '-';
-                let displayAccount =
-                    transaction.account || '-';
-
-                if (transaction.isTransfer) {
-                    amount =
-                        Number(transaction.credit) ||
-                        Number(transaction.debit) ||
-                        0;
-                    amountClass =
-                        'text-blueSystem-500 dark:text-blueSystem-100';
-                    icon = 'repeat-2';
-                    iconClass = [
-                        'bg-blueSystem-50',
-                        'text-blueSystem-500',
-                        'dark:bg-blueSystem-900/30',
-                        'dark:text-blueSystem-100'
+            recentList.innerHTML = recentTx
+                .map(transaction => {
+                    let amount = Number(transaction.credit) || 0;
+                    let amountClass = 'text-rose-600 dark:text-rose-400';
+                    let icon = 'arrow-up-right';
+                    let iconClass = [
+                        'bg-rose-50',
+                        'text-rose-600',
+                        'dark:bg-rose-950/30',
+                        'dark:text-rose-400',
                     ].join(' ');
-                    displayCategory = 'Transfer Dana';
-                    displayAccount =
-                        `${transaction.account} ➔ ` +
-                        `${transaction.targetAccount}`;
-                } else if (Number(transaction.debit) > 0) {
-                    amount = Number(transaction.debit) || 0;
-                    amountClass =
-                        'text-emerald-600 dark:text-emerald-400';
-                    icon = 'arrow-down-left';
-                    iconClass = [
-                        'bg-emerald-50',
-                        'text-emerald-600',
-                        'dark:bg-emerald-900/30',
-                        'dark:text-emerald-400'
-                    ].join(' ');
-                }
+                    let displayCategory = transaction.category || '-';
+                    let displayAccount = transaction.account || '-';
 
-                const encodedId = encodeActionValue(
-                    transaction.id
-                );
+                    if (transaction.isTransfer) {
+                        amount = Number(transaction.credit) || Number(transaction.debit) || 0;
+                        amountClass = 'text-blueSystem-500 dark:text-blueSystem-100';
+                        icon = 'repeat-2';
+                        iconClass = [
+                            'bg-blueSystem-50',
+                            'text-blueSystem-500',
+                            'dark:bg-blueSystem-900/30',
+                            'dark:text-blueSystem-100',
+                        ].join(' ');
+                        displayCategory = 'Transfer Dana';
+                        displayAccount =
+                            `${transaction.account} ➔ ` + `${transaction.targetAccount}`;
+                    } else if (Number(transaction.debit) > 0) {
+                        amount = Number(transaction.debit) || 0;
+                        amountClass = 'text-emerald-600 dark:text-emerald-400';
+                        icon = 'arrow-down-left';
+                        iconClass = [
+                            'bg-emerald-50',
+                            'text-emerald-600',
+                            'dark:bg-emerald-900/30',
+                            'dark:text-emerald-400',
+                        ].join(' ');
+                    }
 
-                const note = normalizeText(
-                    transaction.notes
-                );
+                    const encodedId = encodeActionValue(transaction.id);
 
-                return `
+                    const note = normalizeText(transaction.notes);
+
+                    return `
                     <button
                         type="button"
                         onclick="
@@ -1238,15 +1085,17 @@ if (ctx) {
                                 mt-1 block text-[10px]
                                 text-slate-400 truncate
                             ">
-                                ${escapeHtml(
-                                    formatDate(transaction.date)
-                                )}
+                                ${escapeHtml(formatDate(transaction.date))}
                                 <span class="mx-1">•</span>
                                 ${escapeHtml(displayCategory)}
-                                ${note ? `
+                                ${
+                                    note
+                                        ? `
                                     <span class="mx-1">•</span>
                                     ${escapeHtml(note)}
-                                ` : ''}
+                                `
+                                        : ''
+                                }
                             </span>
                         </span>
 
@@ -1272,8 +1121,8 @@ if (ctx) {
                         </span>
                     </button>
                 `;
-            }).join('');
+                })
+                .join('');
         }
     }
 }
-

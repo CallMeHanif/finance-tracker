@@ -1,8 +1,6 @@
 function getRepaymentFlowSourceAmount() {
     if (repaymentFlowSourceMode === 'existing') {
-        const transaction = transactions.find(
-            item => item.id === repaymentFlowSourceTransactionId
-        );
+        const transaction = transactions.find(item => item.id === repaymentFlowSourceTransactionId);
 
         if (!transaction) return 0;
 
@@ -11,21 +9,13 @@ function getRepaymentFlowSourceAmount() {
             : Math.max(0, Number(transaction.credit) || 0);
     }
 
-    return Math.max(
-        0,
-        parseAmount(
-            document.getElementById('repaymentNewAmountInput')?.value
-        )
-    );
+    return Math.max(0, parseAmount(document.getElementById('repaymentNewAmountInput')?.value));
 }
-
 
 function getRepaymentTransactionType(transaction) {
     if (!transaction || transaction.isTransfer) return '';
 
-    const category = normalizeText(
-        transaction.category
-    ).toLocaleLowerCase('id-ID');
+    const category = normalizeText(transaction.category).toLocaleLowerCase('id-ID');
 
     if (category === 'piutang' && Number(transaction.debit) > 0) {
         return 'Piutang';
@@ -38,48 +28,40 @@ function getRepaymentTransactionType(transaction) {
     return '';
 }
 
-
 function getRepaymentSourceCandidates() {
     return sortTransactionsNewestFirst(
         transactions.filter(transaction => {
             if (
                 normalizeText(transaction.loanId) ||
                 normalizeText(transaction.loanRole) ||
-                normalizeLoanAllocations(
-                    transaction.loanAllocations
-                ).length > 0
+                normalizeLoanAllocations(transaction.loanAllocations).length > 0
             ) {
                 return false;
             }
 
-            return Boolean(
-                getRepaymentTransactionType(transaction)
-            );
+            return Boolean(getRepaymentTransactionType(transaction));
         })
     );
 }
 
 function renderRepaymentSourceCandidates() {
-    const container = document.getElementById(
-        'repaymentTransactionList'
-    );
+    const container = document.getElementById('repaymentTransactionList');
 
     if (!container) return;
 
-    const candidates = getRepaymentSourceCandidates()
-        .filter(transaction => {
-            if (!repaymentFlowTransactionSearch) return true;
+    const candidates = getRepaymentSourceCandidates().filter(transaction => {
+        if (!repaymentFlowTransactionSearch) return true;
 
-            return [
-                transaction.name,
-                transaction.account,
-                transaction.notes,
-                formatDate(transaction.date)
-            ]
-                .join(' ')
-                .toLocaleLowerCase('id-ID')
-                .includes(repaymentFlowTransactionSearch);
-        });
+        return [
+            transaction.name,
+            transaction.account,
+            transaction.notes,
+            formatDate(transaction.date),
+        ]
+            .join(' ')
+            .toLocaleLowerCase('id-ID')
+            .includes(repaymentFlowTransactionSearch);
+    });
 
     if (!candidates.length) {
         container.innerHTML = `
@@ -92,22 +74,24 @@ function renderRepaymentSourceCandidates() {
         return;
     }
 
-    container.innerHTML = candidates.map(transaction => {
-        const type = getRepaymentTransactionType(transaction);
-        const amount = type === 'Piutang'
-            ? Number(transaction.debit) || 0
-            : Number(transaction.credit) || 0;
+    container.innerHTML = candidates
+        .map(transaction => {
+            const type = getRepaymentTransactionType(transaction);
+            const amount =
+                type === 'Piutang'
+                    ? Number(transaction.debit) || 0
+                    : Number(transaction.credit) || 0;
 
-        const selected =
-            repaymentFlowSourceTransactionId === transaction.id;
+            const selected = repaymentFlowSourceTransactionId === transaction.id;
 
-        const amountClass = type === 'Piutang'
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-rose-600 dark:text-rose-400';
+            const amountClass =
+                type === 'Piutang'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-rose-600 dark:text-rose-400';
 
-        const encodedId = encodeActionValue(transaction.id);
+            const encodedId = encodeActionValue(transaction.id);
 
-        return `
+            return `
             <label class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-3 cursor-pointer hover:border-blueSystem-500/50 transition-colors">
                 <input
                     type="radio"
@@ -133,59 +117,46 @@ function renderRepaymentSourceCandidates() {
                 </span>
             </label>
         `;
-    }).join('');
+        })
+        .join('');
 }
 
-
 function populateRepaymentNewAccountOptions() {
-    const select = document.getElementById(
-        'repaymentNewAccountInput'
-    );
+    const select = document.getElementById('repaymentNewAccountInput');
 
     if (!select) return;
 
     select.innerHTML = userAccounts.length
-        ? userAccounts.map(account => `
+        ? userAccounts
+              .map(
+                  account => `
             <option value="${escapeHtml(account.name)}">
                 ${escapeHtml(account.name)}
             </option>
-        `).join('')
+        `
+              )
+              .join('')
         : '<option value="">Belum ada akun</option>';
 }
 
-
 function updateRepaymentSourceModeUI() {
-    const existingButton = document.getElementById(
-        'repaymentSourceExistingButton'
-    );
-    const newButton = document.getElementById(
-        'repaymentSourceNewButton'
-    );
-    const existingPanel = document.getElementById(
-        'repaymentExistingSourcePanel'
-    );
-    const newPanel = document.getElementById(
-        'repaymentNewSourcePanel'
-    );
+    const existingButton = document.getElementById('repaymentSourceExistingButton');
+    const newButton = document.getElementById('repaymentSourceNewButton');
+    const existingPanel = document.getElementById('repaymentExistingSourcePanel');
+    const newPanel = document.getElementById('repaymentNewSourcePanel');
 
-    existingPanel?.classList.toggle(
-        'hidden',
-        repaymentFlowSourceMode !== 'existing'
-    );
-    newPanel?.classList.toggle(
-        'hidden',
-        repaymentFlowSourceMode !== 'new'
-    );
+    existingPanel?.classList.toggle('hidden', repaymentFlowSourceMode !== 'existing');
+    newPanel?.classList.toggle('hidden', repaymentFlowSourceMode !== 'new');
 
     [
         {
             button: existingButton,
-            active: repaymentFlowSourceMode === 'existing'
+            active: repaymentFlowSourceMode === 'existing',
         },
         {
             button: newButton,
-            active: repaymentFlowSourceMode === 'new'
-        }
+            active: repaymentFlowSourceMode === 'new',
+        },
     ].forEach(item => {
         if (!item.button) return;
 
@@ -198,54 +169,42 @@ function updateRepaymentSourceModeUI() {
             'transition-all',
             item.active
                 ? 'bg-white dark:bg-slate-800 text-blueSystem-500 dark:text-white shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
+                : 'text-slate-500 dark:text-slate-400',
         ].join(' ');
     });
 
     updateRepaymentSourceContinueButton();
 }
 
-
 function setRepaymentSourceMode(mode) {
-    repaymentFlowSourceMode =
-        mode === 'new' ? 'new' : 'existing';
+    repaymentFlowSourceMode = mode === 'new' ? 'new' : 'existing';
 
     updateRepaymentSourceModeUI();
 }
 
-
 function selectRepaymentSourceTransaction(encodedId) {
     const transactionId = decodeActionValue(encodedId);
-    const transaction = transactions.find(
-        item => item.id === transactionId
-    );
+    const transaction = transactions.find(item => item.id === transactionId);
 
     if (!transaction) return;
 
     repaymentFlowSourceTransactionId = transaction.id;
-    repaymentFlowType =
-        getRepaymentTransactionType(transaction) || 'Piutang';
+    repaymentFlowType = getRepaymentTransactionType(transaction) || 'Piutang';
 
     renderRepaymentSourceCandidates();
     updateRepaymentSourceContinueButton();
 }
 
-
 function handleRepaymentTransactionSearch() {
     repaymentFlowTransactionSearch = normalizeText(
-        document.getElementById(
-            'repaymentTransactionSearchInput'
-        )?.value
+        document.getElementById('repaymentTransactionSearchInput')?.value
     ).toLocaleLowerCase('id-ID');
 
     renderRepaymentSourceCandidates();
 }
 
-
 function updateRepaymentSourceContinueButton() {
-    const button = document.getElementById(
-        'repaymentSourceContinueButton'
-    );
+    const button = document.getElementById('repaymentSourceContinueButton');
 
     if (!button) return;
 
@@ -255,26 +214,14 @@ function updateRepaymentSourceContinueButton() {
         valid = Boolean(repaymentFlowSourceTransactionId);
     } else {
         const amount = getRepaymentFlowSourceAmount();
-        const date = normalizeDateValue(
-            document.getElementById(
-                'repaymentNewDateInput'
-            )?.value
-        );
-        const account = normalizeText(
-            document.getElementById(
-                'repaymentNewAccountInput'
-            )?.value
-        );
+        const date = normalizeDateValue(document.getElementById('repaymentNewDateInput')?.value);
+        const account = normalizeText(document.getElementById('repaymentNewAccountInput')?.value);
 
-        valid =
-            amount > 0 &&
-            Boolean(date) &&
-            Boolean(account);
+        valid = amount > 0 && Boolean(date) && Boolean(account);
     }
 
     button.disabled = !valid;
 }
-
 
 function openRepaymentSourceModal() {
     repaymentFlowSourceMode = 'existing';
@@ -282,32 +229,20 @@ function openRepaymentSourceModal() {
     repaymentFlowTransactionSearch = '';
     repaymentFlowLoanSearch = '';
     repaymentFlowSelectedLoanIds = [];
-    repaymentFlowType =
-        loanTypeFilter === 'debt'
-            ? 'Hutang'
-            : 'Piutang';
+    repaymentFlowType = loanTypeFilter === 'debt' ? 'Hutang' : 'Piutang';
 
-    const searchInput = document.getElementById(
-        'repaymentTransactionSearchInput'
-    );
-    const amountInput = document.getElementById(
-        'repaymentNewAmountInput'
-    );
+    const searchInput = document.getElementById('repaymentTransactionSearchInput');
+    const amountInput = document.getElementById('repaymentNewAmountInput');
 
     if (searchInput) searchInput.value = '';
     if (amountInput) amountInput.value = '';
 
     populateRepaymentNewAccountOptions();
-    setDateControlValue(
-        'repaymentNewDateInput',
-        getToday()
-    );
+    setDateControlValue('repaymentNewDateInput', getToday());
     renderRepaymentSourceCandidates();
     updateRepaymentSourceModeUI();
 
-    const modal = document.getElementById(
-        'repaymentSourceModal'
-    );
+    const modal = document.getElementById('repaymentSourceModal');
 
     if (!modal) return;
 
@@ -318,11 +253,8 @@ function openRepaymentSourceModal() {
     window.lucide?.createIcons?.();
 }
 
-
 function closeRepaymentSourceModal() {
-    const modal = document.getElementById(
-        'repaymentSourceModal'
-    );
+    const modal = document.getElementById('repaymentSourceModal');
 
     if (!modal) return;
 
@@ -331,26 +263,21 @@ function closeRepaymentSourceModal() {
     document.body.classList.remove('overflow-hidden');
 }
 
-
 function handleRepaymentSourceBackdrop(event) {
     if (event.target?.id === 'repaymentSourceModal') {
         closeRepaymentSourceModal();
     }
 }
 
-
 function continueRepaymentFlow() {
     if (getRepaymentFlowSourceAmount() <= 0) return;
 
     if (repaymentFlowSourceMode === 'existing') {
-        const transaction = transactions.find(
-            item => item.id === repaymentFlowSourceTransactionId
-        );
+        const transaction = transactions.find(item => item.id === repaymentFlowSourceTransactionId);
 
         if (!transaction) return;
 
-        repaymentFlowType =
-            getRepaymentTransactionType(transaction);
+        repaymentFlowType = getRepaymentTransactionType(transaction);
 
         if (!repaymentFlowType) return;
     }
@@ -360,29 +287,23 @@ function continueRepaymentFlow() {
     openRepaymentLoanPickerModal();
 }
 
-
 function updateRepaymentTypeButtons() {
-    const debtButton = document.getElementById(
-        'repaymentTypeHutangButton'
-    );
-    const receivableButton = document.getElementById(
-        'repaymentTypePiutangButton'
-    );
+    const debtButton = document.getElementById('repaymentTypeHutangButton');
+    const receivableButton = document.getElementById('repaymentTypePiutangButton');
 
     [
         {
             button: debtButton,
-            type: 'Hutang'
+            type: 'Hutang',
         },
         {
             button: receivableButton,
-            type: 'Piutang'
-        }
+            type: 'Piutang',
+        },
     ].forEach(item => {
         if (!item.button) return;
 
-        const active =
-            item.type === repaymentFlowType;
+        const active = item.type === repaymentFlowType;
 
         item.button.className = [
             'rounded-lg',
@@ -393,32 +314,20 @@ function updateRepaymentTypeButtons() {
             'transition-all',
             active
                 ? 'bg-white dark:bg-slate-800 text-blueSystem-500 dark:text-white shadow-sm'
-                : 'text-slate-500 dark:text-slate-400'
+                : 'text-slate-500 dark:text-slate-400',
         ].join(' ');
 
-        item.button.disabled =
-            repaymentFlowSourceMode === 'existing' &&
-            !active;
+        item.button.disabled = repaymentFlowSourceMode === 'existing' && !active;
 
-        item.button.classList.toggle(
-            'opacity-40',
-            item.button.disabled
-        );
-        item.button.classList.toggle(
-            'cursor-not-allowed',
-            item.button.disabled
-        );
+        item.button.classList.toggle('opacity-40', item.button.disabled);
+        item.button.classList.toggle('cursor-not-allowed', item.button.disabled);
     });
 }
-
 
 function setRepaymentFlowType(type) {
     if (repaymentFlowSourceMode === 'existing') return;
 
-    repaymentFlowType =
-        type === 'Hutang'
-            ? 'Hutang'
-            : 'Piutang';
+    repaymentFlowType = type === 'Hutang' ? 'Hutang' : 'Piutang';
 
     repaymentFlowSelectedLoanIds = [];
 
@@ -427,27 +336,19 @@ function setRepaymentFlowType(type) {
     updateRepaymentFlowSummary();
 }
 
-
 function getRepaymentFlowLoans() {
     return userLoans.filter(loan => {
-        return (
-            loan.type === repaymentFlowType &&
-            getLoanProgress(loan).remaining > 0
-        );
+        return loan.type === repaymentFlowType && getLoanProgress(loan).remaining > 0;
     });
 }
 
-
 function handleRepaymentLoanSearch() {
     repaymentFlowLoanSearch = normalizeText(
-        document.getElementById(
-            'repaymentLoanSearchInput'
-        )?.value
+        document.getElementById('repaymentLoanSearchInput')?.value
     ).toLocaleLowerCase('id-ID');
 
     renderRepaymentLoanList();
 }
-
 
 function toggleRepaymentFlowLoan(encodedId, isChecked) {
     const loanId = decodeActionValue(encodedId);
@@ -466,25 +367,18 @@ function toggleRepaymentFlowLoan(encodedId, isChecked) {
 }
 
 function renderRepaymentLoanList() {
-    const container = document.getElementById(
-        'repaymentLoanList'
-    );
+    const container = document.getElementById('repaymentLoanList');
 
     if (!container) return;
 
-    const loans = getRepaymentFlowLoans()
-        .filter(loan => {
-            if (!repaymentFlowLoanSearch) return true;
+    const loans = getRepaymentFlowLoans().filter(loan => {
+        if (!repaymentFlowLoanSearch) return true;
 
-            return [
-                loan.name,
-                loan.party,
-                loan.notes
-            ]
-                .join(' ')
-                .toLocaleLowerCase('id-ID')
-                .includes(repaymentFlowLoanSearch);
-        });
+        return [loan.name, loan.party, loan.notes]
+            .join(' ')
+            .toLocaleLowerCase('id-ID')
+            .includes(repaymentFlowLoanSearch);
+    });
 
     if (!loans.length) {
         container.innerHTML = `
@@ -497,13 +391,13 @@ function renderRepaymentLoanList() {
         return;
     }
 
-    container.innerHTML = loans.map(loan => {
-        const progress = getLoanProgress(loan);
-        const selected =
-            repaymentFlowSelectedLoanIds.includes(loan.id);
-        const encodedId = encodeActionValue(loan.id);
+    container.innerHTML = loans
+        .map(loan => {
+            const progress = getLoanProgress(loan);
+            const selected = repaymentFlowSelectedLoanIds.includes(loan.id);
+            const encodedId = encodeActionValue(loan.id);
 
-        return `
+            return `
             <label class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-3 cursor-pointer hover:border-blueSystem-500/50 transition-colors">
                 <input
                     type="checkbox"
@@ -529,70 +423,44 @@ function renderRepaymentLoanList() {
                 </span>
             </label>
         `;
-    }).join('');
+        })
+        .join('');
 }
-
 
 function getRepaymentFlowSelectedRemaining() {
-    return repaymentFlowSelectedLoanIds.reduce(
-        (total, loanId) => {
-            const loan = getLoanById(loanId);
+    return repaymentFlowSelectedLoanIds.reduce((total, loanId) => {
+        const loan = getLoanById(loanId);
 
-            if (!loan) return total;
+        if (!loan) return total;
 
-            return total + getLoanProgress(loan).remaining;
-        },
-        0
-    );
+        return total + getLoanProgress(loan).remaining;
+    }, 0);
 }
-
 
 function updateRepaymentFlowSummary() {
     const sourcePayment = getRepaymentFlowSourceAmount();
     const totalLoan = getRepaymentFlowSelectedRemaining();
-    const totalRepayment = Math.min(
-        sourcePayment,
-        totalLoan
-    );
+    const totalRepayment = Math.min(sourcePayment, totalLoan);
     const difference = repaymentFlowSelectedLoanIds.length
         ? Math.abs(sourcePayment - totalLoan)
         : 0;
 
-    const totalLoanElement = document.getElementById(
-        'repaymentFlowPaymentTotal'
-    );
-    const totalRepaymentElement = document.getElementById(
-        'repaymentFlowAllocatedTotal'
-    );
-    const differenceElement = document.getElementById(
-        'repaymentFlowDifference'
-    );
-    const help = document.getElementById(
-        'repaymentFlowHelp'
-    );
-    const saveButton = document.getElementById(
-        'repaymentFlowSaveButton'
-    );
+    const totalLoanElement = document.getElementById('repaymentFlowPaymentTotal');
+    const totalRepaymentElement = document.getElementById('repaymentFlowAllocatedTotal');
+    const differenceElement = document.getElementById('repaymentFlowDifference');
+    const help = document.getElementById('repaymentFlowHelp');
+    const saveButton = document.getElementById('repaymentFlowSaveButton');
 
     if (totalLoanElement) {
-        totalLoanElement.textContent = formatRupiah(
-            totalLoan,
-            true
-        );
+        totalLoanElement.textContent = formatRupiah(totalLoan, true);
     }
 
     if (totalRepaymentElement) {
-        totalRepaymentElement.textContent = formatRupiah(
-            totalRepayment,
-            true
-        );
+        totalRepaymentElement.textContent = formatRupiah(totalRepayment, true);
     }
 
     if (differenceElement) {
-        differenceElement.textContent = formatRupiah(
-            difference,
-            true
-        );
+        differenceElement.textContent = formatRupiah(difference, true);
     }
 
     if (help) {
@@ -601,10 +469,7 @@ function updateRepaymentFlowSummary() {
     }
 
     if (saveButton) {
-        saveButton.disabled = !(
-            repaymentFlowSelectedLoanIds.length > 0 &&
-            totalRepayment > 0
-        );
+        saveButton.disabled = !(repaymentFlowSelectedLoanIds.length > 0 && totalRepayment > 0);
     }
 }
 
@@ -624,10 +489,7 @@ function buildRepaymentFlowAllocations() {
         }
 
         const remainingLoan = getLoanProgress(loan).remaining;
-        const amount = Math.min(
-            remainingPayment,
-            remainingLoan
-        );
+        const amount = Math.min(remainingPayment, remainingLoan);
 
         if (amount <= 0) {
             return;
@@ -635,7 +497,7 @@ function buildRepaymentFlowAllocations() {
 
         allocations.push({
             loanId: loan.id,
-            amount
+            amount,
         });
 
         remainingPayment -= amount;
@@ -656,33 +518,28 @@ async function saveRepaymentFlow() {
         return;
     }
 
-    // Transaksi baru dibuat sebesar nominal yang diisi. Kalau melebihi sisa
-    // pinjaman yang dipilih, selisihnya akan keluar dari akun tanpa tercatat
-    // sebagai pelunasan, jadi ditolak (sama seperti pelunasan dari detail pinjaman).
+    // A new transaction is created for the full amount. If it is more than what is
+    // left on the selected loans, the extra would leave the account without being
+    // recorded as a repayment, so it is rejected (same rule as the loan detail view).
     const allocatedTotal = allocations.reduce(
         (total, allocation) => total + (Number(allocation.amount) || 0),
         0
     );
 
-    if (
-        repaymentFlowSourceMode === 'new' &&
-        amount - allocatedTotal > 0.004
-    ) {
+    if (repaymentFlowSourceMode === 'new' && amount - allocatedTotal > 0.004) {
         showLoanNoticeModal(
             'Nominal Melebihi Sisa',
             `Nominal pelunasan ${formatRupiah(amount)} lebih besar ` +
-            `${formatRupiah(amount - allocatedTotal)} dari sisa pinjaman ` +
-            `yang dipilih (${formatRupiah(allocatedTotal)}). ` +
-            'Kurangi nominal atau pilih pinjaman lain.'
+                `${formatRupiah(amount - allocatedTotal)} dari sisa pinjaman ` +
+                `yang dipilih (${formatRupiah(allocatedTotal)}). ` +
+                'Kurangi nominal atau pilih pinjaman lain.'
         );
         return;
     }
 
     if (repaymentFlowSourceMode === 'existing') {
         const index = transactions.findIndex(
-            transaction =>
-                transaction.id ===
-                repaymentFlowSourceTransactionId
+            transaction => transaction.id === repaymentFlowSourceTransactionId
         );
 
         if (index < 0) {
@@ -698,11 +555,8 @@ async function saveRepaymentFlow() {
         if (
             normalizeText(transaction.loanId) ||
             normalizeText(transaction.loanRole) ||
-            normalizeLoanAllocations(
-                transaction.loanAllocations
-            ).length > 0 ||
-            getRepaymentTransactionType(transaction) !==
-                repaymentFlowType
+            normalizeLoanAllocations(transaction.loanAllocations).length > 0 ||
+            getRepaymentTransactionType(transaction) !== repaymentFlowType
         ) {
             showLoanNoticeModal(
                 'Transaksi Tidak Tersedia',
@@ -713,37 +567,19 @@ async function saveRepaymentFlow() {
 
         transactions[index] = {
             ...transaction,
-            loanAllocations: allocations
+            loanAllocations: allocations,
         };
     } else {
-        const date = normalizeDateValue(
-            document.getElementById(
-                'repaymentNewDateInput'
-            )?.value
-        );
-        const account = normalizeText(
-            document.getElementById(
-                'repaymentNewAccountInput'
-            )?.value
-        );
+        const date = normalizeDateValue(document.getElementById('repaymentNewDateInput')?.value);
+        const account = normalizeText(document.getElementById('repaymentNewAccountInput')?.value);
 
         if (!date || !account) {
-            showLoanNoticeModal(
-                'Data Belum Lengkap',
-                'Tanggal dan akun keuangan wajib dipilih.'
-            );
+            showLoanNoticeModal('Data Belum Lengkap', 'Tanggal dan akun keuangan wajib dipilih.');
             return;
         }
 
-        if (
-            !userAccounts.some(
-                item => item.name === account
-            )
-        ) {
-            showLoanNoticeModal(
-                'Akun Tidak Valid',
-                'Akun keuangan yang dipilih tidak tersedia.'
-            );
+        if (!userAccounts.some(item => item.name === account)) {
+            showLoanNoticeModal('Akun Tidak Valid', 'Akun keuangan yang dipilih tidak tersedia.');
             return;
         }
 
@@ -751,20 +587,17 @@ async function saveRepaymentFlow() {
             .map(allocation => getLoanById(allocation.loanId))
             .filter(Boolean);
 
-        const name = selectedLoans.length === 1
-            ? `Pelunasan ${selectedLoans[0].name}`
-            : `Pelunasan ${repaymentFlowType}`;
+        const name =
+            selectedLoans.length === 1
+                ? `Pelunasan ${selectedLoans[0].name}`
+                : `Pelunasan ${repaymentFlowType}`;
 
         const repaymentTransaction = {
             id: createTransactionId(),
             date,
             name,
-            credit: repaymentFlowType === 'Hutang'
-                ? amount
-                : 0,
-            debit: repaymentFlowType === 'Piutang'
-                ? amount
-                : 0,
+            credit: repaymentFlowType === 'Hutang' ? amount : 0,
+            debit: repaymentFlowType === 'Piutang' ? amount : 0,
             category: repaymentFlowType,
             account,
             targetAccount: '',
@@ -772,7 +605,7 @@ async function saveRepaymentFlow() {
             loanId: '',
             loanRole: '',
             loanAllocations: allocations,
-            isTransfer: false
+            isTransfer: false,
         };
 
         if (!confirmNegativeBalances([...transactions, repaymentTransaction])) {
@@ -781,8 +614,7 @@ async function saveRepaymentFlow() {
 
         const categoryExists = userCategories.neutral.some(
             category =>
-                category.toLocaleLowerCase('id-ID') ===
-                repaymentFlowType.toLocaleLowerCase('id-ID')
+                category.toLocaleLowerCase('id-ID') === repaymentFlowType.toLocaleLowerCase('id-ID')
         );
 
         if (!categoryExists) {
@@ -804,17 +636,13 @@ async function saveRepaymentFlow() {
 }
 
 function openRepaymentLoanPickerModal() {
-    const searchInput = document.getElementById(
-        'repaymentLoanSearchInput'
-    );
+    const searchInput = document.getElementById('repaymentLoanSearchInput');
 
     if (searchInput) searchInput.value = '';
 
     repaymentFlowLoanSearch = '';
 
-    const sourceSummary = document.getElementById(
-        'repaymentSourceSummary'
-    );
+    const sourceSummary = document.getElementById('repaymentSourceSummary');
 
     if (sourceSummary) {
         if (repaymentFlowSourceMode === 'existing') {
@@ -823,17 +651,13 @@ function openRepaymentLoanPickerModal() {
             );
 
             sourceSummary.textContent = transaction
-                ? `${transaction.name} • ${formatRupiah(
-                    getRepaymentFlowSourceAmount(),
-                    true
-                )}`
+                ? `${transaction.name} • ${formatRupiah(getRepaymentFlowSourceAmount(), true)}`
                 : '';
         } else {
-            sourceSummary.textContent =
-                `Transaksi baru • ${formatRupiah(
-                    getRepaymentFlowSourceAmount(),
-                    true
-                )}`;
+            sourceSummary.textContent = `Transaksi baru • ${formatRupiah(
+                getRepaymentFlowSourceAmount(),
+                true
+            )}`;
         }
     }
 
@@ -841,9 +665,7 @@ function openRepaymentLoanPickerModal() {
     renderRepaymentLoanList();
     updateRepaymentFlowSummary();
 
-    const modal = document.getElementById(
-        'repaymentLoanPickerModal'
-    );
+    const modal = document.getElementById('repaymentLoanPickerModal');
 
     if (!modal) return;
 
@@ -854,11 +676,8 @@ function openRepaymentLoanPickerModal() {
     window.lucide?.createIcons?.();
 }
 
-
 function closeRepaymentLoanPickerModal() {
-    const modal = document.getElementById(
-        'repaymentLoanPickerModal'
-    );
+    const modal = document.getElementById('repaymentLoanPickerModal');
 
     if (!modal) return;
 
@@ -867,20 +686,16 @@ function closeRepaymentLoanPickerModal() {
     document.body.classList.remove('overflow-hidden');
 }
 
-
 function handleRepaymentLoanPickerBackdrop(event) {
     if (event.target?.id === 'repaymentLoanPickerModal') {
         closeRepaymentLoanPickerModal();
     }
 }
 
-
 function backToRepaymentSource() {
     closeRepaymentLoanPickerModal();
 
-    const modal = document.getElementById(
-        'repaymentSourceModal'
-    );
+    const modal = document.getElementById('repaymentSourceModal');
 
     if (!modal) return;
 
@@ -890,4 +705,3 @@ function backToRepaymentSource() {
 
     window.lucide?.createIcons?.();
 }
-

@@ -36,13 +36,16 @@ function parseAmount(value) {
 }
 
 function formatRupiah(amount, forceShow = false) {
-    if (!forceShow && isBalanceHidden) return "Rp •••••••";
-    if (amount === 0 || isNaN(amount)) return "Rp 0,00";
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 2 }).format(amount);
+    if (!forceShow && isBalanceHidden) return 'Rp •••••••';
+    if (amount === 0 || isNaN(amount)) return 'Rp 0,00';
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 2,
+    }).format(amount);
 }
 
 function formatAmountInput(input) {
-
     let value = String(input.value || '')
         .replace(/\s/g, '')
         .replace(/[^0-9,]/g, '');
@@ -75,12 +78,10 @@ function formatAmountInput(input) {
     }
 
     const formattedInteger = new Intl.NumberFormat('id-ID', {
-        maximumFractionDigits: 0
+        maximumFractionDigits: 0,
     }).format(Number(integerPart));
 
-    input.value = decimalPart === null
-        ? formattedInteger
-        : `${formattedInteger},${decimalPart}`;
+    input.value = decimalPart === null ? formattedInteger : `${formattedInteger},${decimalPart}`;
 }
 
 function getToday() {
@@ -89,16 +90,14 @@ function getToday() {
     return [
         today.getFullYear(),
         String(today.getMonth() + 1).padStart(2, '0'),
-        String(today.getDate()).padStart(2, '0')
+        String(today.getDate()).padStart(2, '0'),
     ].join('-');
 }
 
 function getCurrentMonth() {
     const now = new Date();
 
-    return `${now.getFullYear()}-${String(
-        now.getMonth() + 1
-    ).padStart(2, '0')}`;
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 }
 
 function getMonthFromDate(dateStr) {
@@ -115,28 +114,17 @@ function formatDate(stringIso) {
     return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-function formatMonthLabel(
-    monthValue
-) {
-    const match =
-        String(monthValue || '')
-            .match(/^(\d{4})-(\d{2})$/);
+function formatMonthLabel(monthValue) {
+    const match = String(monthValue || '').match(/^(\d{4})-(\d{2})$/);
 
     if (!match) return monthValue;
 
-    const date = new Date(
-        Number(match[1]),
-        Number(match[2]) - 1,
-        1
-    );
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, 1);
 
-    return date.toLocaleDateString(
-        'id-ID',
-        {
-            month: 'long',
-            year: 'numeric'
-        }
-    );
+    return date.toLocaleDateString('id-ID', {
+        month: 'long',
+        year: 'numeric',
+    });
 }
 
 function escapeHtml(value) {
@@ -174,15 +162,9 @@ function createTransactionId() {
 }
 
 function createLoanId() {
-    if (
-        window.crypto &&
-        typeof window.crypto.randomUUID ===
-            'function'
-    ) {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
         return window.crypto.randomUUID();
     }
 
-    return `loan-${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 10)}`;
+    return `loan-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }

@@ -4,9 +4,7 @@ function toggleBalanceVisibility() {
     updateBalanceVisibility();
     renderDashboard();
 
-    requestAnimationFrame(
-    updateFloatingTransactionButton
-);
+    requestAnimationFrame(updateFloatingTransactionButton);
 }
 
 function updateBalanceVisibility() {
@@ -14,14 +12,9 @@ function updateBalanceVisibility() {
 
     if (!iconBtn) return;
 
-    const label = isBalanceHidden
-        ? 'Tampilkan saldo'
-        : 'Sembunyikan saldo';
+    const label = isBalanceHidden ? 'Tampilkan saldo' : 'Sembunyikan saldo';
 
-    iconBtn.setAttribute(
-        'data-lucide',
-        isBalanceHidden ? 'eye-off' : 'eye'
-    );
+    iconBtn.setAttribute('data-lucide', isBalanceHidden ? 'eye-off' : 'eye');
 
     const button = iconBtn.closest('button');
 
@@ -60,9 +53,7 @@ function switchPage(pageId) {
         button.removeAttribute('aria-current');
     });
 
-    const navPageId = pageId.startsWith('settings-')
-        ? 'settings'
-        : pageId;
+    const navPageId = pageId.startsWith('settings-') ? 'settings' : pageId;
 
     const activeDesktopButton = document.getElementById('nav-' + navPageId);
     if (activeDesktopButton) {
@@ -70,22 +61,14 @@ function switchPage(pageId) {
         activeDesktopButton.setAttribute('aria-current', 'page');
     }
 
-    document.querySelectorAll(
-        '#bottomMobileNav .bottom-nav-item'
-    ).forEach(button => {
+    document.querySelectorAll('#bottomMobileNav .bottom-nav-item').forEach(button => {
         button.classList.remove('is-active');
     });
 
     const bottomPageId =
-        pageId === 'loans'
-            ? 'dashboard'
-            : pageId.startsWith('settings-')
-                ? 'settings'
-                : pageId;
+        pageId === 'loans' ? 'dashboard' : pageId.startsWith('settings-') ? 'settings' : pageId;
 
-    const activeBottomButton = document.getElementById(
-        'nav-bottom-' + bottomPageId
-    );
+    const activeBottomButton = document.getElementById('nav-bottom-' + bottomPageId);
 
     if (activeBottomButton) {
         activeBottomButton.classList.add('is-active');
@@ -101,23 +84,14 @@ function populateTransactionMonthFilter() {
 
     if (!desktopSelect && !mobileSelect) return;
 
-    const storedValue =
-        localStorage.getItem(
-            'arahTransactionMonthFilter'
-        );
+    const storedValue = localStorage.getItem('arahTransactionMonthFilter');
 
     const previousValue =
         storedValue !== null
             ? storedValue
-            : (
-                desktopSelect?.value ||
-                mobileSelect?.value ||
-                getCurrentMonth()
-            );
+            : desktopSelect?.value || mobileSelect?.value || getCurrentMonth();
 
-    const availableMonths = new Set([
-        getCurrentMonth()
-    ]);
+    const availableMonths = new Set([getCurrentMonth()]);
 
     transactions.forEach(transaction => {
         const transactionMonth = getMonthFromDate(transaction.date);
@@ -126,17 +100,18 @@ function populateTransactionMonthFilter() {
         }
     });
 
-    const sortedMonths = [...availableMonths]
-        .sort((a, b) => b.localeCompare(a));
+    const sortedMonths = [...availableMonths].sort((a, b) => b.localeCompare(a));
 
     const optionsHtml = `
         <option value="">Semua Tanggal</option>
         ${sortedMonths
-            .map(month => `
+            .map(
+                month => `
                 <option value="${month}">
                     ${escapeHtml(formatMonthLabel(month))}
                 </option>
-            `)
+            `
+            )
             .join('')}
     `;
 
@@ -144,13 +119,9 @@ function populateTransactionMonthFilter() {
         if (!select) return;
         select.innerHTML = optionsHtml;
 
-        const valueExists =
-            previousValue === '' ||
-            sortedMonths.includes(previousValue);
+        const valueExists = previousValue === '' || sortedMonths.includes(previousValue);
 
-        select.value = valueExists
-            ? previousValue
-            : getCurrentMonth();
+        select.value = valueExists ? previousValue : getCurrentMonth();
     });
 }
 
@@ -158,51 +129,42 @@ function populateFormDropdowns() {
     userAccounts = normalizeAccounts(userAccounts);
     userCategories = normalizeCategories(userCategories);
 
-    const accountSelect =
-        document.getElementById('form-account');
+    const accountSelect = document.getElementById('form-account');
 
-    const targetAccountSelect =
-        document.getElementById('form-target-account');
+    const targetAccountSelect = document.getElementById('form-target-account');
 
-    const filterAccountSelect =
-        document.getElementById('txFilterAccount');
+    const filterAccountSelect = document.getElementById('txFilterAccount');
 
-    const filterCategorySelect =
-        document.getElementById('txFilterCategory');
+    const filterCategorySelect = document.getElementById('txFilterCategory');
 
-    const mobileFilterAccountSelect =
-        document.getElementById('txFilterAccountMobile');
+    const mobileFilterAccountSelect = document.getElementById('txFilterAccountMobile');
 
-    const mobileFilterCategorySelect =
-        document.getElementById('txFilterCategoryMobile');
+    const mobileFilterCategorySelect = document.getElementById('txFilterCategoryMobile');
 
-    
-    const selectedAccount =
-        accountSelect?.value || '';
+    const selectedAccount = accountSelect?.value || '';
 
-    const selectedTargetAccount =
-        targetAccountSelect?.value || '';
+    const selectedTargetAccount = targetAccountSelect?.value || '';
 
-    const selectedFilterAccount =
-        filterAccountSelect?.value || '';
+    const selectedFilterAccount = filterAccountSelect?.value || '';
 
     const selectedFilterCategory =
-        mobileFilterCategorySelect?.value ||
-        filterCategorySelect?.value || '';
+        mobileFilterCategorySelect?.value || filterCategorySelect?.value || '';
 
     const selectedMobileFilterAccount =
-        mobileFilterAccountSelect?.value ||
-        filterAccountSelect?.value || '';
+        mobileFilterAccountSelect?.value || filterAccountSelect?.value || '';
 
-    const accountHtml = userAccounts.length > 0
-        ? userAccounts
-            .map(account => `
+    const accountHtml =
+        userAccounts.length > 0
+            ? userAccounts
+                  .map(
+                      account => `
                 <option value="${escapeHtml(account.name)}">
                     ${escapeHtml(account.name)}
                 </option>
-            `)
-            .join('')
-        : `
+            `
+                  )
+                  .join('')
+            : `
             <option value="">
                 -- Buat Akun Dulu --
             </option>
@@ -232,20 +194,21 @@ function populateFormDropdowns() {
     const allCategories = [
         ...userCategories.income,
         ...userCategories.expense,
-        ...userCategories.neutral
+        ...userCategories.neutral,
     ];
 
-    const uniqueCategories =
-        [...new Set(allCategories)];
+    const uniqueCategories = [...new Set(allCategories)];
 
     const categoryFilterHtml = `
         <option value="">Semua Kategori</option>
         ${uniqueCategories
-            .map(category => `
+            .map(
+                category => `
                 <option value="${escapeHtml(category)}">
                     ${escapeHtml(category)}
                 </option>
-            `)
+            `
+            )
             .join('')}
     `;
 
@@ -257,53 +220,29 @@ function populateFormDropdowns() {
         mobileFilterCategorySelect.innerHTML = categoryFilterHtml;
     }
 
-    
-    const restoreValue = (
-        selectElement,
-        previousValue
-    ) => {
+    const restoreValue = (selectElement, previousValue) => {
         if (!selectElement) return;
 
-        const valueStillExists =
-            Array.from(selectElement.options)
-                .some(option =>
-                    option.value === previousValue
-                );
+        const valueStillExists = Array.from(selectElement.options).some(
+            option => option.value === previousValue
+        );
 
         if (valueStillExists) {
             selectElement.value = previousValue;
         }
     };
 
-    restoreValue(
-        accountSelect,
-        selectedAccount
-    );
+    restoreValue(accountSelect, selectedAccount);
 
-    restoreValue(
-        targetAccountSelect,
-        selectedTargetAccount
-    );
+    restoreValue(targetAccountSelect, selectedTargetAccount);
 
-    restoreValue(
-        filterAccountSelect,
-        selectedFilterAccount
-    );
+    restoreValue(filterAccountSelect, selectedFilterAccount);
 
-    restoreValue(
-        filterCategorySelect,
-        selectedFilterCategory
-    );
+    restoreValue(filterCategorySelect, selectedFilterCategory);
 
-    restoreValue(
-        mobileFilterAccountSelect,
-        selectedMobileFilterAccount
-    );
+    restoreValue(mobileFilterAccountSelect, selectedMobileFilterAccount);
 
-    restoreValue(
-        mobileFilterCategorySelect,
-        selectedFilterCategory
-    );
+    restoreValue(mobileFilterCategorySelect, selectedFilterCategory);
 
     populateTransactionMonthFilter();
 }
@@ -321,10 +260,11 @@ function updateCategoryDropdown(selectedValue = '') {
         availableCategories = [...userCategories.income, ...userCategories.neutral];
     }
 
-    catSelect.innerHTML = '<option value="" disabled>Pilih Kategori...</option>' +
-        [...new Set(availableCategories)].map(cat =>
-            `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`
-        ).join('');
+    catSelect.innerHTML =
+        '<option value="" disabled>Pilih Kategori...</option>' +
+        [...new Set(availableCategories)]
+            .map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+            .join('');
 
     if (selectedValue && availableCategories.includes(selectedValue)) {
         catSelect.value = selectedValue;
@@ -336,32 +276,24 @@ function updateCategoryDropdown(selectedValue = '') {
 }
 
 function syncDateControlDisplay(inputOrId) {
-    const input = typeof inputOrId === 'string'
-        ? document.getElementById(inputOrId)
-        : inputOrId;
+    const input = typeof inputOrId === 'string' ? document.getElementById(inputOrId) : inputOrId;
 
     if (!input || !input.id) return;
 
-    const display = document.querySelector(
-        `[data-date-display-for="${input.id}"]`
-    );
+    const display = document.querySelector(`[data-date-display-for="${input.id}"]`);
 
     if (!display) return;
 
     const shell = display.closest('.arah-date-shell');
     const value = normalizeDateValue(input.value);
 
-    display.textContent = value
-        ? formatDate(value)
-        : '';
+    display.textContent = value ? formatDate(value) : '';
 
     shell?.classList.toggle('has-value', Boolean(value));
 }
 
 function setDateControlValue(inputOrId, value) {
-    const input = typeof inputOrId === 'string'
-        ? document.getElementById(inputOrId)
-        : inputOrId;
+    const input = typeof inputOrId === 'string' ? document.getElementById(inputOrId) : inputOrId;
 
     if (!input) return;
 
@@ -388,11 +320,7 @@ function initializeDateControls() {
 }
 
 function openDatePicker(input) {
-    if (
-        !input ||
-        input.disabled ||
-        input.getAttribute('aria-disabled') === 'true'
-    ) {
+    if (!input || input.disabled || input.getAttribute('aria-disabled') === 'true') {
         return;
     }
 
@@ -400,8 +328,7 @@ function openDatePicker(input) {
         try {
             input.showPicker();
             return;
-        } catch (error) {
-        }
+        } catch (error) {}
     }
 
     try {
@@ -412,98 +339,50 @@ function openDatePicker(input) {
 }
 
 function showLoader() {
-    const loader =
-        document.getElementById(
-            'startupLoader'
-        );
+    const loader = document.getElementById('startupLoader');
 
     if (!loader) return;
 
-    const transitionToken =
-        String(
-            (
-                Number(
-                    loader.dataset
-                        .transitionToken
-                ) || 0
-            ) + 1
-        );
+    const transitionToken = String((Number(loader.dataset.transitionToken) || 0) + 1);
 
-    loader.dataset.transitionToken =
-        transitionToken;
+    loader.dataset.transitionToken = transitionToken;
 
-    loader.dataset.shownAt =
-        String(
-            performance.now()
-        );
+    loader.dataset.shownAt = String(performance.now());
 
     loader.dataset.closed = '0';
 
-    loader.classList.remove(
-        'hidden',
-        'startup-loader-leave'
-    );
+    loader.classList.remove('hidden', 'startup-loader-leave');
 }
 
 function hideLoader() {
-    const loader =
-        document.getElementById(
-            'startupLoader'
-        );
+    const loader = document.getElementById('startupLoader');
 
     if (!loader) return;
 
-    const transitionToken =
-        loader.dataset
-            .transitionToken || '';
+    const transitionToken = loader.dataset.transitionToken || '';
 
-    const shownAt =
-        Number(
-            loader.dataset.shownAt
-        ) ||
-        performance.now();
+    const shownAt = Number(loader.dataset.shownAt) || performance.now();
 
-    const elapsed =
-        performance.now() -
-        shownAt;
+    const elapsed = performance.now() - shownAt;
 
-    const remaining =
-        Math.max(
-            0,
-            650 - elapsed
-        );
+    const remaining = Math.max(0, 650 - elapsed);
 
     window.setTimeout(() => {
-        if (
-            loader.dataset
-                .transitionToken !==
-            transitionToken
-        ) {
+        if (loader.dataset.transitionToken !== transitionToken) {
             return;
         }
 
-        loader.classList.add(
-            'startup-loader-leave'
-        );
+        loader.classList.add('startup-loader-leave');
 
         window.setTimeout(() => {
-            if (
-                loader.dataset
-                    .transitionToken !==
-                transitionToken
-            ) {
+            if (loader.dataset.transitionToken !== transitionToken) {
                 return;
             }
 
-            loader.classList.add(
-                'hidden'
-            );
+            loader.classList.add('hidden');
 
-            loader.dataset.closed =
-                '1';
-
+            loader.dataset.closed = '1';
         }, 220);
-
     }, remaining);
 }
 

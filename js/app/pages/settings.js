@@ -22,7 +22,7 @@ function renderSettingsPage() {
                 if (!accountGroupMap.has(type)) {
                     const group = {
                         type,
-                        items: []
+                        items: [],
                     };
 
                     accountGroupMap.set(type, group);
@@ -31,7 +31,7 @@ function renderSettingsPage() {
 
                 accountGroupMap.get(type).items.push({
                     account,
-                    index
+                    index,
                 });
             });
 
@@ -40,7 +40,9 @@ function renderSettingsPage() {
                 return type;
             };
 
-            accountList.innerHTML = accountGroups.map(group => `
+            accountList.innerHTML = accountGroups
+                .map(
+                    group => `
                 <section class="mb-5 last:mb-0">
                     <h3 class="px-1 pb-2 pt-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                         ${escapeHtml(formatAccountGroupTitle(group.type))}
@@ -48,7 +50,9 @@ function renderSettingsPage() {
 
                     <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
                         <div class="divide-y divide-slate-200 dark:divide-slate-800">
-                            ${group.items.map(({ account, index }) => `
+                            ${group.items
+                                .map(
+                                    ({ account, index }) => `
                                 <article
                                     class="draggable-row group w-full py-3.5 px-3 md:px-4 flex items-center gap-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900"
                                     draggable="true"
@@ -90,11 +94,15 @@ function renderSettingsPage() {
                                         </button>
                                     </div>
                                 </article>
-                            `).join('')}
+                            `
+                                )
+                                .join('')}
                         </div>
                     </div>
                 </section>
-            `).join('');
+            `
+                )
+                .join('');
         }
     }
 
@@ -107,22 +115,23 @@ function renderSettingsPage() {
                 items: userCategories.income,
                 deleteType: 'category_in',
                 icon: 'arrow-down-left',
-                iconClass: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
+                iconClass:
+                    'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400',
             },
             {
                 title: 'Uang Keluar',
                 items: userCategories.expense,
                 deleteType: 'category_out',
                 icon: 'arrow-up-right',
-                iconClass: 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
+                iconClass: 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400',
             },
             {
                 title: 'Netral',
                 items: userCategories.neutral,
                 deleteType: 'category_neutral',
                 icon: 'minus',
-                iconClass: 'bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-300'
-            }
+                iconClass: 'bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-300',
+            },
         ].filter(group => group.items.length > 0);
 
         if (categoryGroups.length === 0) {
@@ -136,7 +145,9 @@ function renderSettingsPage() {
                 </div>
             `;
         } else {
-            categoryList.innerHTML = categoryGroups.map(group => `
+            categoryList.innerHTML = categoryGroups
+                .map(
+                    group => `
                 <section class="mb-5 last:mb-0">
                     <h3 class="px-1 pb-2 pt-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                         ${escapeHtml(group.title)}
@@ -144,7 +155,9 @@ function renderSettingsPage() {
 
                     <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-sm overflow-hidden">
                         <div class="divide-y divide-slate-200 dark:divide-slate-800">
-                            ${group.items.map(category => `
+                            ${group.items
+                                .map(
+                                    category => `
                                 <article class="group w-full py-3.5 px-3 md:px-4 flex items-center gap-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900">
                                     <span class="shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${group.iconClass}">
                                         <i data-lucide="${group.icon}" class="w-4 h-4"></i>
@@ -165,11 +178,15 @@ function renderSettingsPage() {
                                         <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                                     </button>
                                 </article>
-                            `).join('')}
+                            `
+                                )
+                                .join('')}
                         </div>
                     </div>
                 </section>
-            `).join('');
+            `
+                )
+                .join('');
         }
     }
 
@@ -179,9 +196,17 @@ function renderSettingsPage() {
 }
 
 let dragSourceIndex = null;
-function handleDragStart(e, index) { dragSourceIndex = index; e.dataTransfer.effectAllowed = 'move'; }
-function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
-function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleDragStart(e, index) {
+    dragSourceIndex = index;
+    e.dataTransfer.effectAllowed = 'move';
+}
+function handleDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('drag-over');
+}
+function handleDragLeave(e) {
+    e.currentTarget.classList.remove('drag-over');
+}
 function handleDrop(e, targetIndex) {
     e.preventDefault();
     e.currentTarget.classList.remove('drag-over');
@@ -207,14 +232,13 @@ function handleDrop(e, targetIndex) {
 
 function openSettingsModal(type) {
     if (type === 'account') {
-        document.getElementById('setupAccTitle').innerHTML = `<i data-lucide="wallet" class="text-blueSystem-500 w-4 h-4"></i> Tambah Akun`;
+        document.getElementById('setupAccTitle').innerHTML =
+            `<i data-lucide="wallet" class="text-blueSystem-500 w-4 h-4"></i> Tambah Akun`;
         document.getElementById('setup-acc-edit-id').value = '';
         document.getElementById('setup-acc-name').value = '';
         document.getElementById('setup-acc-balance').value = '';
 
-        const initialDateInput = document.getElementById(
-            'setup-acc-initial-date'
-        );
+        const initialDateInput = document.getElementById('setup-acc-initial-date');
 
         if (initialDateInput) {
             setDateControlValue(initialDateInput, '');
@@ -223,7 +247,8 @@ function openSettingsModal(type) {
         document.getElementById('setupAccountModal').classList.remove('hidden');
         document.getElementById('setupAccountModal').style.display = 'flex';
     } else {
-        document.getElementById('setupCatTitle').innerHTML = `<i data-lucide="tag" class="text-blueSystem-500 w-4 h-4"></i> Tambah Kategori`;
+        document.getElementById('setupCatTitle').innerHTML =
+            `<i data-lucide="tag" class="text-blueSystem-500 w-4 h-4"></i> Tambah Kategori`;
         document.getElementById('setup-cat-name').value = '';
         document.getElementById('setupCategoryModal').classList.remove('hidden');
         document.getElementById('setupCategoryModal').style.display = 'flex';
@@ -234,41 +259,30 @@ function openSettingsModal(type) {
 function closeSettingsModal(type) {
     if (type === 'account') {
         const m = document.getElementById('setupAccountModal');
-        m.classList.add('hidden'); m.style.display = '';
+        m.classList.add('hidden');
+        m.style.display = '';
     } else {
         const m = document.getElementById('setupCategoryModal');
-        m.classList.add('hidden'); m.style.display = '';
+        m.classList.add('hidden');
+        m.style.display = '';
     }
 }
 
 function saveAccount(e) {
     e.preventDefault();
 
-    const editId = normalizeText(
-        document.getElementById('setup-acc-edit-id').value
-    );
+    const editId = normalizeText(document.getElementById('setup-acc-edit-id').value);
 
-    const name = normalizeText(
-        document.getElementById('setup-acc-name').value
-    );
+    const name = normalizeText(document.getElementById('setup-acc-name').value);
 
-    const type = normalizeText(
-        document.getElementById('setup-acc-type').value
-    );
+    const type = normalizeText(document.getElementById('setup-acc-type').value);
 
-    const initBal = normalizeMoney(
-        document.getElementById('setup-acc-balance').value
-    );
+    const initBal = normalizeMoney(document.getElementById('setup-acc-balance').value);
 
-    const initialDateInput = document.getElementById(
-        'setup-acc-initial-date'
-    );
+    const initialDateInput = document.getElementById('setup-acc-initial-date');
 
-    const existingAccount = editId
-        ? userAccounts.find(account => account.name === editId)
-        : null;
+    const existingAccount = editId ? userAccounts.find(account => account.name === editId) : null;
 
-    
     const initialDate = initialDateInput
         ? normalizeDateValue(initialDateInput.value)
         : normalizeDateValue(existingAccount?.initialDate);
@@ -278,9 +292,10 @@ function saveAccount(e) {
         return;
     }
 
-    const duplicate = userAccounts.some(a =>
-        a.name.toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID') &&
-        a.name !== editId
+    const duplicate = userAccounts.some(
+        a =>
+            a.name.toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID') &&
+            a.name !== editId
     );
 
     if (duplicate) {
@@ -300,20 +315,20 @@ function saveAccount(e) {
             name,
             type,
             initial: initBal,
-            initialDate
+            initialDate,
         };
 
         transactions = transactions.map(t => ({
             ...t,
             account: t.account === editId ? name : t.account,
-            targetAccount: t.targetAccount === editId ? name : t.targetAccount
+            targetAccount: t.targetAccount === editId ? name : t.targetAccount,
         }));
     } else {
         userAccounts.push({
             name,
             type,
             initial: initBal,
-            initialDate
+            initialDate,
         });
     }
 
@@ -326,21 +341,17 @@ function editAccount(name) {
 
     if (!acc) return;
 
-    document.getElementById('setupAccTitle').innerHTML = `<i data-lucide="edit-2" class="text-blueSystem-500 w-4 h-4"></i> Edit Akun Keuangan`;
+    document.getElementById('setupAccTitle').innerHTML =
+        `<i data-lucide="edit-2" class="text-blueSystem-500 w-4 h-4"></i> Edit Akun Keuangan`;
     document.getElementById('setup-acc-edit-id').value = acc.name;
     document.getElementById('setup-acc-name').value = acc.name;
     document.getElementById('setup-acc-type').value = acc.type;
     document.getElementById('setup-acc-balance').value = acc.initial;
 
-    const initialDateInput = document.getElementById(
-        'setup-acc-initial-date'
-    );
+    const initialDateInput = document.getElementById('setup-acc-initial-date');
 
     if (initialDateInput) {
-        setDateControlValue(
-            initialDateInput,
-            acc.initialDate || ''
-        );
+        setDateControlValue(initialDateInput, acc.initialDate || '');
     }
 
     document.getElementById('setupAccountModal').classList.remove('hidden');
@@ -361,9 +372,13 @@ function saveCategory(e) {
     const allCategories = [
         ...userCategories.income,
         ...userCategories.expense,
-        ...userCategories.neutral
+        ...userCategories.neutral,
     ];
-    if (allCategories.some(category => category.toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID'))) {
+    if (
+        allCategories.some(
+            category => category.toLocaleLowerCase('id-ID') === name.toLocaleLowerCase('id-ID')
+        )
+    ) {
         alert('Kategori ini sudah terdaftar.');
         return;
     }
@@ -377,4 +392,3 @@ function saveCategory(e) {
     closeSettingsModal('category');
     commitDataChange();
 }
-

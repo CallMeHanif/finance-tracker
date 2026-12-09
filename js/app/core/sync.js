@@ -1,11 +1,5 @@
-function scheduleSave({
-    immediate = false
-} = {}) {
-    if (
-        isInitialLoading ||
-        saveBlocked ||
-        !window.ARAHData?.saveWorkspace
-    ) {
+function scheduleSave({ immediate = false } = {}) {
+    if (isInitialLoading || saveBlocked || !window.ARAHData?.saveWorkspace) {
         return;
     }
 
@@ -78,9 +72,7 @@ async function persistWorkspace() {
         lastLocalSaveAt = Date.now();
         saveInFlight = false;
 
-        const hasNewerChanges =
-            saveQueued ||
-            mutationVersionAtStart !== localMutationVersion;
+        const hasNewerChanges = saveQueued || mutationVersionAtStart !== localMutationVersion;
 
         saveQueued = false;
 
@@ -97,14 +89,8 @@ function applyWorkspaceData(data = {}) {
     userLoans = normalizeLoans(data.userLoans || []);
 }
 
-async function loadWorkspace({
-    silent = false,
-    manageLoader = !silent
-} = {}) {
-    if (
-        loadInFlight ||
-        !window.ARAHData?.loadWorkspace
-    ) {
+async function loadWorkspace({ silent = false, manageLoader = !silent } = {}) {
+    if (loadInFlight || !window.ARAHData?.loadWorkspace) {
         return false;
     }
 
@@ -119,27 +105,18 @@ async function loadWorkspace({
     }
 
     try {
-        const resData =
-            await window.ARAHData
-                .loadWorkspace();
+        const resData = await window.ARAHData.loadWorkspace();
 
-        applyWorkspaceData(
-            resData
-        );
+        applyWorkspaceData(resData);
 
         saveBlocked = false;
         loadedSuccessfully = true;
     } catch (error) {
-        console.error(
-            'Gagal memuat data:',
-            error
-        );
+        console.error('Gagal memuat data:', error);
 
         if (!silent) {
             const message =
-                window.ARAHData
-                    ?.friendlyDataError
-                    ?.(error) ||
+                window.ARAHData?.friendlyDataError?.(error) ||
                 error?.message ||
                 'Data belum dapat dimuat. Coba lagi.';
 
@@ -153,12 +130,8 @@ async function loadWorkspace({
             hideLoader();
         }
 
-        if (
-            !silent &&
-            !dashboardChartAnimationPlayed
-        ) {
-            dashboardChartAnimationPending =
-                true;
+        if (!silent && !dashboardChartAnimationPlayed) {
+            dashboardChartAnimationPending = true;
         }
 
         populateFormDropdowns();
@@ -198,11 +171,7 @@ async function initializeRealtime() {
 
 function initializeRefreshFallback() {
     const refreshIfVisible = () => {
-        if (
-            document.hidden ||
-            saveInFlight ||
-            loadInFlight
-        ) {
+        if (document.hidden || saveInFlight || loadInFlight) {
             return;
         }
 
@@ -217,4 +186,3 @@ function initializeRefreshFallback() {
         }
     });
 }
-

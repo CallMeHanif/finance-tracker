@@ -1,0 +1,6 @@
+node_modules/
+package-lock.json
+# Built by Tailwind (npm run build:css)
+css/styles.css
+# HTML is left as is: reformatting markup can change spacing in the layout
+*.html

@@ -15,24 +15,24 @@ function populateLoanMonthFilter() {
         }
     });
 
-    const sortedMonths = [...availableMonths]
-        .sort((firstMonth, secondMonth) =>
-            secondMonth.localeCompare(firstMonth)
-        );
+    const sortedMonths = [...availableMonths].sort((firstMonth, secondMonth) =>
+        secondMonth.localeCompare(firstMonth)
+    );
 
     monthSelect.innerHTML = `
         <option value="">Semua Bulan</option>
-        ${sortedMonths.map(month => `
+        ${sortedMonths
+            .map(
+                month => `
             <option value="${month}">
                 ${escapeHtml(formatMonthLabel(month))}
             </option>
-        `).join('')}
+        `
+            )
+            .join('')}
     `;
 
-    if (
-        loanMonthFilter &&
-        !sortedMonths.includes(loanMonthFilter)
-    ) {
+    if (loanMonthFilter && !sortedMonths.includes(loanMonthFilter)) {
         loanMonthFilter = '';
     }
 
@@ -40,14 +40,11 @@ function populateLoanMonthFilter() {
 }
 
 function handleLoanFilterChange() {
-    loanTypeFilter =
-        document.getElementById('loanTypeFilter')?.value || 'all';
+    loanTypeFilter = document.getElementById('loanTypeFilter')?.value || 'all';
 
-    loanStatusFilter =
-        document.getElementById('loanStatusFilter')?.value || 'unpaid';
+    loanStatusFilter = document.getElementById('loanStatusFilter')?.value || 'unpaid';
 
-    loanMonthFilter =
-        document.getElementById('loanMonthFilter')?.value || '';
+    loanMonthFilter = document.getElementById('loanMonthFilter')?.value || '';
 
     renderLoansPage();
 }
@@ -59,13 +56,18 @@ function populateLoanOriginAccountOptions() {
         return;
     }
 
-    accountSelect.innerHTML = userAccounts.length > 0
-        ? userAccounts.map(account => `
+    accountSelect.innerHTML =
+        userAccounts.length > 0
+            ? userAccounts
+                  .map(
+                      account => `
             <option value="${escapeHtml(account.name)}">
                 ${escapeHtml(account.name)}
             </option>
-        `).join('')
-        : '<option value="">Belum ada akun</option>';
+        `
+                  )
+                  .join('')
+            : '<option value="">Belum ada akun</option>';
 }
 
 function updateLoanTypeButtons() {
@@ -77,9 +79,7 @@ function updateLoanTypeButtons() {
         return;
     }
 
-    const selectedType = typeInput.value === 'Hutang'
-        ? 'Hutang'
-        : 'Piutang';
+    const selectedType = typeInput.value === 'Hutang' ? 'Hutang' : 'Piutang';
 
     const isLocked = typeInput.dataset.locked === 'true';
 
@@ -89,35 +89,27 @@ function updateLoanTypeButtons() {
         'py-2.5',
         'text-xs',
         'font-semibold',
-        'transition-all'
+        'transition-all',
     ];
 
     const inactiveClasses = [
         'text-slate-500',
         'dark:text-slate-400',
         'hover:bg-white/70',
-        'dark:hover:bg-slate-800/70'
+        'dark:hover:bg-slate-800/70',
     ];
 
     const buttonConfigs = [
         {
             button: debtButton,
             type: 'Hutang',
-            activeClasses: [
-                'bg-rose-600',
-                'text-white',
-                'shadow-sm'
-            ]
+            activeClasses: ['bg-rose-600', 'text-white', 'shadow-sm'],
         },
         {
             button: receivableButton,
             type: 'Piutang',
-            activeClasses: [
-                'bg-blueSystem-500',
-                'text-white',
-                'shadow-sm'
-            ]
-        }
+            activeClasses: ['bg-blueSystem-500', 'text-white', 'shadow-sm'],
+        },
     ];
 
     buttonConfigs.forEach(config => {
@@ -125,19 +117,12 @@ function updateLoanTypeButtons() {
 
         config.button.className = [
             ...baseClasses,
-            ...(isActive
-                ? config.activeClasses
-                : inactiveClasses),
-            ...(isLocked
-                ? ['cursor-not-allowed', 'opacity-70']
-                : [])
+            ...(isActive ? config.activeClasses : inactiveClasses),
+            ...(isLocked ? ['cursor-not-allowed', 'opacity-70'] : []),
         ].join(' ');
 
         config.button.disabled = isLocked;
-        config.button.setAttribute(
-            'aria-pressed',
-            isActive ? 'true' : 'false'
-        );
+        config.button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
 }
 
@@ -148,16 +133,11 @@ function setLoanFormType(type, { force = false } = {}) {
         return;
     }
 
-    if (
-        typeInput.dataset.locked === 'true' &&
-        !force
-    ) {
+    if (typeInput.dataset.locked === 'true' && !force) {
         return;
     }
 
-    typeInput.value = type === 'Hutang'
-        ? 'Hutang'
-        : 'Piutang';
+    typeInput.value = type === 'Hutang' ? 'Hutang' : 'Piutang';
 
     updateLoanTypeButtons();
     updateLoanPartyField();
@@ -171,9 +151,7 @@ function setLoanFormTypeLocked(isLocked) {
         return;
     }
 
-    typeInput.dataset.locked = isLocked
-        ? 'true'
-        : 'false';
+    typeInput.dataset.locked = isLocked ? 'true' : 'false';
 
     updateLoanTypeButtons();
 }
@@ -212,7 +190,7 @@ function closeLoanNoticeModal() {
         'loanDetailModal',
         'loanRepaymentModal',
         'repaymentSourceModal',
-        'repaymentLoanPickerModal'
+        'repaymentLoanPickerModal',
     ].some(modalId => {
         const element = document.getElementById(modalId);
         return element && !element.classList.contains('hidden');
@@ -238,14 +216,10 @@ function updateLoanPartyField() {
         return;
     }
 
-    const type = typeInput.value === 'Hutang'
-        ? 'Hutang'
-        : 'Piutang';
+    const type = typeInput.value === 'Hutang' ? 'Hutang' : 'Piutang';
 
     if (partyLabel) {
-        partyLabel.textContent = type === 'Hutang'
-            ? 'Pemberi Dana'
-            : 'Penerima Dana';
+        partyLabel.textContent = type === 'Hutang' ? 'Pemberi Dana' : 'Penerima Dana';
     }
 
     if (partyInput) {
@@ -262,9 +236,7 @@ function updateLoanOriginModeButtons() {
         return;
     }
 
-    const selectedMode = modeInput.value === 'account'
-        ? 'account'
-        : 'none';
+    const selectedMode = modeInput.value === 'account' ? 'account' : 'none';
 
     const baseClasses = [
         'rounded-lg',
@@ -272,43 +244,34 @@ function updateLoanOriginModeButtons() {
         'py-2',
         'text-xs',
         'font-semibold',
-        'transition-all'
+        'transition-all',
     ];
 
     const inactiveClasses = [
         'text-slate-500',
         'dark:text-slate-400',
         'hover:bg-white/70',
-        'dark:hover:bg-slate-800/70'
+        'dark:hover:bg-slate-800/70',
     ];
 
     [
         {
             button: yesButton,
-            mode: 'account'
+            mode: 'account',
         },
         {
             button: noButton,
-            mode: 'none'
-        }
+            mode: 'none',
+        },
     ].forEach(config => {
         const isActive = selectedMode === config.mode;
 
         config.button.className = [
             ...baseClasses,
-            ...(isActive
-                ? [
-                    'bg-blueSystem-500',
-                    'text-white',
-                    'shadow-sm'
-                ]
-                : inactiveClasses)
+            ...(isActive ? ['bg-blueSystem-500', 'text-white', 'shadow-sm'] : inactiveClasses),
         ].join(' ');
 
-        config.button.setAttribute(
-            'aria-pressed',
-            isActive ? 'true' : 'false'
-        );
+        config.button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
     });
 }
 
@@ -319,9 +282,7 @@ function setLoanOriginMode(mode) {
         return;
     }
 
-    modeInput.value = mode === 'account'
-        ? 'account'
-        : 'none';
+    modeInput.value = mode === 'account' ? 'account' : 'none';
 
     updateLoanOriginModeButtons();
     updateLoanOriginFields();
@@ -330,38 +291,33 @@ function setLoanOriginMode(mode) {
 function updateLoanOriginFields() {
     const typeInput = document.getElementById('loanTypeInput');
     const modeInput = document.getElementById('loanOriginModeInput');
-    const accountContainer = document.getElementById(
-        'loanOriginAccountContainer'
-    );
+    const accountContainer = document.getElementById('loanOriginAccountContainer');
     const helpElement = document.getElementById('loanOriginHelp');
 
     if (!typeInput || !modeInput || !accountContainer) {
         return;
     }
 
-    const type = typeInput.value === 'Hutang'
-        ? 'Hutang'
-        : 'Piutang';
+    const type = typeInput.value === 'Hutang' ? 'Hutang' : 'Piutang';
 
     const usesAccount = modeInput.value === 'account';
 
-    accountContainer.classList.toggle(
-        'hidden',
-        !usesAccount
-    );
+    accountContainer.classList.toggle('hidden', !usesAccount);
 
     updateLoanPartyField();
     updateLoanOriginModeButtons();
 
     if (helpElement) {
         if (usesAccount) {
-            helpElement.textContent = type === 'Piutang'
-                ? 'Saldo berkurang saat dana diberikan.'
-                : 'Saldo bertambah saat dana diterima.';
+            helpElement.textContent =
+                type === 'Piutang'
+                    ? 'Saldo berkurang saat dana diberikan.'
+                    : 'Saldo bertambah saat dana diterima.';
         } else {
-            helpElement.textContent = type === 'Piutang'
-                ? 'Saldo tidak berubah pada pencatatan awal.'
-                : 'Saldo tidak berubah pada pencatatan awal.';
+            helpElement.textContent =
+                type === 'Piutang'
+                    ? 'Saldo tidak berubah pada pencatatan awal.'
+                    : 'Saldo tidak berubah pada pencatatan awal.';
         }
     }
 }
@@ -371,29 +327,19 @@ function setLoanFormHeader({ editing = false } = {}) {
     const submitText = document.getElementById('loanFormSubmitText');
 
     if (title) {
-        title.textContent = editing
-            ? 'Edit Pinjaman'
-            : 'Tambah Pinjaman';
+        title.textContent = editing ? 'Edit Pinjaman' : 'Tambah Pinjaman';
     }
 
     if (submitText) {
-        submitText.textContent = editing
-            ? 'Simpan Perubahan'
-            : 'Simpan Pinjaman';
+        submitText.textContent = editing ? 'Simpan Perubahan' : 'Simpan Pinjaman';
     }
 }
 
 function updateLoanFormLayout({ editing = false } = {}) {
-    const originModeContainer = document.getElementById(
-        'loanOriginModeContainer'
-    );
-    const originAccountContainer = document.getElementById(
-        'loanOriginAccountContainer'
-    );
+    const originModeContainer = document.getElementById('loanOriginModeContainer');
+    const originAccountContainer = document.getElementById('loanOriginAccountContainer');
     const originHelp = document.getElementById('loanOriginHelp');
-    const partyField = document.getElementById(
-        'loanPartyFieldContainer'
-    );
+    const partyField = document.getElementById('loanPartyFieldContainer');
 
     originModeContainer?.classList.toggle('hidden', editing);
     originAccountContainer?.classList.add('hidden');
@@ -428,7 +374,6 @@ function openLoanFormModal() {
         modeInput.value = 'none';
     }
 
-
     if (dueDateInput) {
         setDateControlValue(dueDateInput, '');
     }
@@ -452,15 +397,15 @@ function openLoanFormModal() {
 }
 
 function getLoanPrincipalTransaction(loanId) {
-    return transactions.find(
-        transaction =>
-            transaction.loanId === loanId &&
-            transaction.loanRole === 'principal'
-    ) || null;
+    return (
+        transactions.find(
+            transaction => transaction.loanId === loanId && transaction.loanRole === 'principal'
+        ) || null
+    );
 }
 
-// Saat edit, pilihan asal dana disembunyikan. Tampilkan asal dananya sebagai info
-// supaya jelas transaksi pencairan mana yang ikut berubah.
+// While editing, the source-of-funds choice is hidden. Show it as info instead,
+// so it is clear which disbursement transaction changes too.
 function showLoanEditOriginInfo(loan) {
     const helpElement = document.getElementById('loanOriginHelp');
 
@@ -493,27 +438,21 @@ function openLoanEditModal(loanId) {
         editIdInput.value = loan.id;
     }
 
-    document.getElementById('loanNameInput').value =
-        loan.name || '';
+    document.getElementById('loanNameInput').value = loan.name || '';
 
     setDateControlValue('loanDateInput', loan.date || '');
 
-    document.getElementById('loanPrincipalInput').value =
-        new Intl.NumberFormat('id-ID', {
-            minimumFractionDigits:
-                Number.isInteger(Number(loan.principal)) ? 0 : 2,
-            maximumFractionDigits: 2
-        }).format(Number(loan.principal) || 0);
+    document.getElementById('loanPrincipalInput').value = new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: Number.isInteger(Number(loan.principal)) ? 0 : 2,
+        maximumFractionDigits: 2,
+    }).format(Number(loan.principal) || 0);
 
-    document.getElementById('loanPartyInput').value =
-        loan.party || '';
+    document.getElementById('loanPartyInput').value = loan.party || '';
 
-    document.getElementById('loanNotesInput').value =
-        loan.notes || '';
+    document.getElementById('loanNotesInput').value = loan.notes || '';
 
     const dueDateInput = document.getElementById('loanDueDateInput');
     const dueDate = normalizeDateValue(loan.dueDate);
-
 
     if (dueDateInput) {
         setDateControlValue(dueDateInput, dueDate);
@@ -564,40 +503,24 @@ function handleLoanFormBackdrop(event) {
 function submitLoanForm(event) {
     event.preventDefault();
 
-    const editId = normalizeText(
-        document.getElementById('loanFormEditId')?.value
-    );
+    const editId = normalizeText(document.getElementById('loanFormEditId')?.value);
 
-    const type = normalizeText(
-        document.getElementById('loanTypeInput')?.value
-    );
+    const type = normalizeText(document.getElementById('loanTypeInput')?.value);
 
-    const name = normalizeText(
-        document.getElementById('loanNameInput')?.value
-    );
+    const name = normalizeText(document.getElementById('loanNameInput')?.value);
 
-    const date = normalizeDateValue(
-        document.getElementById('loanDateInput')?.value
-    );
+    const date = normalizeDateValue(document.getElementById('loanDateInput')?.value);
 
     const principal = Math.max(
         0,
-        parseAmount(
-            document.getElementById('loanPrincipalInput')?.value
-        )
+        parseAmount(document.getElementById('loanPrincipalInput')?.value)
     );
 
-    const party = normalizeText(
-        document.getElementById('loanPartyInput')?.value
-    );
+    const party = normalizeText(document.getElementById('loanPartyInput')?.value);
 
-    const notes = normalizeText(
-        document.getElementById('loanNotesInput')?.value
-    );
+    const notes = normalizeText(document.getElementById('loanNotesInput')?.value);
 
-    const dueDate = normalizeDateValue(
-        document.getElementById('loanDueDateInput')?.value
-    );
+    const dueDate = normalizeDateValue(document.getElementById('loanDueDateInput')?.value);
 
     if (!['Hutang', 'Piutang'].includes(type)) {
         showLoanNoticeModal('Jenis Tidak Valid', 'Pilih Hutang atau Piutang.');
@@ -614,9 +537,11 @@ function submitLoanForm(event) {
         return;
     }
 
-
     if (dueDate && dueDate < date) {
-        showLoanNoticeModal('Jatuh Tempo Tidak Valid', 'Tanggal jatuh tempo tidak boleh lebih awal daripada tanggal pencatatan.');
+        showLoanNoticeModal(
+            'Jatuh Tempo Tidak Valid',
+            'Tanggal jatuh tempo tidak boleh lebih awal daripada tanggal pencatatan.'
+        );
         return;
     }
 
@@ -624,7 +549,10 @@ function submitLoanForm(event) {
         const loan = getLoanById(editId);
 
         if (!loan) {
-            showLoanNoticeModal('Data Tidak Ditemukan', 'Record pinjaman yang diedit tidak ditemukan.');
+            showLoanNoticeModal(
+                'Data Tidak Ditemukan',
+                'Record pinjaman yang diedit tidak ditemukan.'
+            );
             return;
         }
 
@@ -634,20 +562,15 @@ function submitLoanForm(event) {
             showLoanNoticeModal(
                 'Nominal Tidak Dapat Diubah',
                 'Nominal tidak boleh lebih kecil daripada total ' +
-                `pelunasan yang sudah tercatat (${formatRupiah(
-                    progress.totalRepayment
-                )}).`
+                    `pelunasan yang sudah tercatat (${formatRupiah(progress.totalRepayment)}).`
             );
             return;
         }
 
-        // Transaksi pencairan (jika pinjaman dibuat dari akun) harus ikut pokok
-        // yang baru, supaya saldo akun tetap cocok dengan nominal pinjaman.
+        // The disbursement transaction (when the loan came from an account) follows
+        // the new principal, so the account balance keeps matching the loan.
         const nextTransactions = transactions.map(transaction => {
-            if (
-                transaction.loanId !== editId ||
-                transaction.loanRole !== 'principal'
-            ) {
+            if (transaction.loanId !== editId || transaction.loanRole !== 'principal') {
                 return transaction;
             }
 
@@ -656,7 +579,7 @@ function submitLoanForm(event) {
                 date,
                 name: transaction.name === loan.name ? name : transaction.name,
                 credit: loan.type === 'Piutang' ? principal : 0,
-                debit: loan.type === 'Hutang' ? principal : 0
+                debit: loan.type === 'Hutang' ? principal : 0,
             };
         });
 
@@ -679,7 +602,7 @@ function submitLoanForm(event) {
                 principal,
                 party,
                 notes,
-                dueDate
+                dueDate,
             };
         });
 
@@ -688,17 +611,12 @@ function submitLoanForm(event) {
         return;
     }
 
-    const originMode =
-        document.getElementById('loanOriginModeInput')?.value || 'none';
+    const originMode = document.getElementById('loanOriginModeInput')?.value || 'none';
 
-    const originAccount = normalizeText(
-        document.getElementById('loanOriginAccountInput')?.value
-    );
+    const originAccount = normalizeText(document.getElementById('loanOriginAccountInput')?.value);
 
     if (originMode === 'account') {
-        const accountExists = userAccounts.some(
-            account => account.name === originAccount
-        );
+        const accountExists = userAccounts.some(account => account.name === originAccount);
 
         if (!accountExists) {
             showLoanNoticeModal('Akun Belum Dipilih', 'Pilih akun yang saldonya akan berubah.');
@@ -708,29 +626,25 @@ function submitLoanForm(event) {
 
     const loanId = createLoanId();
 
-    const principalTransaction = originMode === 'account'
-        ? {
-            id: createTransactionId(),
-            date,
-            name,
-            credit: type === 'Piutang' ? principal : 0,
-            debit: type === 'Hutang' ? principal : 0,
-            category: type,
-            account: originAccount,
-            targetAccount: '',
-            notes: party
-                ? `Pihak terkait: ${party}`
-                : '',
-            loanId,
-            loanRole: 'principal',
-            isTransfer: false
-        }
-        : null;
+    const principalTransaction =
+        originMode === 'account'
+            ? {
+                  id: createTransactionId(),
+                  date,
+                  name,
+                  credit: type === 'Piutang' ? principal : 0,
+                  debit: type === 'Hutang' ? principal : 0,
+                  category: type,
+                  account: originAccount,
+                  targetAccount: '',
+                  notes: party ? `Pihak terkait: ${party}` : '',
+                  loanId,
+                  loanRole: 'principal',
+                  isTransfer: false,
+              }
+            : null;
 
-    if (
-        principalTransaction &&
-        !confirmNegativeBalances([...transactions, principalTransaction])
-    ) {
+    if (principalTransaction && !confirmNegativeBalances([...transactions, principalTransaction])) {
         return;
     }
 
@@ -742,14 +656,12 @@ function submitLoanForm(event) {
         principal,
         party,
         notes,
-        dueDate
+        dueDate,
     });
 
     if (principalTransaction) {
         const categoryExists = userCategories.neutral.some(
-            category =>
-                category.toLocaleLowerCase('id-ID') ===
-                type.toLocaleLowerCase('id-ID')
+            category => category.toLocaleLowerCase('id-ID') === type.toLocaleLowerCase('id-ID')
         );
 
         if (!categoryExists) {
@@ -762,4 +674,3 @@ function submitLoanForm(event) {
     closeLoanFormModal();
     commitDataChange();
 }
-

@@ -7,10 +7,18 @@
     if (!config || !supabaseLibrary?.createClient) return;
 
     const client = supabaseLibrary.createClient(config.url, config.publishableKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     });
 
-    let state = { users: [], tickets: [], announcements: [], payments: [], summary: {}, currentAdmin: null, features: { importCsvEnabled: false, commercialModeEnabled: false, purchaseUrl: '' } };
+    let state = {
+        users: [],
+        tickets: [],
+        announcements: [],
+        payments: [],
+        summary: {},
+        currentAdmin: null,
+        features: { importCsvEnabled: false, commercialModeEnabled: false, purchaseUrl: '' },
+    };
     let autoRefreshTimer = null;
     let resizeTimer = null;
     let activeAdminView = 'dashboard';
@@ -20,16 +28,17 @@
         administrators: 'Administrator',
         licenses: 'Lisensi ARAH',
         messages: 'Update ARAH',
-        helpdesk: 'Help Desk'
+        helpdesk: 'Help Desk',
     };
 
     const $ = id => document.getElementById(id);
-    const escapeHtml = value => String(value ?? '')
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
+    const escapeHtml = value =>
+        String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
 
     function isSuperadmin() {
         return String(state.currentAdmin?.role || '') === 'superadmin';
@@ -40,7 +49,10 @@
     }
 
     function requestedAdminView() {
-        const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+        const raw = String(window.location.hash || '')
+            .replace(/^#/, '')
+            .trim()
+            .toLowerCase();
         return Object.prototype.hasOwnProperty.call(adminViewTitles, raw) ? raw : 'dashboard';
     }
 
@@ -126,9 +138,23 @@
         if (!message) return el?.classList.add('hidden');
         el.className = 'rounded-xl border px-3 py-2.5 text-[11px]';
         if (type === 'error') {
-            el.classList.add('border-rose-200', 'bg-rose-50', 'text-rose-700', 'dark:border-rose-900/60', 'dark:bg-rose-950/20', 'dark:text-rose-300');
+            el.classList.add(
+                'border-rose-200',
+                'bg-rose-50',
+                'text-rose-700',
+                'dark:border-rose-900/60',
+                'dark:bg-rose-950/20',
+                'dark:text-rose-300'
+            );
         } else {
-            el.classList.add('border-emerald-200', 'bg-emerald-50', 'text-emerald-700', 'dark:border-emerald-900/60', 'dark:bg-emerald-950/20', 'dark:text-emerald-300');
+            el.classList.add(
+                'border-emerald-200',
+                'bg-emerald-50',
+                'text-emerald-700',
+                'dark:border-emerald-900/60',
+                'dark:bg-emerald-950/20',
+                'dark:text-emerald-300'
+            );
         }
         el.textContent = message;
         el.classList.remove('hidden');
@@ -140,9 +166,23 @@
         if (!message) return el.classList.add('hidden');
         el.className = 'rounded-xl border px-3 py-2.5 text-xs';
         if (type === 'error') {
-            el.classList.add('border-rose-200', 'bg-rose-50', 'text-rose-700', 'dark:border-rose-900/60', 'dark:bg-rose-950/20', 'dark:text-rose-300');
+            el.classList.add(
+                'border-rose-200',
+                'bg-rose-50',
+                'text-rose-700',
+                'dark:border-rose-900/60',
+                'dark:bg-rose-950/20',
+                'dark:text-rose-300'
+            );
         } else {
-            el.classList.add('border-emerald-200', 'bg-emerald-50', 'text-emerald-700', 'dark:border-emerald-900/60', 'dark:bg-emerald-950/20', 'dark:text-emerald-300');
+            el.classList.add(
+                'border-emerald-200',
+                'bg-emerald-50',
+                'text-emerald-700',
+                'dark:border-emerald-900/60',
+                'dark:bg-emerald-950/20',
+                'dark:text-emerald-300'
+            );
         }
         el.textContent = message;
         el.classList.remove('hidden');
@@ -150,7 +190,7 @@
 
     async function invoke(action, payload = {}) {
         const { data, error } = await client.functions.invoke('admin-api', {
-            body: { action, ...payload }
+            body: { action, ...payload },
         });
 
         if (error) {
@@ -158,7 +198,9 @@
             try {
                 if (error?.context?.json) serverPayload = await error.context.json();
             } catch (_) {}
-            throw new Error(serverPayload?.error || error.message || 'Admin API tidak dapat dihubungi.');
+            throw new Error(
+                serverPayload?.error || error.message || 'Admin API tidak dapat dihubungi.'
+            );
         }
 
         if (!data?.ok) throw new Error(data?.error || 'Admin API menolak permintaan.');
@@ -170,7 +212,11 @@
         const date = new Date(value);
         if (Number.isNaN(date.getTime())) return '-';
         return new Intl.DateTimeFormat('id-ID', {
-            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
         }).format(date);
     }
 
@@ -205,7 +251,7 @@
             statCard('Aktif Hari Ini', s.activeToday ?? 0, 'Aktivitas terakhir'),
             statCard('Aktif 30 Hari', s.active30d ?? 0, 'Aktivitas terakhir'),
             statCard('Lisensi Aktif', s.activeLicenses ?? 0, 'ARAH'),
-            statCard('Tiket Baru', s.newTickets ?? 0, 'Butuh perhatian')
+            statCard('Tiket Baru', s.newTickets ?? 0, 'Butuh perhatian'),
         ].join('');
     }
 
@@ -216,7 +262,7 @@
             amber: 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300',
             rose: 'bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-300',
             violet: 'bg-violet-50 text-violet-700 dark:bg-violet-950/30 dark:text-violet-300',
-            slate: 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300'
+            slate: 'bg-slate-100 text-slate-600 dark:bg-slate-900 dark:text-slate-300',
         };
         return `<span class="admin-badge admin-badge-${escapeHtml(tone)} inline-flex rounded-full px-2 py-1 text-[9px] font-bold ${tones[tone] || tones.slate}">${escapeHtml(label)}</span>`;
     }
@@ -229,19 +275,33 @@
     }
 
     function renderUsers() {
-        const query = String($('adminUserSearch')?.value || '').trim().toLowerCase();
+        const query = String($('adminUserSearch')?.value || '')
+            .trim()
+            .toLowerCase();
         const users = state.users.filter(user => {
             if (!query) return true;
             return `${user.name || ''} ${user.email || ''}`.toLowerCase().includes(query);
         });
 
-        $('adminUsersBody').innerHTML = users.length ? users.map(user => {
-            const activity = user.online
-                ? badge('ONLINE', 'green')
-                : `<span class="text-slate-500 dark:text-slate-400">${escapeHtml(relativeTime(user.last_seen_at))}</span>`;
-            const licenseTone = user.license_status === 'active' ? 'blue' : user.license_status === 'suspended' ? 'rose' : user.license_status === 'pending' ? 'amber' : 'slate';
-            const license = badge((user.license_status || 'pending').toUpperCase(), licenseTone);
-            return `
+        $('adminUsersBody').innerHTML = users.length
+            ? users
+                  .map(user => {
+                      const activity = user.online
+                          ? badge('ONLINE', 'green')
+                          : `<span class="text-slate-500 dark:text-slate-400">${escapeHtml(relativeTime(user.last_seen_at))}</span>`;
+                      const licenseTone =
+                          user.license_status === 'active'
+                              ? 'blue'
+                              : user.license_status === 'suspended'
+                                ? 'rose'
+                                : user.license_status === 'pending'
+                                  ? 'amber'
+                                  : 'slate';
+                      const license = badge(
+                          (user.license_status || 'pending').toUpperCase(),
+                          licenseTone
+                      );
+                      return `
                 <tr class="admin-clickable-row" data-user-row="${escapeHtml(user.id)}" tabindex="0">
                     <td class="px-4 py-3">
                         <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(user.name || 'Pengguna ARAH')}</div>
@@ -252,7 +312,9 @@
                     <td class="px-4 py-3">${license}</td>
                     <td class="px-4 py-3 text-slate-500 dark:text-slate-400">${escapeHtml(formatDate(user.created_at))}</td>
                 </tr>`;
-        }).join('') : `<tr><td colspan="5" class="px-4 py-10 text-center text-xs text-slate-400">Tidak ada pengguna.</td></tr>`;
+                  })
+                  .join('')
+            : `<tr><td colspan="5" class="px-4 py-10 text-center text-xs text-slate-400">Tidak ada pengguna.</td></tr>`;
     }
 
     function renderManagers() {
@@ -265,16 +327,21 @@
 
         section.classList.remove('hidden');
         const admins = state.users.filter(user => isAdminRole(user.role));
-        $('adminManagers').innerHTML = admins.length ? admins.map(user => `
+        $('adminManagers').innerHTML = admins.length
+            ? admins
+                  .map(
+                      user => `
             <button type="button" data-admin-user-id="${escapeHtml(user.id)}" class="w-full p-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
                 <div class="min-w-0">
                     <div class="font-semibold text-xs text-slate-900 dark:text-white truncate">${escapeHtml(user.name || 'Administrator')}</div>
                     <div class="mt-0.5 text-[10px] text-slate-400 truncate">${escapeHtml(user.email || '-')}</div>
                 </div>
                 <div class="shrink-0">${user.role === 'superadmin' ? badge('SUPERADMIN', 'violet') : badge('ADMIN', 'blue')}</div>
-            </button>`).join('') : `<div class="p-8 text-center text-xs text-slate-400">Belum ada administrator.</div>`;
+            </button>`
+                  )
+                  .join('')
+            : `<div class="p-8 text-center text-xs text-slate-400">Belum ada administrator.</div>`;
     }
-
 
     function renderFeatureControls() {
         const section = $('adminFeatureSection');
@@ -298,21 +365,26 @@
     }
 
     const ticketLabels = {
-        forgot_password: 'Lupa password (lama)', lost_email: 'Email tidak bisa diakses', account_problem: 'Masalah akun',
-        payment: 'Pembelian / lisensi', other: 'Lainnya'
+        forgot_password: 'Lupa password (lama)',
+        lost_email: 'Email tidak bisa diakses',
+        account_problem: 'Masalah akun',
+        payment: 'Pembelian / lisensi',
+        other: 'Lainnya',
     };
 
     const statusLabels = {
-        new: ['BARU', 'blue'], in_progress: ['DIPROSES', 'amber'], waiting_user: ['MENUNGGU USER', 'amber'],
-        resolved: ['SELESAI', 'green'], closed: ['DITUTUP', 'slate']
+        new: ['BARU', 'blue'],
+        in_progress: ['DIPROSES', 'amber'],
+        waiting_user: ['MENUNGGU USER', 'amber'],
+        resolved: ['SELESAI', 'green'],
+        closed: ['DITUTUP', 'slate'],
     };
-
 
     function announcementKindLabel(kind) {
         const labels = {
             update: 'UPDATE',
             info: 'INFORMASI',
-            maintenance: 'MAINTENANCE'
+            maintenance: 'MAINTENANCE',
         };
         return labels[String(kind || '')] || 'UPDATE';
     }
@@ -329,11 +401,14 @@
         const items = Array.isArray(state.announcements) ? state.announcements : [];
 
         if (!items.length) {
-            container.innerHTML = '<div class="p-8 text-center text-[11px] text-slate-400">Belum ada update yang dikirim.</div>';
+            container.innerHTML =
+                '<div class="p-8 text-center text-[11px] text-slate-400">Belum ada update yang dikirim.</div>';
             return;
         }
 
-        container.innerHTML = items.map(item => `
+        container.innerHTML = items
+            .map(
+                item => `
             <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
@@ -349,16 +424,22 @@
                     Hapus
                 </button>
             </div>
-        `).join('');
+        `
+            )
+            .join('');
     }
 
     function renderTickets() {
         const filter = $('adminTicketFilter')?.value || 'all';
-        const tickets = state.tickets.filter(ticket => filter === 'all' || ticket.status === filter);
-        $('adminTickets').innerHTML = tickets.length ? tickets.map(ticket => {
-            const statusMeta = statusLabels[ticket.status] || [ticket.status, 'slate'];
-            const ticketId = `ARAH-${String(ticket.ticket_number).padStart(6, '0')}`;
-            return `
+        const tickets = state.tickets.filter(
+            ticket => filter === 'all' || ticket.status === filter
+        );
+        $('adminTickets').innerHTML = tickets.length
+            ? tickets
+                  .map(ticket => {
+                      const statusMeta = statusLabels[ticket.status] || [ticket.status, 'slate'];
+                      const ticketId = `ARAH-${String(ticket.ticket_number).padStart(6, '0')}`;
+                      return `
                 <article class="p-4 sm:p-5">
                     <div class="flex flex-col lg:flex-row lg:items-start gap-4 lg:justify-between">
                         <div class="min-w-0">
@@ -379,7 +460,9 @@
                         </div>
                     </div>
                 </article>`;
-        }).join('') : `<div class="p-10 text-center text-xs text-slate-400">Tidak ada tiket pada filter ini.</div>`;
+                  })
+                  .join('')
+            : `<div class="p-10 text-center text-xs text-slate-400">Tidak ada tiket pada filter ini.</div>`;
     }
 
     function canvasSetup(canvas) {
@@ -406,7 +489,7 @@
             secondary: dark ? '#60a5fa' : '#0ea5e9',
             glow: dark ? 'rgba(34,211,238,.55)' : 'rgba(14,165,233,.28)',
             glowSecondary: dark ? 'rgba(96,165,250,.45)' : 'rgba(14,165,233,.22)',
-            muted: dark ? '#24364c' : '#e2e8f0'
+            muted: dark ? '#24364c' : '#e2e8f0',
         };
     }
 
@@ -419,7 +502,7 @@
                 year: date.getFullYear(),
                 month: date.getMonth(),
                 key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
-                label: new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(date)
+                label: new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(date),
             });
         }
         return months;
@@ -431,12 +514,18 @@
         const { ctx, width, height } = setup;
         const colors = chartColors();
         const months = getLastSixMonths();
-        const counts = months.map(item => state.users.filter(user => {
-            const date = new Date(user.created_at);
-            return date.getFullYear() === item.year && date.getMonth() === item.month;
-        }).length);
+        const counts = months.map(
+            item =>
+                state.users.filter(user => {
+                    const date = new Date(user.created_at);
+                    return date.getFullYear() === item.year && date.getMonth() === item.month;
+                }).length
+        );
 
-        const left = 38, right = 14, top = 18, bottom = 34;
+        const left = 38,
+            right = 14,
+            top = 18,
+            bottom = 34;
         const chartW = width - left - right;
         const chartH = height - top - bottom;
         const max = Math.max(1, ...counts);
@@ -457,12 +546,14 @@
         }
 
         const points = counts.map((value, index) => ({
-            x: left + (months.length === 1 ? chartW / 2 : chartW * index / (months.length - 1)),
-            y: top + chartH - (value / max) * chartH
+            x: left + (months.length === 1 ? chartW / 2 : (chartW * index) / (months.length - 1)),
+            y: top + chartH - (value / max) * chartH,
         }));
 
         ctx.beginPath();
-        points.forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        points.forEach((point, index) =>
+            index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y)
+        );
         ctx.strokeStyle = colors.primary;
         ctx.lineWidth = 2.5;
         ctx.shadowColor = colors.glow;
@@ -494,18 +585,51 @@
         const now = Date.now();
         const buckets = [
             { label: 'Online', value: state.users.filter(u => u.online).length },
-            { label: 'Hari ini', value: state.users.filter(u => !u.online && u.last_seen_at && now - new Date(u.last_seen_at).getTime() < 86400000).length },
-            { label: '7 hari', value: state.users.filter(u => u.last_seen_at && now - new Date(u.last_seen_at).getTime() >= 86400000 && now - new Date(u.last_seen_at).getTime() < 7 * 86400000).length },
-            { label: '30 hari', value: state.users.filter(u => u.last_seen_at && now - new Date(u.last_seen_at).getTime() >= 7 * 86400000 && now - new Date(u.last_seen_at).getTime() < 30 * 86400000).length },
-            { label: 'Lama', value: state.users.filter(u => !u.last_seen_at || now - new Date(u.last_seen_at).getTime() >= 30 * 86400000).length }
+            {
+                label: 'Hari ini',
+                value: state.users.filter(
+                    u =>
+                        !u.online &&
+                        u.last_seen_at &&
+                        now - new Date(u.last_seen_at).getTime() < 86400000
+                ).length,
+            },
+            {
+                label: '7 hari',
+                value: state.users.filter(
+                    u =>
+                        u.last_seen_at &&
+                        now - new Date(u.last_seen_at).getTime() >= 86400000 &&
+                        now - new Date(u.last_seen_at).getTime() < 7 * 86400000
+                ).length,
+            },
+            {
+                label: '30 hari',
+                value: state.users.filter(
+                    u =>
+                        u.last_seen_at &&
+                        now - new Date(u.last_seen_at).getTime() >= 7 * 86400000 &&
+                        now - new Date(u.last_seen_at).getTime() < 30 * 86400000
+                ).length,
+            },
+            {
+                label: 'Lama',
+                value: state.users.filter(
+                    u =>
+                        !u.last_seen_at || now - new Date(u.last_seen_at).getTime() >= 30 * 86400000
+                ).length,
+            },
         ];
 
-        const left = 42, right = 12, top = 18, bottom = 42;
+        const left = 42,
+            right = 12,
+            top = 18,
+            bottom = 42;
         const chartW = width - left - right;
         const chartH = height - top - bottom;
         const max = Math.max(1, ...buckets.map(b => b.value));
         const slot = chartW / buckets.length;
-        const barW = Math.min(44, slot * .56);
+        const barW = Math.min(44, slot * 0.56);
 
         ctx.font = '10px Plus Jakarta Sans, sans-serif';
         ctx.fillStyle = colors.text;
@@ -541,9 +665,12 @@
         drawActivityChart();
     }
 
-
     function formatIDR(value) {
-        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value || 0));
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            maximumFractionDigits: 0,
+        }).format(Number(value || 0));
     }
 
     function renderLicenseStats() {
@@ -554,13 +681,17 @@
             ['Lisensi Aktif', summary.activeLicenses || 0],
             ['Pembayaran', summary.paidPayments || 0],
             ['Belum Diklaim', summary.unclaimedPayments || 0],
-            ['Pendapatan', formatIDR(summary.totalRevenue || 0)]
-        ].map(([label, value]) => `
+            ['Pendapatan', formatIDR(summary.totalRevenue || 0)],
+        ]
+            .map(
+                ([label, value]) => `
             <div class="admin-neon-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4">
                 <div class="text-[9px] font-bold uppercase tracking-wide text-slate-400">${escapeHtml(label)}</div>
                 <div class="mt-2 text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(value)}</div>
             </div>
-        `).join('');
+        `
+            )
+            .join('');
     }
 
     function renderCommercialConfig() {
@@ -575,7 +706,8 @@
         section.classList.remove('hidden');
         const enabled = Boolean(state.features?.commercialModeEnabled);
         toggle?.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-        if (input && document.activeElement !== input) input.value = String(state.features?.purchaseUrl || '');
+        if (input && document.activeElement !== input)
+            input.value = String(state.features?.purchaseUrl || '');
     }
 
     function renderPayments() {
@@ -583,12 +715,14 @@
         if (!body) return;
         const rows = Array.isArray(state.payments) ? state.payments : [];
         if (!rows.length) {
-            body.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-[11px] text-slate-400">Belum ada pembayaran Lynk.</td></tr>';
+            body.innerHTML =
+                '<tr><td colspan="6" class="px-4 py-8 text-center text-[11px] text-slate-400">Belum ada pembayaran Lynk.</td></tr>';
             return;
         }
-        body.innerHTML = rows.map(payment => {
-            const claimed = Boolean(payment.user_id);
-            return `
+        body.innerHTML = rows
+            .map(payment => {
+                const claimed = Boolean(payment.user_id);
+                return `
                 <tr>
                     <td class="px-4 py-3"><div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(payment.buyer_name || 'Pembeli')}</div><div class="mt-0.5 text-[10px] text-slate-400">${escapeHtml(payment.buyer_email || '-')}</div></td>
                     <td class="px-4 py-3"><div class="font-medium">${escapeHtml(payment.product_name || 'ARAH')}</div></td>
@@ -597,7 +731,8 @@
                     <td class="px-4 py-3">${badge(claimed ? 'AKTIF' : 'MENUNGGU AKUN', claimed ? 'green' : 'amber')}</td>
                     <td class="px-4 py-3 text-[10px] text-slate-400">${escapeHtml(formatDate(payment.paid_at || payment.created_at))}</td>
                 </tr>`;
-        }).join('');
+            })
+            .join('');
     }
 
     function renderAll() {
@@ -628,7 +763,11 @@
             payments: Array.isArray(result.payments) ? result.payments : [],
             summary: result.summary || {},
             currentAdmin: result.currentAdmin || null,
-            features: result.features || { importCsvEnabled: false, commercialModeEnabled: false, purchaseUrl: '' }
+            features: result.features || {
+                importCsvEnabled: false,
+                commercialModeEnabled: false,
+                purchaseUrl: '',
+            },
         };
         renderAll();
     }
@@ -656,12 +795,16 @@
         const iconClass = success
             ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300'
             : 'bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300';
-        openModal(title, '', `
+        openModal(
+            title,
+            '',
+            `
             <div class="text-center space-y-4">
                 <div class="mx-auto w-12 h-12 rounded-full ${iconClass} flex items-center justify-center"><i data-lucide="${icon}" class="w-6 h-6"></i></div>
                 <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${escapeHtml(message)}</p>
                 <button type="button" data-modal-close class="w-full rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-2.5 text-xs font-bold">Tutup</button>
-            </div>`);
+            </div>`
+        );
     }
 
     function userInfoHtml(user) {
@@ -677,7 +820,8 @@
     }
 
     function showUserManager(user) {
-        const canManageAdmin = isSuperadmin() && user.id !== state.currentAdmin?.id && user.role !== 'superadmin';
+        const canManageAdmin =
+            isSuperadmin() && user.id !== state.currentAdmin?.id && user.role !== 'superadmin';
         openModal(
             user.name || 'Pengguna ARAH',
             user.email || '',
@@ -696,7 +840,10 @@
     }
 
     function openEmailModal(user) {
-        openModal('Ganti Email', user.name || 'Pengguna ARAH', `
+        openModal(
+            'Ganti Email',
+            user.name || 'Pengguna ARAH',
+            `
             <form id="adminEmailForm" class="space-y-4">
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email baru</label>
@@ -706,7 +853,8 @@
                     <button type="button" data-modal-close class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-semibold">Batal</button>
                     <button type="submit" class="flex-1 rounded-xl bg-blueSystem-500 text-white py-2.5 text-xs font-bold">Simpan</button>
                 </div>
-            </form>`);
+            </form>`
+        );
         $('adminEmailForm')?.addEventListener('submit', async event => {
             event.preventDefault();
             const email = $('adminEmailNew').value.trim();
@@ -723,7 +871,10 @@
 
     function openLicenseModal(user) {
         const current = user.license_status || 'pending';
-        openModal('Status Lisensi', user.name || 'Pengguna ARAH', `
+        openModal(
+            'Status Lisensi',
+            user.name || 'Pengguna ARAH',
+            `
             <form id="adminLicenseForm" class="space-y-4">
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Status</label>
@@ -738,13 +889,20 @@
                     <button type="button" data-modal-close class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-semibold">Batal</button>
                     <button type="submit" class="flex-1 rounded-xl bg-blueSystem-500 text-white py-2.5 text-xs font-bold">Simpan</button>
                 </div>
-            </form>`);
+            </form>`
+        );
         $('adminLicenseForm')?.addEventListener('submit', async event => {
             event.preventDefault();
             try {
-                await invoke('set-license', { userId: user.id, status: $('adminLicenseSelect').value });
+                await invoke('set-license', {
+                    userId: user.id,
+                    status: $('adminLicenseSelect').value,
+                });
                 await loadDashboard({ silent: true });
-                openResultModal('Lisensi Diperbarui', 'Status lisensi pengguna berhasil diperbarui.');
+                openResultModal(
+                    'Lisensi Diperbarui',
+                    'Status lisensi pengguna berhasil diperbarui.'
+                );
             } catch (error) {
                 openResultModal('Gagal Mengubah Lisensi', error.message, 'error');
             }
@@ -753,19 +911,26 @@
 
     function openSuspendModal(user) {
         const suspended = Boolean(user.suspended);
-        openModal(suspended ? 'Aktifkan Pengguna' : 'Suspend Pengguna', user.email || '', `
+        openModal(
+            suspended ? 'Aktifkan Pengguna' : 'Suspend Pengguna',
+            user.email || '',
+            `
             <div class="space-y-4">
                 <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${suspended ? 'Pengguna akan dapat login dan menggunakan ARAH kembali.' : 'Pengguna tidak dapat menggunakan akun ARAH sampai kamu mengaktifkannya kembali.'}</p>
                 <div class="flex gap-2">
                     <button type="button" data-modal-close class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-semibold">Batal</button>
                     <button id="confirmSuspendUser" type="button" class="flex-1 rounded-xl ${suspended ? 'bg-emerald-600' : 'bg-amber-500'} text-white py-2.5 text-xs font-bold">${suspended ? 'Aktifkan' : 'Suspend'}</button>
                 </div>
-            </div>`);
+            </div>`
+        );
         $('confirmSuspendUser')?.addEventListener('click', async () => {
             try {
                 await invoke('set-suspended', { userId: user.id, suspended: !suspended });
                 await loadDashboard({ silent: true });
-                openResultModal(suspended ? 'Pengguna Diaktifkan' : 'Pengguna Disuspend', suspended ? 'Akun pengguna kembali aktif.' : 'Akun pengguna berhasil disuspend.');
+                openResultModal(
+                    suspended ? 'Pengguna Diaktifkan' : 'Pengguna Disuspend',
+                    suspended ? 'Akun pengguna kembali aktif.' : 'Akun pengguna berhasil disuspend.'
+                );
             } catch (error) {
                 openResultModal('Tindakan Gagal', error.message, 'error');
             }
@@ -773,7 +938,10 @@
     }
 
     function openDeleteModal(user) {
-        openModal('Hapus User', user.email || '', `
+        openModal(
+            'Hapus User',
+            user.email || '',
+            `
             <form id="adminDeleteForm" class="space-y-4">
                 <div class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 p-3 text-[11px] leading-relaxed text-rose-700 dark:text-rose-300">Penghapusan bersifat permanen dan data Vault milik user akan ikut terhapus melalui cascade.</div>
                 <div>
@@ -784,11 +952,16 @@
                     <button type="button" data-modal-close class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-semibold">Batal</button>
                     <button type="submit" class="flex-1 rounded-xl bg-rose-600 text-white py-2.5 text-xs font-bold">Hapus Permanen</button>
                 </div>
-            </form>`);
+            </form>`
+        );
         $('adminDeleteForm')?.addEventListener('submit', async event => {
             event.preventDefault();
             if ($('adminDeleteConfirm').value.trim() !== 'HAPUS') {
-                openResultModal('Konfirmasi Tidak Sesuai', 'Ketik HAPUS dengan huruf kapital untuk melanjutkan.', 'error');
+                openResultModal(
+                    'Konfirmasi Tidak Sesuai',
+                    'Ketik HAPUS dengan huruf kapital untuk melanjutkan.',
+                    'error'
+                );
                 return;
             }
             try {
@@ -803,19 +976,28 @@
 
     function openAdminRoleConfirmation(user, role) {
         const promoting = role === 'admin';
-        openModal(promoting ? 'Jadikan Admin' : 'Cabut Akses Admin', user.email || '', `
+        openModal(
+            promoting ? 'Jadikan Admin' : 'Cabut Akses Admin',
+            user.email || '',
+            `
             <div class="space-y-4">
                 <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${promoting ? 'User ini akan mendapatkan akses ke Admin Console ARAH.' : 'User ini akan kembali menjadi pengguna biasa dan kehilangan akses Admin Console.'}</p>
                 <div class="flex gap-2">
                     <button type="button" data-modal-close class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-semibold">Batal</button>
                     <button id="confirmAdminRole" type="button" class="flex-1 rounded-xl ${promoting ? 'bg-blueSystem-500' : 'bg-violet-600'} text-white py-2.5 text-xs font-bold">${promoting ? 'Jadikan Admin' : 'Cabut Akses'}</button>
                 </div>
-            </div>`);
+            </div>`
+        );
         $('confirmAdminRole')?.addEventListener('click', async () => {
             try {
                 await invoke('set-admin-role', { userId: user.id, role });
                 await loadDashboard({ silent: true });
-                openResultModal('Akses Diperbarui', promoting ? 'User sekarang menjadi Admin ARAH.' : 'Akses Admin berhasil dicabut.');
+                openResultModal(
+                    'Akses Diperbarui',
+                    promoting
+                        ? 'User sekarang menjadi Admin ARAH.'
+                        : 'Akses Admin berhasil dicabut.'
+                );
             } catch (error) {
                 openResultModal('Gagal Mengubah Akses', error.message, 'error');
             }
@@ -823,7 +1005,10 @@
     }
 
     function openAddAdminModal() {
-        openModal('Tambah Admin', 'User harus sudah memiliki akun ARAH.', `
+        openModal(
+            'Tambah Admin',
+            'User harus sudah memiliki akun ARAH.',
+            `
             <form id="adminAddManagerForm" class="space-y-4">
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email user</label>
@@ -834,11 +1019,15 @@
                     <button type="button" data-modal-close class="flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 py-2.5 text-xs font-semibold">Batal</button>
                     <button type="submit" class="flex-1 rounded-xl bg-blueSystem-500 text-white py-2.5 text-xs font-bold">Tambah Admin</button>
                 </div>
-            </form>`);
+            </form>`
+        );
         $('adminAddManagerForm')?.addEventListener('submit', async event => {
             event.preventDefault();
             try {
-                await invoke('set-admin-role', { email: $('adminManagerEmail').value.trim(), role: 'admin' });
+                await invoke('set-admin-role', {
+                    email: $('adminManagerEmail').value.trim(),
+                    role: 'admin',
+                });
                 await loadDashboard({ silent: true });
                 openResultModal('Admin Ditambahkan', 'Akses Admin berhasil diberikan.');
             } catch (error) {
@@ -849,22 +1038,33 @@
 
     function showAdminManager(user) {
         if (user.role === 'superadmin') {
-            openModal('Superadmin', user.email || '', `${userInfoHtml(user)}<p class="mt-3 text-[10px] leading-relaxed text-slate-400">Akses Superadmin dilindungi dan tidak dapat diubah dari halaman ini.</p>`);
+            openModal(
+                'Superadmin',
+                user.email || '',
+                `${userInfoHtml(user)}<p class="mt-3 text-[10px] leading-relaxed text-slate-400">Akses Superadmin dilindungi dan tidak dapat diubah dari halaman ini.</p>`
+            );
             return;
         }
-        openModal('Administrator', user.email || '', `
+        openModal(
+            'Administrator',
+            user.email || '',
+            `
             <div class="space-y-3">
                 ${userInfoHtml(user)}
                 <button data-modal-action="transfer-superadmin" data-user-id="${escapeHtml(user.id)}" class="w-full rounded-xl border border-cyan-200 dark:border-cyan-900/60 text-cyan-700 dark:text-cyan-300 px-3 py-2.5 text-left text-xs font-semibold">Transfer Superadmin</button>
                 <button data-modal-action="remove-admin" data-user-id="${escapeHtml(user.id)}" class="w-full rounded-xl border border-violet-200 dark:border-violet-900/60 text-violet-700 dark:text-violet-300 px-3 py-2.5 text-left text-xs font-semibold">Cabut Akses Admin</button>
                 <button data-modal-action="email" data-user-id="${escapeHtml(user.id)}" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-left text-xs font-semibold">Ganti Email</button>
-            </div>`);
+            </div>`
+        );
     }
 
     function openTransferSuperadminModal(user) {
         if (!isSuperadmin() || String(user?.role || '') !== 'admin') return;
 
-        openModal('Transfer Superadmin', user.email || '', `
+        openModal(
+            'Transfer Superadmin',
+            user.email || '',
+            `
             <div class="space-y-4">
                 <div class="rounded-xl border border-cyan-200 dark:border-cyan-900/60 bg-cyan-50 dark:bg-cyan-950/20 p-3 text-[11px] leading-relaxed text-cyan-800 dark:text-cyan-200">
                     Akun ini akan menjadi Superadmin ARAH. Akun Superadmin yang sedang kamu gunakan akan otomatis turun menjadi Admin.
@@ -881,11 +1081,16 @@
                     <button id="confirmTransferSuperadmin" type="button" class="flex-1 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white py-2.5 text-xs font-bold">Transfer</button>
                 </div>
             </div>
-        `);
+        `
+        );
 
         $('confirmTransferSuperadmin')?.addEventListener('click', async () => {
             if ($('adminTransferSuperadminConfirm')?.value?.trim() !== 'TRANSFER') {
-                openResultModal('Konfirmasi Tidak Sesuai', 'Ketik TRANSFER dengan huruf kapital untuk melanjutkan.', 'error');
+                openResultModal(
+                    'Konfirmasi Tidak Sesuai',
+                    'Ketik TRANSFER dengan huruf kapital untuk melanjutkan.',
+                    'error'
+                );
                 return;
             }
 
@@ -912,7 +1117,6 @@
         });
     }
 
-
     async function updateTicket(ticketId, status) {
         try {
             await invoke('set-ticket-status', { ticketId, status });
@@ -922,7 +1126,6 @@
             openResultModal('Gagal Memperbarui Tiket', error.message, 'error');
         }
     }
-
 
     async function toggleImportCsvFeature(button) {
         if (!isSuperadmin() || !button || button.dataset.busy === '1') return;
@@ -935,19 +1138,19 @@
 
         state.features = {
             ...(state.features || {}),
-            importCsvEnabled: nextEnabled
+            importCsvEnabled: nextEnabled,
         };
         renderFeatureControls();
 
         try {
             await invoke('set-feature-flag', {
                 key: 'import_csv_enabled',
-                enabled: nextEnabled
+                enabled: nextEnabled,
             });
         } catch (error) {
             state.features = {
                 ...(state.features || {}),
-                importCsvEnabled: previousEnabled
+                importCsvEnabled: previousEnabled,
             };
             renderFeatureControls();
             openResultModal('Gagal Memperbarui Fitur', error.message, 'error');
@@ -957,11 +1160,13 @@
         }
     }
 
-
     function openCreateAnnouncementModal() {
         if (!isSuperadmin()) return;
 
-        openModal('Kirim Update', 'Update akan muncul untuk seluruh user ARAH.', `
+        openModal(
+            'Kirim Update',
+            'Update akan muncul untuk seluruh user ARAH.',
+            `
             <form id="adminAnnouncementForm" class="space-y-4">
                 <div>
                     <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Jenis</label>
@@ -981,7 +1186,8 @@
                 </div>
                 <button id="adminAnnouncementSubmit" type="submit" class="w-full rounded-xl bg-blueSystem-500 py-2.5 text-xs font-bold text-white">Kirim Update</button>
             </form>
-        `);
+        `
+        );
 
         $('adminAnnouncementForm')?.addEventListener('submit', async event => {
             event.preventDefault();
@@ -996,7 +1202,7 @@
                 await invoke('create-announcement', {
                     kind: $('adminAnnouncementKind')?.value || 'update',
                     title: $('adminAnnouncementTitle')?.value?.trim() || '',
-                    message: $('adminAnnouncementMessage')?.value?.trim() || ''
+                    message: $('adminAnnouncementMessage')?.value?.trim() || '',
                 });
 
                 closeModal();
@@ -1016,7 +1222,10 @@
         const item = state.announcements.find(message => message.id === messageId);
         if (!item) return;
 
-        openModal('Hapus Update', item.title || 'Update ARAH', `
+        openModal(
+            'Hapus Update',
+            item.title || 'Update ARAH',
+            `
             <div class="space-y-4">
                 <p class="text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">Update akan hilang dari aplikasi seluruh user.</p>
                 <div class="flex gap-2">
@@ -1024,7 +1233,8 @@
                     <button id="adminAnnouncementDeleteConfirm" type="button" class="flex-1 rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white">Hapus</button>
                 </div>
             </div>
-        `);
+        `
+        );
 
         $('adminAnnouncementDeleteConfirm')?.addEventListener('click', async () => {
             const button = $('adminAnnouncementDeleteConfirm');
@@ -1049,7 +1259,10 @@
         const revealing = input.type === 'password';
         input.type = revealing ? 'text' : 'password';
         button.innerHTML = `<i data-lucide="${revealing ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
-        button.setAttribute('aria-label', revealing ? 'Sembunyikan password' : 'Tampilkan password');
+        button.setAttribute(
+            'aria-label',
+            revealing ? 'Sembunyikan password' : 'Tampilkan password'
+        );
         window.lucide?.createIcons?.();
     }
 
@@ -1138,9 +1351,12 @@
         if (modalButton.dataset.modalAction === 'license') openLicenseModal(user);
         if (modalButton.dataset.modalAction === 'suspend') openSuspendModal(user);
         if (modalButton.dataset.modalAction === 'delete') openDeleteModal(user);
-        if (modalButton.dataset.modalAction === 'make-admin') openAdminRoleConfirmation(user, 'admin');
-        if (modalButton.dataset.modalAction === 'remove-admin') openAdminRoleConfirmation(user, 'user');
-        if (modalButton.dataset.modalAction === 'transfer-superadmin') openTransferSuperadminModal(user);
+        if (modalButton.dataset.modalAction === 'make-admin')
+            openAdminRoleConfirmation(user, 'admin');
+        if (modalButton.dataset.modalAction === 'remove-admin')
+            openAdminRoleConfirmation(user, 'user');
+        if (modalButton.dataset.modalAction === 'transfer-superadmin')
+            openTransferSuperadminModal(user);
     });
 
     document.addEventListener('keydown', event => {
@@ -1178,7 +1394,7 @@
         try {
             const { data, error } = await client.auth.signInWithPassword({
                 email: $('adminEmail').value.trim(),
-                password: $('adminPassword').value
+                password: $('adminPassword').value,
             });
             if (error) throw error;
             if (!data?.session) throw new Error('Sesi admin tidak terbentuk.');
@@ -1218,7 +1434,9 @@
         autoRefreshTimer = window.setInterval(async () => {
             if (document.visibilityState !== 'visible') return;
             if (!$('adminModal')?.classList.contains('hidden')) return;
-            try { await loadDashboard({ silent: true }); } catch (_) {}
+            try {
+                await loadDashboard({ silent: true });
+            } catch (_) {}
         }, 60_000);
     }
 
@@ -1256,14 +1474,16 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && !$('adminApp')?.classList.contains('hidden')) {
+        if (
+            document.visibilityState === 'visible' &&
+            !$('adminApp')?.classList.contains('hidden')
+        ) {
             loadDashboard({ silent: true }).catch(() => {});
         }
     });
 
     updateThemeButtons();
     window.lucide?.createIcons?.();
-
 
     $('adminPurchaseUrlForm')?.addEventListener('submit', async event => {
         event.preventDefault();
@@ -1276,7 +1496,10 @@
             openResultModal('URL Tidak Valid', 'URL pembelian harus menggunakan HTTPS.', 'error');
             return;
         }
-        if (button) { button.disabled = true; button.textContent = 'Menyimpan...'; }
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'Menyimpan...';
+        }
         try {
             await invoke('set-commercial-config', { purchaseUrl });
             state.features = { ...(state.features || {}), purchaseUrl };
@@ -1287,11 +1510,15 @@
         } catch (error) {
             openResultModal('Gagal Menyimpan URL', error.message, 'error');
         } finally {
-            if (button) { button.disabled = false; button.textContent = 'Simpan'; }
+            if (button) {
+                button.disabled = false;
+                button.textContent = 'Simpan';
+            }
         }
     });
 
-    client.auth.getSession()
+    client.auth
+        .getSession()
         .then(async ({ data, error }) => {
             if (error) throw error;
 

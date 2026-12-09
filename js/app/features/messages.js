@@ -2,7 +2,7 @@ let messageState = {
     items: [],
     readIds: new Set(),
     channel: null,
-    refreshTimer: null
+    refreshTimer: null,
 };
 
 function formatUserMessageDate(value) {
@@ -13,7 +13,7 @@ function formatUserMessageDate(value) {
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
     }).format(date);
 }
 
@@ -21,7 +21,7 @@ function userMessageKindLabel(kind) {
     const labels = {
         update: 'UPDATE',
         info: 'INFORMASI',
-        maintenance: 'MAINTENANCE'
+        maintenance: 'MAINTENANCE',
     };
     return labels[String(kind || '')] || 'UPDATE';
 }
@@ -39,9 +39,7 @@ function renderUserMessages() {
     ).length;
 
     badge.hidden = unreadCount <= 0;
-    badge.textContent = unreadCount > 0
-        ? (unreadCount > 99 ? '99+' : String(unreadCount))
-        : '';
+    badge.textContent = unreadCount > 0 ? (unreadCount > 99 ? '99+' : String(unreadCount)) : '';
 
     if (markAll) markAll.disabled = unreadCount <= 0;
 
@@ -51,9 +49,10 @@ function renderUserMessages() {
         return;
     }
 
-    list.innerHTML = messageState.items.map(item => {
-        const unread = !messageState.readIds.has(item.id);
-        return `
+    list.innerHTML = messageState.items
+        .map(item => {
+            const unread = !messageState.readIds.has(item.id);
+            return `
             <button type="button"
                 class="user-message-item ${unread ? 'is-unread' : ''}"
                 data-user-message-id="${escapeHtml(item.id)}">
@@ -66,7 +65,8 @@ function renderUserMessages() {
                 <p class="mt-1 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 whitespace-pre-line">${escapeHtml(item.message)}</p>
             </button>
         `;
-    }).join('');
+        })
+        .join('');
 
     window.lucide?.createIcons?.();
 }
@@ -119,15 +119,16 @@ async function markUserMessageRead(messageId) {
     messageState.readIds.add(id);
     renderUserMessages();
 
-    const { error } = await client
-        .from('announcement_reads')
-        .upsert({
+    const { error } = await client.from('announcement_reads').upsert(
+        {
             announcement_id: id,
             user_id: user.id,
-            read_at: new Date().toISOString()
-        }, {
-            onConflict: 'announcement_id,user_id'
-        });
+            read_at: new Date().toISOString(),
+        },
+        {
+            onConflict: 'announcement_id,user_id',
+        }
+    );
 
     if (error) {
         messageState.readIds.delete(id);
@@ -141,9 +142,7 @@ async function markAllUserMessagesRead() {
     const user = window.ARAHAuth?.getUser?.();
     if (!client || !user?.id) return;
 
-    const unread = messageState.items.filter(
-        item => !messageState.readIds.has(item.id)
-    );
+    const unread = messageState.items.filter(item => !messageState.readIds.has(item.id));
 
     if (!unread.length) return;
 
@@ -154,14 +153,12 @@ async function markAllUserMessagesRead() {
     const rows = unread.map(item => ({
         announcement_id: item.id,
         user_id: user.id,
-        read_at: new Date().toISOString()
+        read_at: new Date().toISOString(),
     }));
 
-    const { error } = await client
-        .from('announcement_reads')
-        .upsert(rows, {
-            onConflict: 'announcement_id,user_id'
-        });
+    const { error } = await client.from('announcement_reads').upsert(rows, {
+        onConflict: 'announcement_id,user_id',
+    });
 
     if (error) {
         messageState.readIds = previousReadIds;
@@ -202,7 +199,7 @@ function initializeUserMessageCenter() {
             {
                 event: '*',
                 schema: 'public',
-                table: 'announcements'
+                table: 'announcements',
             },
             () => loadUserMessages({ silent: true })
         )
@@ -212,10 +209,7 @@ function initializeUserMessageCenter() {
         window.clearInterval(messageState.refreshTimer);
     }
 
-    messageState.refreshTimer = window.setInterval(
-        () => loadUserMessages({ silent: true }),
-        60000
-    );
+    messageState.refreshTimer = window.setInterval(() => loadUserMessages({ silent: true }), 60000);
 
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
@@ -223,5 +217,3 @@ function initializeUserMessageCenter() {
         }
     });
 }
-
-

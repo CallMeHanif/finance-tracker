@@ -1,6 +1,5 @@
 function setTransactionType(flowType, selectedCategory = '') {
-    const typeInput =
-        document.getElementById('form-type');
+    const typeInput = document.getElementById('form-type');
 
     if (!typeInput) return;
 
@@ -11,61 +10,34 @@ function setTransactionType(flowType, selectedCategory = '') {
         'bg-emerald-500',
         'bg-blueSystem-500',
         'text-white',
-        'shadow-sm'
+        'shadow-sm',
     ];
 
-    const inactiveColorClasses = [
-        'text-slate-500',
-        'dark:text-slate-400'
-    ];
+    const inactiveColorClasses = ['text-slate-500', 'dark:text-slate-400'];
 
-    document
-        .querySelectorAll('[data-transaction-type]')
-        .forEach(button => {
-            const isActive =
-                button.dataset.transactionType === flowType;
+    document.querySelectorAll('[data-transaction-type]').forEach(button => {
+        const isActive = button.dataset.transactionType === flowType;
 
-            button.classList.remove(
-                ...activeColorClasses,
-                ...inactiveColorClasses
-            );
+        button.classList.remove(...activeColorClasses, ...inactiveColorClasses);
 
-            if (isActive) {
-                if (flowType === 'Credit') {
-                    button.classList.add(
-                        'bg-red-500',
-                        'text-white',
-                        'shadow-sm'
-                    );
-                }
-
-                if (flowType === 'Debit') {
-                    button.classList.add(
-                        'bg-emerald-500',
-                        'text-white',
-                        'shadow-sm'
-                    );
-                }
-
-                if (flowType === 'Transfer') {
-                    button.classList.add(
-                        'bg-blueSystem-500',
-                        'text-white',
-                        'shadow-sm'
-                    );
-                }
-            } else {
-                button.classList.add(
-                    'text-slate-500',
-                    'dark:text-slate-400'
-                );
+        if (isActive) {
+            if (flowType === 'Credit') {
+                button.classList.add('bg-red-500', 'text-white', 'shadow-sm');
             }
 
-            button.setAttribute(
-                'aria-pressed',
-                String(isActive)
-            );
-        });
+            if (flowType === 'Debit') {
+                button.classList.add('bg-emerald-500', 'text-white', 'shadow-sm');
+            }
+
+            if (flowType === 'Transfer') {
+                button.classList.add('bg-blueSystem-500', 'text-white', 'shadow-sm');
+            }
+        } else {
+            button.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+
+        button.setAttribute('aria-pressed', String(isActive));
+    });
 
     updateTransactionFormFields();
     updateCategoryDropdown(selectedCategory);
@@ -95,7 +67,8 @@ function openTransactionModal() {
     }
 
     const modal = document.getElementById('transactionModal');
-    document.getElementById('modalTxTitle').innerHTML = `<i data-lucide="plus-circle" class="text-blueSystem-500 w-4 h-4"></i> Tambah Transaksi`;
+    document.getElementById('modalTxTitle').innerHTML =
+        `<i data-lucide="plus-circle" class="text-blueSystem-500 w-4 h-4"></i> Tambah Transaksi`;
     document.getElementById('form-edit-id').value = '';
     document.getElementById('form-name').value = '';
     document.getElementById('form-amount').value = '';
@@ -115,15 +88,13 @@ function openTransactionModal() {
     lucide.createIcons();
 }
 
-function closeTransactionModal() { 
+function closeTransactionModal() {
     const modal = document.getElementById('transactionModal');
-    modal.classList.add('hidden'); modal.style.display = ''; 
+    modal.classList.add('hidden');
+    modal.style.display = '';
 }
 
-function validateLinkedLoanTransactionUpdate(
-    transactionId,
-    payload
-) {
+function validateLinkedLoanTransactionUpdate(transactionId, payload) {
     const existingTransaction = transactions.find(
         transaction => transaction.id === String(transactionId)
     );
@@ -131,13 +102,11 @@ function validateLinkedLoanTransactionUpdate(
     if (!existingTransaction) {
         return {
             valid: true,
-            message: ''
+            message: '',
         };
     }
 
-    const allocations = normalizeLoanAllocations(
-        existingTransaction.loanAllocations
-    );
+    const allocations = normalizeLoanAllocations(existingTransaction.loanAllocations);
 
     if (allocations.length > 0) {
         const linkedLoans = allocations
@@ -148,58 +117,43 @@ function validateLinkedLoanTransactionUpdate(
             return {
                 valid: false,
                 message:
-                    'Transaksi ini terhubung dengan pelunasan pinjaman dan tidak dapat diubah menjadi transfer. Lepaskan tautannya dari Rincian Pinjaman terlebih dahulu.'
+                    'Transaksi ini terhubung dengan pelunasan pinjaman dan tidak dapat diubah menjadi transfer. Lepaskan tautannya dari Rincian Pinjaman terlebih dahulu.',
             };
         }
 
-        const types = new Set(
-            linkedLoans.map(loan => loan.type)
-        );
+        const types = new Set(linkedLoans.map(loan => loan.type));
 
         const linkedType = linkedLoans[0]?.type || '';
 
         if (
             types.size > 1 ||
             !linkedType ||
-            normalizeText(payload.category)
-                .toLocaleLowerCase('id-ID') !==
+            normalizeText(payload.category).toLocaleLowerCase('id-ID') !==
                 linkedType.toLocaleLowerCase('id-ID')
         ) {
             return {
                 valid: false,
                 message:
-                    'Kategori transaksi harus tetap sesuai jenis pinjaman selama masih terhubung dengan pelunasan.'
+                    'Kategori transaksi harus tetap sesuai jenis pinjaman selama masih terhubung dengan pelunasan.',
             };
         }
 
-        const credit = Math.max(
-            0,
-            Number(payload.credit) || 0
-        );
-        const debit = Math.max(
-            0,
-            Number(payload.debit) || 0
-        );
+        const credit = Math.max(0, Number(payload.credit) || 0);
+        const debit = Math.max(0, Number(payload.debit) || 0);
 
-        const usesCorrectDirection = linkedType === 'Piutang'
-            ? debit > 0 && credit === 0
-            : credit > 0 && debit === 0;
+        const usesCorrectDirection =
+            linkedType === 'Piutang' ? debit > 0 && credit === 0 : credit > 0 && debit === 0;
 
         if (!usesCorrectDirection) {
             return {
                 valid: false,
-                message:
-                    `Jenis aliran transaksi harus tetap ${
-                        linkedType === 'Piutang'
-                            ? 'Debit / uang masuk'
-                            : 'Credit / uang keluar'
-                    } selama masih digunakan sebagai pelunasan.`
+                message: `Jenis aliran transaksi harus tetap ${
+                    linkedType === 'Piutang' ? 'Debit / uang masuk' : 'Credit / uang keluar'
+                } selama masih digunakan sebagai pelunasan.`,
             };
         }
 
-        const newAmount = linkedType === 'Piutang'
-            ? debit
-            : credit;
+        const newAmount = linkedType === 'Piutang' ? debit : credit;
         const allocatedTotal = allocations.reduce(
             (total, allocation) => total + allocation.amount,
             0
@@ -209,24 +163,23 @@ function validateLinkedLoanTransactionUpdate(
             return {
                 valid: false,
                 message:
-                    'Nominal transaksi tidak boleh lebih kecil daripada total pelunasan yang sudah dikaitkan.'
+                    'Nominal transaksi tidak boleh lebih kecil daripada total pelunasan yang sudah dikaitkan.',
             };
         }
 
         return {
             valid: true,
-            message: ''
+            message: '',
         };
     }
 
     const loanId = normalizeText(existingTransaction.loanId);
-    const loanRole = normalizeText(existingTransaction.loanRole)
-        .toLocaleLowerCase('id-ID');
+    const loanRole = normalizeText(existingTransaction.loanRole).toLocaleLowerCase('id-ID');
 
     if (!loanId || !['principal', 'repayment'].includes(loanRole)) {
         return {
             valid: true,
-            message: ''
+            message: '',
         };
     }
 
@@ -235,7 +188,7 @@ function validateLinkedLoanTransactionUpdate(
     if (!loan) {
         return {
             valid: true,
-            message: ''
+            message: '',
         };
     }
 
@@ -245,109 +198,80 @@ function validateLinkedLoanTransactionUpdate(
             message:
                 'Transaksi ini terhubung dengan record pinjaman dan ' +
                 'tidak dapat diubah menjadi transfer. Lepaskan tautannya ' +
-                'dari Rincian Pinjaman terlebih dahulu.'
+                'dari Rincian Pinjaman terlebih dahulu.',
         };
     }
 
     if (
-        normalizeText(payload.category)
-            .toLocaleLowerCase('id-ID') !==
+        normalizeText(payload.category).toLocaleLowerCase('id-ID') !==
         loan.type.toLocaleLowerCase('id-ID')
     ) {
         return {
             valid: false,
             message:
                 `Kategori transaksi harus tetap “${loan.type}” selama ` +
-                'masih terhubung dengan record pinjaman.'
+                'masih terhubung dengan record pinjaman.',
         };
     }
 
     const credit = Math.max(0, Number(payload.credit) || 0);
     const debit = Math.max(0, Number(payload.debit) || 0);
 
-    const usesCorrectDirection = loanRole === 'principal'
-        ? (
-            loan.type === 'Piutang'
+    const usesCorrectDirection =
+        loanRole === 'principal'
+            ? loan.type === 'Piutang'
                 ? credit > 0 && debit === 0
                 : debit > 0 && credit === 0
-        )
-        : (
-            loan.type === 'Piutang'
-                ? debit > 0 && credit === 0
-                : credit > 0 && debit === 0
-        );
+            : loan.type === 'Piutang'
+              ? debit > 0 && credit === 0
+              : credit > 0 && debit === 0;
 
     if (!usesCorrectDirection) {
-        const expectedDirection = loanRole === 'principal'
-            ? (
-                loan.type === 'Piutang'
+        const expectedDirection =
+            loanRole === 'principal'
+                ? loan.type === 'Piutang'
                     ? 'Credit / uang keluar'
                     : 'Debit / uang masuk'
-            )
-            : (
-                loan.type === 'Piutang'
-                    ? 'Debit / uang masuk'
-                    : 'Credit / uang keluar'
-            );
+                : loan.type === 'Piutang'
+                  ? 'Debit / uang masuk'
+                  : 'Credit / uang keluar';
 
         return {
             valid: false,
             message:
                 `Transaksi ini terhubung sebagai ${
-                    loanRole === 'principal'
-                        ? 'transaksi awal'
-                        : 'pelunasan'
-                } ${loan.type}. Jenis alirannya harus tetap ` +
-                `${expectedDirection}.`
+                    loanRole === 'principal' ? 'transaksi awal' : 'pelunasan'
+                } ${loan.type}. Jenis alirannya harus tetap ` + `${expectedDirection}.`,
         };
     }
 
     if (loanRole === 'repayment') {
-        const newAmount = loan.type === 'Piutang'
-            ? debit
-            : credit;
+        const newAmount = loan.type === 'Piutang' ? debit : credit;
 
-        const otherRepaymentTotal = getLoanTransactions(
-            loan.id,
-            'repayment'
-        )
-            .filter(transaction =>
-                transaction.id !== String(transactionId)
-            )
-            .reduce(
-                (total, transaction) =>
-                    total + getLoanRepaymentAmount(
-                        loan,
-                        transaction
-                    ),
-                0
-            );
+        const otherRepaymentTotal = getLoanTransactions(loan.id, 'repayment')
+            .filter(transaction => transaction.id !== String(transactionId))
+            .reduce((total, transaction) => total + getLoanRepaymentAmount(loan, transaction), 0);
 
-        const maximumAmount = Math.max(
-            0,
-            Number(loan.principal) - otherRepaymentTotal
-        );
+        const maximumAmount = Math.max(0, Number(loan.principal) - otherRepaymentTotal);
 
         if (newAmount > maximumAmount) {
             return {
                 valid: false,
                 message:
                     'Nominal pelunasan terlalu besar. Maksimal nominal ' +
-                    `yang dapat digunakan adalah ${formatRupiah(
-                        maximumAmount
-                    )}.`
+                    `yang dapat digunakan adalah ${formatRupiah(maximumAmount)}.`,
             };
         }
     }
 
     return {
         valid: true,
-        message: ''
+        message: '',
     };
 }
 
-// Saldo akhir tiap akun kalau daftar transaksi diganti dengan nextTransactions.
-// Memakai calculateBalancesUntil supaya aturan tanggal saldo awal tetap berlaku.
+// Final balance of every account if the transaction list were nextTransactions.
+// Uses calculateBalancesUntil so the opening-balance date rule still applies.
 function getAccountBalancesWithTransactions(nextTransactions) {
     const currentTransactions = transactions;
 
@@ -360,16 +284,16 @@ function getAccountBalancesWithTransactions(nextTransactions) {
     }
 }
 
-// Tanya dulu kalau perubahan ini membuat saldo akun turun sampai minus.
-// Akun yang sudah minus sebelumnya dan tidak bertambah minus tidak ditanyakan lagi.
-// Mengembalikan true kalau boleh lanjut menyimpan.
+// Ask first when a change pushes an account balance below zero.
+// Accounts that were already negative and do not drop further are not asked about.
+// Returns true when saving may continue.
 function confirmNegativeBalances(nextTransactions) {
     const before = calculateBalancesUntil();
     const after = getAccountBalancesWithTransactions(nextTransactions);
 
-    const affected = Object.keys(after).filter(accountName =>
-        after[accountName] < 0 &&
-        after[accountName] < (before[accountName] ?? 0) - 0.004
+    const affected = Object.keys(after).filter(
+        accountName =>
+            after[accountName] < 0 && after[accountName] < (before[accountName] ?? 0) - 0.004
     );
 
     if (affected.length === 0) {
@@ -380,9 +304,7 @@ function confirmNegativeBalances(nextTransactions) {
         .map(accountName => `• ${accountName}: ${formatRupiah(after[accountName])}`)
         .join('\n');
 
-    return window.confirm(
-        `Saldo akun berikut akan menjadi minus:\n${lines}\n\nTetap simpan?`
-    );
+    return window.confirm(`Saldo akun berikut akan menjadi minus:\n${lines}\n\nTetap simpan?`);
 }
 
 function handleTransactionSubmit(e) {
@@ -431,15 +353,11 @@ function handleTransactionSubmit(e) {
         credit: flowType === 'Debit' ? 0 : amount,
         debit: flowType === 'Debit' ? amount : 0,
         category: flowType === 'Transfer' ? '' : category,
-        targetAccount: flowType === 'Transfer' ? targetAccount : ''
+        targetAccount: flowType === 'Transfer' ? targetAccount : '',
     };
 
     if (editId) {
-        const validation =
-            validateLinkedLoanTransactionUpdate(
-                editId,
-                payload
-            );
+        const validation = validateLinkedLoanTransactionUpdate(editId, payload);
 
         if (!validation.valid) {
             alert(validation.message);
@@ -456,15 +374,10 @@ function handleTransactionSubmit(e) {
             return;
         }
         nextTransactions = transactions.map(transaction =>
-            transaction.id === editId
-                ? { ...transaction, ...payload, id: editId }
-                : transaction
+            transaction.id === editId ? { ...transaction, ...payload, id: editId } : transaction
         );
     } else {
-        nextTransactions = [
-            ...transactions,
-            { ...payload, id: createTransactionId() }
-        ];
+        nextTransactions = [...transactions, { ...payload, id: createTransactionId() }];
     }
 
     if (!confirmNegativeBalances(nextTransactions)) {
@@ -478,9 +391,7 @@ function handleTransactionSubmit(e) {
 }
 
 function openTransactionDetailModal(id) {
-    const transaction = transactions.find(
-        item => item.id === String(id)
-    );
+    const transaction = transactions.find(item => item.id === String(id));
 
     if (!transaction) {
         console.warn('Transaksi tidak ditemukan:', id);
@@ -490,15 +401,13 @@ function openTransactionDetailModal(id) {
     detailTransactionId = transaction.id;
 
     const isTransfer = Boolean(transaction.isTransfer);
-    const isIncome =
-        !isTransfer &&
-        Number(transaction.debit) > 0;
+    const isIncome = !isTransfer && Number(transaction.debit) > 0;
 
     const amount = isTransfer
         ? Number(transaction.credit || transaction.debit) || 0
         : isIncome
-            ? Number(transaction.debit) || 0
-            : Number(transaction.credit) || 0;
+          ? Number(transaction.debit) || 0
+          : Number(transaction.credit) || 0;
 
     let typeLabel;
     let amountPrefix;
@@ -522,9 +431,7 @@ function openTransactionDetailModal(id) {
             'bg-blue-100 text-blue-700 ' +
             'dark:bg-blue-900/30 dark:text-blue-300';
 
-        amountClass =
-            'mt-0.5 text-xl font-bold ' +
-            'text-blueSystem-500 dark:text-blue-300';
+        amountClass = 'mt-0.5 text-xl font-bold ' + 'text-blueSystem-500 dark:text-blue-300';
     } else if (isIncome) {
         typeLabel = 'Pendapatan';
         amountPrefix = '+';
@@ -540,9 +447,7 @@ function openTransactionDetailModal(id) {
             'bg-emerald-100 text-emerald-700 ' +
             'dark:bg-emerald-900/30 dark:text-emerald-400';
 
-        amountClass =
-            'mt-0.5 text-xl font-bold ' +
-            'text-emerald-600 dark:text-emerald-400';
+        amountClass = 'mt-0.5 text-xl font-bold ' + 'text-emerald-600 dark:text-emerald-400';
     } else {
         typeLabel = 'Pengeluaran';
         amountPrefix = '-';
@@ -558,26 +463,16 @@ function openTransactionDetailModal(id) {
             'bg-rose-100 text-rose-700 ' +
             'dark:bg-rose-900/30 dark:text-rose-400';
 
-        amountClass =
-            'mt-0.5 text-xl font-bold ' +
-            'text-rose-600 dark:text-rose-400';
+        amountClass = 'mt-0.5 text-xl font-bold ' + 'text-rose-600 dark:text-rose-400';
     }
 
-    const iconContainer = document.getElementById(
-        'detailTransactionIconContainer'
-    );
+    const iconContainer = document.getElementById('detailTransactionIconContainer');
 
-    const icon = document.getElementById(
-        'detailTransactionIcon'
-    );
+    const icon = document.getElementById('detailTransactionIcon');
 
-    const typeElement = document.getElementById(
-        'detailTransactionType'
-    );
+    const typeElement = document.getElementById('detailTransactionType');
 
-    const amountElement = document.getElementById(
-        'detailTransactionAmount'
-    );
+    const amountElement = document.getElementById('detailTransactionAmount');
 
     iconContainer.className = iconContainerClass;
     icon.setAttribute('data-lucide', iconName);
@@ -586,58 +481,38 @@ function openTransactionDetailModal(id) {
     typeElement.textContent = typeLabel;
 
     amountElement.className = amountClass;
-    amountElement.textContent =
-        `${amountPrefix}${formatRupiah(amount, true)}`;
+    amountElement.textContent = `${amountPrefix}${formatRupiah(amount, true)}`;
 
-    document.getElementById(
-        'detailTransactionName'
-    ).textContent = transaction.name || '-';
+    document.getElementById('detailTransactionName').textContent = transaction.name || '-';
 
-    document.getElementById(
-        'detailTransactionDate'
-    ).textContent = formatDate(transaction.date);
+    document.getElementById('detailTransactionDate').textContent = formatDate(transaction.date);
 
-    document.getElementById(
-        'detailTransactionCategory'
-    ).textContent = isTransfer
+    document.getElementById('detailTransactionCategory').textContent = isTransfer
         ? 'Transfer Dana'
         : transaction.category || '-';
 
-    document.getElementById(
-        'detailTransactionAccountLabel'
-    ).textContent = isTransfer
+    document.getElementById('detailTransactionAccountLabel').textContent = isTransfer
         ? 'Akun Asal'
         : 'Akun';
 
-    document.getElementById(
-        'detailTransactionAccount'
-    ).textContent = transaction.account || '-';
+    document.getElementById('detailTransactionAccount').textContent = transaction.account || '-';
 
-    const targetRow = document.getElementById(
-        'detailTransactionTargetRow'
-    );
+    const targetRow = document.getElementById('detailTransactionTargetRow');
 
     if (isTransfer) {
         targetRow.classList.remove('hidden');
 
-        document.getElementById(
-            'detailTransactionTargetAccount'
-        ).textContent = transaction.targetAccount || '-';
+        document.getElementById('detailTransactionTargetAccount').textContent =
+            transaction.targetAccount || '-';
     } else {
         targetRow.classList.add('hidden');
 
-        document.getElementById(
-            'detailTransactionTargetAccount'
-        ).textContent = '-';
+        document.getElementById('detailTransactionTargetAccount').textContent = '-';
     }
 
-    document.getElementById(
-        'detailTransactionNotes'
-    ).textContent = transaction.notes || '-';
+    document.getElementById('detailTransactionNotes').textContent = transaction.notes || '-';
 
-    const editButton = document.getElementById(
-        'detailEditTransactionBtn'
-    );
+    const editButton = document.getElementById('detailEditTransactionBtn');
 
     editButton.onclick = function () {
         const transactionId = detailTransactionId;
@@ -649,9 +524,7 @@ function openTransactionDetailModal(id) {
         }
     };
 
-    const deleteButton = document.getElementById(
-    'detailDeleteTransactionBtn'
-    );
+    const deleteButton = document.getElementById('detailDeleteTransactionBtn');
 
     deleteButton.onclick = function () {
         const transactionId = detailTransactionId;
@@ -659,16 +532,11 @@ function openTransactionDetailModal(id) {
         closeTransactionDetailModal();
 
         if (transactionId) {
-            openDeleteConfirm(
-                transactionId,
-                'transaction'
-            );
+            openDeleteConfirm(transactionId, 'transaction');
         }
     };
 
-    const modal = document.getElementById(
-        'transactionDetailModal'
-    );
+    const modal = document.getElementById('transactionDetailModal');
 
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
@@ -679,9 +547,7 @@ function openTransactionDetailModal(id) {
 }
 
 function closeTransactionDetailModal() {
-    const modal = document.getElementById(
-        'transactionDetailModal'
-    );
+    const modal = document.getElementById('transactionDetailModal');
 
     if (!modal) return;
 
@@ -694,18 +560,13 @@ function closeTransactionDetailModal() {
 }
 
 function handleTransactionDetailBackdrop(event) {
-    if (
-        event.target &&
-        event.target.id === 'transactionDetailModal'
-    ) {
+    if (event.target && event.target.id === 'transactionDetailModal') {
         closeTransactionDetailModal();
     }
 }
 
 function editTransaction(id) {
-    const transaction = transactions.find(
-        item => item.id === String(id)
-    );
+    const transaction = transactions.find(item => item.id === String(id));
 
     if (!transaction) return;
 
@@ -727,36 +588,25 @@ function editTransaction(id) {
 
     populateFormDropdowns();
 
-    setTransactionType(
-    flowValue,
-    transaction.category || ''
-    );
+    setTransactionType(flowValue, transaction.category || '');
 
-    document.getElementById('form-name').value =
-        transaction.name || '';
+    document.getElementById('form-name').value = transaction.name || '';
 
     const transactionAmount =
-        Number(transaction.debit) > 0
-            ? Number(transaction.debit)
-            : Number(transaction.credit) || 0;
+        Number(transaction.debit) > 0 ? Number(transaction.debit) : Number(transaction.credit) || 0;
 
-    document.getElementById('form-amount').value =
-        new Intl.NumberFormat('id-ID', {
-            minimumFractionDigits:
-                Number.isInteger(transactionAmount) ? 0 : 2,
-            maximumFractionDigits: 2
-        }).format(transactionAmount);
+    document.getElementById('form-amount').value = new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: Number.isInteger(transactionAmount) ? 0 : 2,
+        maximumFractionDigits: 2,
+    }).format(transactionAmount);
 
-    document.getElementById('form-account').value =
-        transaction.account || '';
+    document.getElementById('form-account').value = transaction.account || '';
 
     if (transaction.isTransfer) {
-        document.getElementById('form-target-account').value =
-            transaction.targetAccount || '';
+        document.getElementById('form-target-account').value = transaction.targetAccount || '';
     }
 
-    document.getElementById('form-notes').value =
-        transaction.notes || '';
+    document.getElementById('form-notes').value = transaction.notes || '';
 
     const modal = document.getElementById('transactionModal');
 
@@ -788,40 +638,31 @@ function openDeleteConfirm(id, type) {
                 'Kategori hanya dapat dihapus jika tidak digunakan oleh transaksi.';
         }
     } else {
-        const transaction = transactions.find(
-            item => item.id === String(id)
-        );
+        const transaction = transactions.find(item => item.id === String(id));
 
-        const allocations = normalizeLoanAllocations(
-            transaction?.loanAllocations
-        );
+        const allocations = normalizeLoanAllocations(transaction?.loanAllocations);
 
         if (allocations.length > 0) {
             titleElement.textContent = 'Hapus Transaksi Pelunasan?';
 
             if (messageElement) {
-                messageElement.textContent =
-                    `Transaksi akan dihapus permanen dan status ${allocations.length} pinjaman terkait akan dihitung ulang.`;
+                messageElement.textContent = `Transaksi akan dihapus permanen dan status ${allocations.length} pinjaman terkait akan dihitung ulang.`;
             }
         } else {
             const loanId = normalizeText(transaction?.loanId);
-            const loanRole = normalizeText(transaction?.loanRole)
-                .toLocaleLowerCase('id-ID');
+            const loanRole = normalizeText(transaction?.loanRole).toLocaleLowerCase('id-ID');
             const loan = loanId ? getLoanById(loanId) : null;
 
             if (loan && loanRole === 'repayment') {
                 titleElement.textContent = 'Hapus Transaksi Pelunasan?';
 
                 if (messageElement) {
-                    messageElement.textContent =
-                        `Transaksi akan dihapus permanen. Sisa dan status ${
-                            loan.type.toLocaleLowerCase('id-ID')
-                        } “${loan.name}” akan dihitung ulang.`;
+                    messageElement.textContent = `Transaksi akan dihapus permanen. Sisa dan status ${loan.type.toLocaleLowerCase(
+                        'id-ID'
+                    )} “${loan.name}” akan dihitung ulang.`;
                 }
             } else if (loan && loanRole === 'principal') {
-                const principalLabel = loan.type === 'Hutang'
-                    ? 'Dana Diterima'
-                    : 'Dana Diberikan';
+                const principalLabel = loan.type === 'Hutang' ? 'Dana Diterima' : 'Dana Diberikan';
 
                 titleElement.textContent = `Hapus ${principalLabel}?`;
 
@@ -834,15 +675,13 @@ function openDeleteConfirm(id, type) {
                 titleElement.textContent = 'Hapus Transaksi Ini?';
 
                 if (messageElement) {
-                    messageElement.textContent =
-                        'Tindakan ini bersifat permanen.';
+                    messageElement.textContent = 'Tindakan ini bersifat permanen.';
                 }
             }
         }
     }
 
-    document.getElementById('deleteConfirmModal')
-        .classList.remove('hidden');
+    document.getElementById('deleteConfirmModal').classList.remove('hidden');
 
     lucide.createIcons();
 }
@@ -861,27 +700,25 @@ function confirmDelete() {
     }
 
     if (deleteTypeContext === 'account') {
-        const isUsed = transactions.some(transaction =>
-            transaction.account === targetId ||
-            transaction.targetAccount === targetId
+        const isUsed = transactions.some(
+            transaction =>
+                transaction.account === targetId || transaction.targetAccount === targetId
         );
 
         if (isUsed) {
             alert(
                 'Akun ini masih digunakan oleh transaksi. ' +
-                'Hapus atau pindahkan transaksi tersebut terlebih dahulu.'
+                    'Hapus atau pindahkan transaksi tersebut terlebih dahulu.'
             );
             return;
         }
 
-        userAccounts = userAccounts.filter(
-            account => account.name !== targetId
-        );
+        userAccounts = userAccounts.filter(account => account.name !== targetId);
     } else if (deleteTypeContext.startsWith('category_')) {
         const typeMap = {
             category_in: 'income',
             category_out: 'expense',
-            category_neutral: 'neutral'
+            category_neutral: 'neutral',
         };
 
         const categoryType = typeMap[deleteTypeContext];
@@ -891,41 +728,33 @@ function confirmDelete() {
             return;
         }
 
-        const isUsed = transactions.some(
-            transaction => transaction.category === targetId
-        );
+        const isUsed = transactions.some(transaction => transaction.category === targetId);
 
         if (isUsed) {
             alert(
                 'Kategori ini masih digunakan oleh transaksi. ' +
-                'Ubah atau hapus transaksi tersebut terlebih dahulu.'
+                    'Ubah atau hapus transaksi tersebut terlebih dahulu.'
             );
             return;
         }
 
-        userCategories[categoryType] =
-            userCategories[categoryType].filter(
-                category => category !== targetId
-            );
-    } else {
-        const transactionExists = transactions.some(
-            transaction => transaction.id === targetId
+        userCategories[categoryType] = userCategories[categoryType].filter(
+            category => category !== targetId
         );
+    } else {
+        const transactionExists = transactions.some(transaction => transaction.id === targetId);
 
         if (!transactionExists) {
             closeDeleteConfirm();
             return;
         }
 
-        transactions = transactions.filter(
-            transaction => transaction.id !== targetId
-        );
+        transactions = transactions.filter(transaction => transaction.id !== targetId);
     }
 
     closeDeleteConfirm();
     commitDataChange();
 }
-
 
 function deleteAllData() {
     userAccounts = [];
@@ -935,11 +764,10 @@ function deleteAllData() {
     userCategories = {
         income: [],
         expense: [],
-        neutral: []
+        neutral: [],
     };
 
     closeDeleteAllModal();
     commitDataChange({ sync: false, render: true });
     scheduleSave({ immediate: true });
 }
-

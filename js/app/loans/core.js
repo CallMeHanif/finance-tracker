@@ -5,38 +5,25 @@ function getLoanAllocationAmount(transaction, loanId) {
         return 0;
     }
 
-    return normalizeLoanAllocations(
-        transaction.loanAllocations
-    ).reduce(
-        (total, allocation) => {
-            if (allocation.loanId !== normalizedLoanId) {
-                return total;
-            }
+    return normalizeLoanAllocations(transaction.loanAllocations).reduce((total, allocation) => {
+        if (allocation.loanId !== normalizedLoanId) {
+            return total;
+        }
 
-            return total + allocation.amount;
-        },
-        0
-    );
+        return total + allocation.amount;
+    }, 0);
 }
 
 function getLoanTransactions(loanId, role = '') {
     const normalizedLoanId = normalizeText(loanId);
-    const normalizedRole = normalizeText(role)
-        .toLocaleLowerCase('id-ID');
+    const normalizedRole = normalizeText(role).toLocaleLowerCase('id-ID');
 
     return transactions.filter(transaction => {
-        const legacyLinked =
-            normalizeText(transaction.loanId) ===
-            normalizedLoanId;
+        const legacyLinked = normalizeText(transaction.loanId) === normalizedLoanId;
 
-        const legacyRole = normalizeText(
-            transaction.loanRole
-        ).toLocaleLowerCase('id-ID');
+        const legacyRole = normalizeText(transaction.loanRole).toLocaleLowerCase('id-ID');
 
-        const allocationAmount = getLoanAllocationAmount(
-            transaction,
-            normalizedLoanId
-        );
+        const allocationAmount = getLoanAllocationAmount(transaction, normalizedLoanId);
 
         if (!normalizedRole) {
             return legacyLinked || allocationAmount > 0;
@@ -47,9 +34,7 @@ function getLoanTransactions(loanId, role = '') {
         }
 
         if (normalizedRole === 'repayment') {
-            return (
-                legacyLinked && legacyRole === 'repayment'
-            ) || allocationAmount > 0;
+            return (legacyLinked && legacyRole === 'repayment') || allocationAmount > 0;
         }
 
         return false;
@@ -61,56 +46,35 @@ function getLoanRepaymentAmount(loan, transaction) {
         return 0;
     }
 
-    const allocationAmount = getLoanAllocationAmount(
-        transaction,
-        loan.id
-    );
+    const allocationAmount = getLoanAllocationAmount(transaction, loan.id);
 
     if (allocationAmount > 0) {
         return allocationAmount;
     }
 
-    if (
-        normalizeText(transaction.loanId) !==
-        normalizeText(loan.id)
-    ) {
+    if (normalizeText(transaction.loanId) !== normalizeText(loan.id)) {
         return 0;
     }
 
-    if (
-        normalizeText(transaction.loanRole)
-            .toLocaleLowerCase('id-ID') !== 'repayment'
-    ) {
+    if (normalizeText(transaction.loanRole).toLocaleLowerCase('id-ID') !== 'repayment') {
         return 0;
     }
 
     if (loan.type === 'Piutang') {
-        return Math.max(
-            0,
-            Number(transaction.debit) || 0
-        );
+        return Math.max(0, Number(transaction.debit) || 0);
     }
 
-    return Math.max(
-        0,
-        Number(transaction.credit) || 0
-    );
+    return Math.max(0, Number(transaction.credit) || 0);
 }
 
 function getLoanProgress(loan) {
     const principal = Math.max(0, Number(loan?.principal) || 0);
 
-    const repaymentTransactions = getLoanTransactions(
-        loan?.id,
-        'repayment'
-    );
+    const repaymentTransactions = getLoanTransactions(loan?.id, 'repayment');
 
-    const totalRepayment = repaymentTransactions.reduce(
-        (total, transaction) => {
-            return total + getLoanRepaymentAmount(loan, transaction);
-        },
-        0
-    );
+    const totalRepayment = repaymentTransactions.reduce((total, transaction) => {
+        return total + getLoanRepaymentAmount(loan, transaction);
+    }, 0);
 
     const paid = Math.min(principal, totalRepayment);
     const remaining = Math.max(0, principal - totalRepayment);
@@ -135,14 +99,12 @@ function getLoanProgress(loan) {
         overpayment,
         status,
         statusLabel,
-        repaymentCount: repaymentTransactions.length
+        repaymentCount: repaymentTransactions.length,
     };
 }
 
 function getLoanById(loanId) {
     const normalizedLoanId = normalizeText(loanId);
 
-    return userLoans.find(
-        loan => normalizeText(loan.id) === normalizedLoanId
-    ) || null;
+    return userLoans.find(loan => normalizeText(loan.id) === normalizedLoanId) || null;
 }

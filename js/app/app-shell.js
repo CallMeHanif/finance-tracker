@@ -1,20 +1,14 @@
 let inlineAddTransactionButtonVisible = true;
 
 function updateFloatingTransactionButton() {
-    const floatingButton = document.getElementById(
-        'floatingAddTransactionBtn'
-    );
+    const floatingButton = document.getElementById('floatingAddTransactionBtn');
 
     if (!floatingButton) return;
 
-    const isDesktop = window.matchMedia(
-        '(min-width: 1024px)'
-    ).matches;
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
 
     const shouldShow =
-        activePage === 'transactions' &&
-        isDesktop &&
-        !inlineAddTransactionButtonVisible;
+        activePage === 'transactions' && isDesktop && !inlineAddTransactionButtonVisible;
 
     if (shouldShow) {
         floatingButton.classList.remove(
@@ -31,10 +25,7 @@ function updateFloatingTransactionButton() {
             'pointer-events-auto'
         );
 
-        floatingButton.setAttribute(
-            'aria-hidden',
-            'false'
-        );
+        floatingButton.setAttribute('aria-hidden', 'false');
 
         floatingButton.tabIndex = 0;
     } else {
@@ -52,20 +43,14 @@ function updateFloatingTransactionButton() {
             'pointer-events-none'
         );
 
-        floatingButton.setAttribute(
-            'aria-hidden',
-            'true'
-        );
+        floatingButton.setAttribute('aria-hidden', 'true');
 
         floatingButton.tabIndex = -1;
     }
 }
 
 function initializeFloatingTransactionButton() {
-    const inlineButton =
-        document.getElementById(
-            'inlineAddTransactionBtn'
-        );
+    const inlineButton = document.getElementById('inlineAddTransactionBtn');
 
     if (!inlineButton) return;
 
@@ -77,25 +62,20 @@ function initializeFloatingTransactionButton() {
         entries => {
             const entry = entries[0];
 
-            inlineAddTransactionButtonVisible =
-                entry.isIntersecting;
+            inlineAddTransactionButtonVisible = entry.isIntersecting;
 
             updateFloatingTransactionButton();
         },
         {
             root: null,
-            threshold: 0.15
+            threshold: 0.15,
         }
     );
 
     observer.observe(inlineButton);
 
-    window.addEventListener(
-        'resize',
-        updateFloatingTransactionButton
-    );
+    window.addEventListener('resize', updateFloatingTransactionButton);
 }
-
 
 document.addEventListener('click', event => {
     const messageItem = event.target.closest('[data-user-message-id]');
@@ -121,14 +101,9 @@ document.addEventListener('click', event => {
 document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
 
-    const modal = document.getElementById(
-        'transactionDetailModal'
-    );
+    const modal = document.getElementById('transactionDetailModal');
 
-    if (
-        modal &&
-        !modal.classList.contains('hidden')
-    ) {
+    if (modal && !modal.classList.contains('hidden')) {
         closeTransactionDetailModal();
     }
 });

@@ -16,115 +16,83 @@ function isLoanRepaymentCandidate(loan, transaction) {
     if (
         normalizeText(transaction.loanId) ||
         normalizeText(transaction.loanRole) ||
-        normalizeLoanAllocations(
-            transaction.loanAllocations
-        ).length > 0
+        normalizeLoanAllocations(transaction.loanAllocations).length > 0
     ) {
         return false;
     }
 
-    const transactionCategory = normalizeText(
-        transaction.category
-    ).toLocaleLowerCase('id-ID');
+    const transactionCategory = normalizeText(transaction.category).toLocaleLowerCase('id-ID');
 
-    const loanCategory = normalizeText(
-        loan.type
-    ).toLocaleLowerCase('id-ID');
+    const loanCategory = normalizeText(loan.type).toLocaleLowerCase('id-ID');
 
     if (transactionCategory !== loanCategory) {
         return false;
     }
 
-    return getLoanRepaymentCandidateAmount(
-        loan,
-        transaction
-    ) > 0;
+    return getLoanRepaymentCandidateAmount(loan, transaction) > 0;
 }
 
 function getLoanRepaymentCandidates(loan) {
     return sortTransactionsNewestFirst(
-        transactions.filter(transaction =>
-            isLoanRepaymentCandidate(loan, transaction)
-        )
+        transactions.filter(transaction => isLoanRepaymentCandidate(loan, transaction))
     );
 }
 
 function setLoanRepaymentMode(mode) {
     loanRepaymentMode = mode === 'new' ? 'new' : 'existing';
 
-    const existingPanel = document.getElementById(
-        'loanRepaymentExistingPanel'
-    );
-    const newPanel = document.getElementById(
-        'loanRepaymentNewPanel'
-    );
-    const existingTab = document.getElementById(
-        'loanRepaymentExistingTab'
-    );
-    const newTab = document.getElementById(
-        'loanRepaymentNewTab'
-    );
+    const existingPanel = document.getElementById('loanRepaymentExistingPanel');
+    const newPanel = document.getElementById('loanRepaymentNewPanel');
+    const existingTab = document.getElementById('loanRepaymentExistingTab');
+    const newTab = document.getElementById('loanRepaymentNewTab');
 
-    existingPanel?.classList.toggle(
-        'hidden',
-        loanRepaymentMode !== 'existing'
-    );
+    existingPanel?.classList.toggle('hidden', loanRepaymentMode !== 'existing');
 
-    newPanel?.classList.toggle(
-        'hidden',
-        loanRepaymentMode !== 'new'
-    );
+    newPanel?.classList.toggle('hidden', loanRepaymentMode !== 'new');
 
     const activeClass = [
         'bg-white',
         'dark:bg-slate-800',
         'text-blueSystem-500',
         'dark:text-white',
-        'shadow-sm'
+        'shadow-sm',
     ];
 
-    const inactiveClass = [
-        'text-slate-500',
-        'dark:text-slate-400'
-    ];
+    const inactiveClass = ['text-slate-500', 'dark:text-slate-400'];
 
     [existingTab, newTab].forEach(button => {
         if (!button) return;
 
-        button.classList.remove(
-            ...activeClass,
-            ...inactiveClass
-        );
+        button.classList.remove(...activeClass, ...inactiveClass);
     });
 
-    const activeTab = loanRepaymentMode === 'existing'
-        ? existingTab
-        : newTab;
+    const activeTab = loanRepaymentMode === 'existing' ? existingTab : newTab;
 
-    const inactiveTab = loanRepaymentMode === 'existing'
-        ? newTab
-        : existingTab;
+    const inactiveTab = loanRepaymentMode === 'existing' ? newTab : existingTab;
 
     activeTab?.classList.add(...activeClass);
     inactiveTab?.classList.add(...inactiveClass);
 }
 
 function populateLoanRepaymentAccountOptions() {
-    const accountSelect = document.getElementById(
-        'loanRepaymentAccountInput'
-    );
+    const accountSelect = document.getElementById('loanRepaymentAccountInput');
 
     if (!accountSelect) {
         return;
     }
 
-    accountSelect.innerHTML = userAccounts.length > 0
-        ? userAccounts.map(account => `
+    accountSelect.innerHTML =
+        userAccounts.length > 0
+            ? userAccounts
+                  .map(
+                      account => `
             <option value="${escapeHtml(account.name)}">
                 ${escapeHtml(account.name)}
             </option>
-        `).join('')
-        : '<option value="">Belum ada akun</option>';
+        `
+                  )
+                  .join('')
+            : '<option value="">Belum ada akun</option>';
 }
 
 function handleLoanRepaymentSearch() {
@@ -156,9 +124,7 @@ function toggleLoanRepaymentCandidate(transactionId, isChecked) {
 }
 
 function renderLoanRepaymentCandidates(loan) {
-    const container = document.getElementById(
-        'loanRepaymentCandidateList'
-    );
+    const container = document.getElementById('loanRepaymentCandidateList');
 
     if (!container) {
         return;
@@ -177,15 +143,13 @@ function renderLoanRepaymentCandidates(loan) {
             transaction.account,
             transaction.notes,
             transaction.category,
-            formatDate(transaction.date)
+            formatDate(transaction.date),
         ]
             .map(value => normalizeText(value))
             .join(' ')
             .toLocaleLowerCase('id-ID');
 
-        return searchableText.includes(
-            loanRepaymentSearchQuery
-        );
+        return searchableText.includes(loanRepaymentSearchQuery);
     });
 
     if (candidates.length === 0) {
@@ -206,7 +170,9 @@ function renderLoanRepaymentCandidates(loan) {
                     }
                 </p>
 
-                ${!hasSearch ? `
+                ${
+                    !hasSearch
+                        ? `
                     <button
                         type="button"
                         onclick="setLoanRepaymentMode('new')"
@@ -214,7 +180,9 @@ function renderLoanRepaymentCandidates(loan) {
                     >
                         Catat transaksi baru
                     </button>
-                ` : ''}
+                `
+                        : ''
+                }
             </div>
         `;
 
@@ -223,18 +191,14 @@ function renderLoanRepaymentCandidates(loan) {
         return;
     }
 
-    container.innerHTML = candidates.map(transaction => {
-        const amount = getLoanRepaymentCandidateAmount(
-            loan,
-            transaction
-        );
+    container.innerHTML = candidates
+        .map(transaction => {
+            const amount = getLoanRepaymentCandidateAmount(loan, transaction);
 
-        const exceedsRemaining = amount > progress.remaining;
-        const isSelected = loanRepaymentSelectedIds.has(
-            transaction.id
-        );
+            const exceedsRemaining = amount > progress.remaining;
+            const isSelected = loanRepaymentSelectedIds.has(transaction.id);
 
-        return `
+            return `
             <label class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-3 ${
                 exceedsRemaining
                     ? 'opacity-50 cursor-not-allowed'
@@ -262,11 +226,15 @@ function renderLoanRepaymentCandidates(loan) {
                         ${escapeHtml(transaction.account || '-')}
                     </p>
 
-                    ${exceedsRemaining ? `
+                    ${
+                        exceedsRemaining
+                            ? `
                         <p class="mt-1 text-[9px] font-medium text-rose-500">
                             Nominal melebihi sisa pinjaman
                         </p>
-                    ` : ''}
+                    `
+                            : ''
+                    }
                 </div>
 
                 <span class="shrink-0 text-xs font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
@@ -274,7 +242,8 @@ function renderLoanRepaymentCandidates(loan) {
                 </span>
             </label>
         `;
-    }).join('');
+        })
+        .join('');
 
     updateLoanRepaymentSelection();
 }
@@ -287,39 +256,26 @@ function updateLoanRepaymentSelection() {
     }
 
     const validCandidateIds = new Set(
-        loan
-            ? getLoanRepaymentCandidates(loan)
-                .map(transaction => transaction.id)
-            : []
+        loan ? getLoanRepaymentCandidates(loan).map(transaction => transaction.id) : []
     );
 
-    Array.from(loanRepaymentSelectedIds).forEach(
-        transactionId => {
-            if (!validCandidateIds.has(transactionId)) {
-                loanRepaymentSelectedIds.delete(transactionId);
-            }
+    Array.from(loanRepaymentSelectedIds).forEach(transactionId => {
+        if (!validCandidateIds.has(transactionId)) {
+            loanRepaymentSelectedIds.delete(transactionId);
         }
-    );
+    });
 
     const selectedTotal = loan
-        ? transactions.reduce(
-            (total, transaction) => {
-                if (!loanRepaymentSelectedIds.has(transaction.id)) {
-                    return total;
-                }
+        ? transactions.reduce((total, transaction) => {
+              if (!loanRepaymentSelectedIds.has(transaction.id)) {
+                  return total;
+              }
 
-                return total + getLoanRepaymentCandidateAmount(
-                    loan,
-                    transaction
-                );
-            },
-            0
-        )
+              return total + getLoanRepaymentCandidateAmount(loan, transaction);
+          }, 0)
         : 0;
 
-    const totalElement = document.getElementById(
-        'loanRepaymentSelectedTotal'
-    );
+    const totalElement = document.getElementById('loanRepaymentSelectedTotal');
 
     if (totalElement) {
         totalElement.textContent = formatRupiah(selectedTotal);
@@ -344,27 +300,15 @@ function openLoanRepaymentModal(loanId) {
     loanRepaymentSearchQuery = '';
     loanRepaymentSelectedIds.clear();
 
-    const subtitle = document.getElementById(
-        'loanRepaymentModalSubtitle'
-    );
+    const subtitle = document.getElementById('loanRepaymentModalSubtitle');
 
     if (subtitle) {
-        subtitle.textContent = [
-            loan.type,
-            loan.name,
-            loan.party
-        ].filter(Boolean).join(' • ');
+        subtitle.textContent = [loan.type, loan.name, loan.party].filter(Boolean).join(' • ');
     }
 
-    const principalElement = document.getElementById(
-        'loanRepaymentPrincipal'
-    );
-    const paidElement = document.getElementById(
-        'loanRepaymentPaid'
-    );
-    const remainingElement = document.getElementById(
-        'loanRepaymentRemaining'
-    );
+    const principalElement = document.getElementById('loanRepaymentPrincipal');
+    const paidElement = document.getElementById('loanRepaymentPaid');
+    const remainingElement = document.getElementById('loanRepaymentRemaining');
 
     if (principalElement) {
         principalElement.textContent = formatRupiah(progress.principal);
@@ -378,9 +322,7 @@ function openLoanRepaymentModal(loanId) {
         remainingElement.textContent = formatRupiah(progress.remaining);
     }
 
-    const searchInput = document.getElementById(
-        'loanRepaymentSearchInput'
-    );
+    const searchInput = document.getElementById('loanRepaymentSearchInput');
 
     if (searchInput) {
         searchInput.value = '';
@@ -389,18 +331,10 @@ function openLoanRepaymentModal(loanId) {
     renderLoanRepaymentCandidates(loan);
     populateLoanRepaymentAccountOptions();
 
-    const dateInput = document.getElementById(
-        'loanRepaymentDateInput'
-    );
-    const amountInput = document.getElementById(
-        'loanRepaymentAmountInput'
-    );
-    const nameInput = document.getElementById(
-        'loanRepaymentNameInput'
-    );
-    const notesInput = document.getElementById(
-        'loanRepaymentNotesInput'
-    );
+    const dateInput = document.getElementById('loanRepaymentDateInput');
+    const amountInput = document.getElementById('loanRepaymentAmountInput');
+    const nameInput = document.getElementById('loanRepaymentNameInput');
+    const notesInput = document.getElementById('loanRepaymentNotesInput');
 
     if (dateInput) {
         setDateControlValue(dateInput, getToday());
@@ -420,9 +354,7 @@ function openLoanRepaymentModal(loanId) {
 
     setLoanRepaymentMode('existing');
 
-    const modal = document.getElementById(
-        'loanRepaymentModal'
-    );
+    const modal = document.getElementById('loanRepaymentModal');
 
     if (!modal) {
         return;
@@ -436,9 +368,7 @@ function openLoanRepaymentModal(loanId) {
 }
 
 function closeLoanRepaymentModal() {
-    const modal = document.getElementById(
-        'loanRepaymentModal'
-    );
+    const modal = document.getElementById('loanRepaymentModal');
 
     if (!modal) {
         return;
@@ -452,9 +382,7 @@ function closeLoanRepaymentModal() {
     loanRepaymentSearchQuery = '';
     loanRepaymentSelectedIds.clear();
 
-    const searchInput = document.getElementById(
-        'loanRepaymentSearchInput'
-    );
+    const searchInput = document.getElementById('loanRepaymentSearchInput');
 
     if (searchInput) {
         searchInput.value = '';
@@ -475,31 +403,29 @@ function linkSelectedLoanRepayments() {
         return;
     }
 
-    const selectedIds = new Set(
-        loanRepaymentSelectedIds
-    );
+    const selectedIds = new Set(loanRepaymentSelectedIds);
 
     if (selectedIds.size === 0) {
-        showLoanNoticeModal('Belum Ada Transaksi Dipilih', 'Pilih minimal satu transaksi pelunasan.');
+        showLoanNoticeModal(
+            'Belum Ada Transaksi Dipilih',
+            'Pilih minimal satu transaksi pelunasan.'
+        );
         return;
     }
 
     const validCandidateIds = new Set(
-        getLoanRepaymentCandidates(loan)
-            .map(transaction => transaction.id)
+        getLoanRepaymentCandidates(loan).map(transaction => transaction.id)
     );
 
-    const containsInvalidSelection = Array.from(
-        selectedIds
-    ).some(transactionId =>
-        !validCandidateIds.has(transactionId)
+    const containsInvalidSelection = Array.from(selectedIds).some(
+        transactionId => !validCandidateIds.has(transactionId)
     );
 
     if (containsInvalidSelection) {
         showLoanNoticeModal(
             'Transaksi Tidak Tersedia',
             'Sebagian transaksi yang dipilih sudah tidak dapat dihubungkan. ' +
-            'Silakan pilih ulang.'
+                'Silakan pilih ulang.'
         );
 
         renderLoanRepaymentCandidates(loan);
@@ -508,22 +434,19 @@ function linkSelectedLoanRepayments() {
 
     const progress = getLoanProgress(loan);
 
-    const selectedTotal = transactions.reduce(
-        (total, transaction) => {
-            if (!selectedIds.has(transaction.id)) {
-                return total;
-            }
+    const selectedTotal = transactions.reduce((total, transaction) => {
+        if (!selectedIds.has(transaction.id)) {
+            return total;
+        }
 
-            return total + getLoanRepaymentCandidateAmount(
-                loan,
-                transaction
-            );
-        },
-        0
-    );
+        return total + getLoanRepaymentCandidateAmount(loan, transaction);
+    }, 0);
 
     if (selectedTotal > progress.remaining) {
-        showLoanNoticeModal('Nominal Melebihi Sisa', 'Total transaksi yang dipilih melebihi sisa pinjaman.');
+        showLoanNoticeModal(
+            'Nominal Melebihi Sisa',
+            'Total transaksi yang dipilih melebihi sisa pinjaman.'
+        );
         return;
     }
 
@@ -535,7 +458,7 @@ function linkSelectedLoanRepayments() {
         return {
             ...transaction,
             loanId: loan.id,
-            loanRole: 'repayment'
+            loanRole: 'repayment',
         };
     });
 
@@ -555,24 +478,14 @@ function submitNewLoanRepayment(event) {
 
     const progress = getLoanProgress(loan);
 
-    const name = normalizeText(
-        document.getElementById('loanRepaymentNameInput')?.value
-    );
-    const date = normalizeDateValue(
-        document.getElementById('loanRepaymentDateInput')?.value
-    );
+    const name = normalizeText(document.getElementById('loanRepaymentNameInput')?.value);
+    const date = normalizeDateValue(document.getElementById('loanRepaymentDateInput')?.value);
     const amount = Math.max(
         0,
-        parseAmount(
-            document.getElementById('loanRepaymentAmountInput')?.value
-        )
+        parseAmount(document.getElementById('loanRepaymentAmountInput')?.value)
     );
-    const account = normalizeText(
-        document.getElementById('loanRepaymentAccountInput')?.value
-    );
-    const notes = normalizeText(
-        document.getElementById('loanRepaymentNotesInput')?.value
-    );
+    const account = normalizeText(document.getElementById('loanRepaymentAccountInput')?.value);
+    const notes = normalizeText(document.getElementById('loanRepaymentNotesInput')?.value);
 
     if (!name || !date) {
         showLoanNoticeModal('Data Belum Lengkap', 'Nama dan tanggal transaksi wajib diisi.');
@@ -589,9 +502,7 @@ function submitNewLoanRepayment(event) {
         return;
     }
 
-    const accountExists = userAccounts.some(
-        item => item.name === account
-    );
+    const accountExists = userAccounts.some(item => item.name === account);
 
     if (!accountExists) {
         showLoanNoticeModal('Akun Belum Dipilih', 'Pilih akun keuangan untuk transaksi pelunasan.');
@@ -610,7 +521,7 @@ function submitNewLoanRepayment(event) {
         notes,
         loanId: loan.id,
         loanRole: 'repayment',
-        isTransfer: false
+        isTransfer: false,
     };
 
     if (!confirmNegativeBalances([...transactions, repaymentTransaction])) {
@@ -618,8 +529,7 @@ function submitNewLoanRepayment(event) {
     }
 
     const categoryExists = userCategories.neutral.some(
-        category => category.toLocaleLowerCase('id-ID') ===
-            loan.type.toLocaleLowerCase('id-ID')
+        category => category.toLocaleLowerCase('id-ID') === loan.type.toLocaleLowerCase('id-ID')
     );
 
     if (!categoryExists) {
@@ -631,4 +541,3 @@ function submitNewLoanRepayment(event) {
     closeLoanRepaymentModal();
     commitDataChange();
 }
-

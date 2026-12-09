@@ -27,8 +27,10 @@
     }
 
     function base64UrlToBytes(value) {
-        const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
-        const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+        const normalized = String(value || '')
+            .replace(/-/g, '+')
+            .replace(/_/g, '/');
+        const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
         const binary = atob(padded);
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
@@ -49,7 +51,8 @@
                 }
             };
             request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error || new Error('Penyimpanan kunci perangkat tidak tersedia.'));
+            request.onerror = () =>
+                reject(request.error || new Error('Penyimpanan kunci perangkat tidak tersedia.'));
         });
     }
 
@@ -59,7 +62,8 @@
             const transaction = database.transaction(storeName, 'readonly');
             const request = transaction.objectStore(storeName).get(userId);
             request.onsuccess = () => resolve(request.result || null);
-            request.onerror = () => reject(request.error || new Error('Kunci perangkat tidak dapat dibaca.'));
+            request.onerror = () =>
+                reject(request.error || new Error('Kunci perangkat tidak dapat dibaca.'));
             transaction.oncomplete = () => database.close();
         });
     }
@@ -73,7 +77,7 @@
                 vaultVersion,
                 aesKey,
                 hmacKey,
-                savedAt: Date.now()
+                savedAt: Date.now(),
             });
             transaction.oncomplete = () => {
                 database.close();
@@ -87,13 +91,10 @@
     }
 
     async function importMasterKeys(rawBytes) {
-        const aesKey = await crypto.subtle.importKey(
-            'raw',
-            rawBytes,
-            { name: 'AES-GCM' },
-            false,
-            ['encrypt', 'decrypt']
-        );
+        const aesKey = await crypto.subtle.importKey('raw', rawBytes, { name: 'AES-GCM' }, false, [
+            'encrypt',
+            'decrypt',
+        ]);
         const hmacKey = await crypto.subtle.importKey(
             'raw',
             rawBytes,
@@ -118,7 +119,7 @@
                 name: 'PBKDF2',
                 salt,
                 iterations: Number(iterations) || kdfIterations,
-                hash: 'SHA-256'
+                hash: 'SHA-256',
             },
             material,
             { name: 'AES-GCM', length: 256 },
@@ -145,7 +146,7 @@
             kdf_iterations: kdfIterations,
             password_salt: bytesToBase64Url(salt),
             password_wrap_iv: bytesToBase64Url(iv),
-            password_wrapped_key: bytesToBase64Url(new Uint8Array(wrapped))
+            password_wrapped_key: bytesToBase64Url(new Uint8Array(wrapped)),
         };
     }
 
@@ -153,7 +154,9 @@
         const salt = base64UrlToBytes(profile.password_salt);
         const iv = base64UrlToBytes(profile.password_wrap_iv);
         const passwordKey = await derivePasswordKey(password, salt, profile.kdf_iterations);
-        const additionalData = encoder.encode(`ARAH:password-wrap:v4:${userId}:${profile.key_version}`);
+        const additionalData = encoder.encode(
+            `ARAH:password-wrap:v4:${userId}:${profile.key_version}`
+        );
         const master = await crypto.subtle.decrypt(
             { name: 'AES-GCM', iv, additionalData, tagLength: 128 },
             passwordKey,
@@ -174,7 +177,9 @@
     async function readVaultProfile(userId) {
         const { data, error } = await client
             .from('vault_profiles')
-            .select('user_id,key_version,vault_version,kdf_algorithm,kdf_iterations,password_salt,password_wrap_iv,password_wrapped_key,created_at,updated_at')
+            .select(
+                'user_id,key_version,vault_version,kdf_algorithm,kdf_iterations,password_salt,password_wrap_iv,password_wrapped_key,created_at,updated_at'
+            )
             .eq('user_id', userId)
             .maybeSingle();
         if (error) throw error;
@@ -220,8 +225,10 @@
             const details = [
                 payload?.code ? `Kode: ${payload.code}` : '',
                 payload?.details ? `Detail: ${payload.details}` : '',
-                payload?.hint ? `Hint: ${payload.hint}` : ''
-            ].filter(Boolean).join('\n');
+                payload?.hint ? `Hint: ${payload.hint}` : '',
+            ]
+                .filter(Boolean)
+                .join('\n');
 
             const uiMessage = String(message || '').replace(/supabase/gi, 'ARAH');
             throw new Error(`${uiMessage}${stage}${details ? `\n${details}` : ''}`);
@@ -229,7 +236,9 @@
 
         if (!data?.ok) {
             const stage = data?.stage ? ` [${data.stage}]` : '';
-            throw new Error(`${data?.error || 'Layanan pemulihan Vault gagal memproses permintaan.'}${stage}`);
+            throw new Error(
+                `${data?.error || 'Layanan pemulihan Vault gagal memproses permintaan.'}${stage}`
+            );
         }
 
         return data;
@@ -252,7 +261,7 @@
             await invokeRecoveryServer({
                 action: 'setup',
                 masterKey: bytesToBase64Url(masterRaw),
-                profile
+                profile,
             });
             await activateMasterKey(user.id, masterRaw);
         } finally {
@@ -282,13 +291,15 @@
                 await invokeRecoveryServer({
                     action: 'setup',
                     masterKey: bytesToBase64Url(masterRaw),
-                    profile: repairedProfile
+                    profile: repairedProfile,
                 });
             }
 
             await activateMasterKey(user.id, masterRaw);
         } catch (error) {
-            const wrapped = new Error('Data terenkripsi ARAH tidak dapat dibuka. Coba atur ulang password melalui email.');
+            const wrapped = new Error(
+                'Data terenkripsi ARAH tidak dapat dibuka. Coba atur ulang password melalui email.'
+            );
             wrapped.cause = error;
             throw wrapped;
         } finally {
@@ -309,7 +320,11 @@
         unlockPromise = (async () => {
             const profile = await readVaultProfile(user.id);
 
-            if (profile && Number(profile.vault_version || 3) >= vaultVersion && profile.password_wrapped_key) {
+            if (
+                profile &&
+                Number(profile.vault_version || 3) >= vaultVersion &&
+                profile.password_wrapped_key
+            ) {
                 const stored = await readDeviceKeys(user.id).catch(() => null);
                 if (stored?.vaultVersion === vaultVersion && stored?.aesKey && stored?.hmacKey) {
                     activeUserId = user.id;
@@ -319,7 +334,9 @@
                     return;
                 }
 
-                const password = await requireVaultPassword('Masukkan password untuk membuka data ARAH di perangkat ini.');
+                const password = await requireVaultPassword(
+                    'Masukkan password untuk membuka data ARAH di perangkat ini.'
+                );
                 await unlockVaultV4(user, profile, password);
                 return;
             }
@@ -369,7 +386,7 @@
         return {
             iv: bytesToBase64Url(iv),
             ciphertext: bytesToBase64Url(new Uint8Array(encrypted)),
-            keyVersion: 1
+            keyVersion: 1,
         };
     }
 
@@ -381,7 +398,7 @@
                 name: 'AES-GCM',
                 iv: base64UrlToBytes(row.iv),
                 additionalData,
-                tagLength: 128
+                tagLength: 128,
             },
             encryptionKey,
             base64UrlToBytes(row.ciphertext)
@@ -394,6 +411,6 @@
         token,
         digest,
         encryptPayload,
-        decryptPayload
+        decryptPayload,
     });
 })();

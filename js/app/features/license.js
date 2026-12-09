@@ -1,5 +1,5 @@
 let featureFlags = {
-    importCsvEnabled: false
+    importCsvEnabled: false,
 };
 
 function normalizeFeatureBoolean(value) {
@@ -31,8 +31,7 @@ async function loadFeatureFlags() {
 
         if (error) throw error;
 
-        featureFlags.importCsvEnabled =
-            normalizeFeatureBoolean(data?.value);
+        featureFlags.importCsvEnabled = normalizeFeatureBoolean(data?.value);
 
         applyFeatureFlags();
     } catch (error) {
@@ -42,12 +41,11 @@ async function loadFeatureFlags() {
     }
 }
 
-
 let licenseState = {
     commercialModeEnabled: false,
     access: true,
     purchaseUrl: '',
-    reason: ''
+    reason: '',
 };
 
 function hideLicenseGate() {
@@ -64,10 +62,9 @@ function showLicenseGate(result = {}) {
     const status = document.getElementById('licenseGateStatus');
     const reason = String(result?.reason || 'pending');
 
-        if (reason === 'check_error') {
+    if (reason === 'check_error') {
         if (title) {
-            title.textContent =
-                'Lisensi Belum Terverifikasi';
+            title.textContent = 'Lisensi Belum Terverifikasi';
         }
 
         if (description) {
@@ -76,8 +73,7 @@ function showLicenseGate(result = {}) {
         }
     } else if (reason === 'suspended') {
         if (title) {
-            title.textContent =
-                'Lisensi Dinonaktifkan';
+            title.textContent = 'Lisensi Dinonaktifkan';
         }
 
         if (description) {
@@ -86,23 +82,19 @@ function showLicenseGate(result = {}) {
         }
     } else if (reason === 'inactive') {
         if (title) {
-            title.textContent =
-                'Lisensi Tidak Aktif';
+            title.textContent = 'Lisensi Tidak Aktif';
         }
 
         if (description) {
-            description.textContent =
-                'Lisensi akun ini sedang tidak aktif.';
+            description.textContent = 'Lisensi akun ini sedang tidak aktif.';
         }
     } else {
         if (title) {
-            title.textContent =
-                'Aktifkan ARAH';
+            title.textContent = 'Aktifkan ARAH';
         }
 
         if (description) {
-            description.textContent =
-                'Akun ini belum memiliki lisensi ARAH yang aktif.';
+            description.textContent = 'Akun ini belum memiliki lisensi ARAH yang aktif.';
         }
     }
 
@@ -111,9 +103,7 @@ function showLicenseGate(result = {}) {
         purchaseButton.href = purchaseUrl || '#';
         purchaseButton.classList.toggle(
             'hidden',
-            !purchaseUrl ||
-            reason === 'suspended' ||
-            reason === 'check_error'
+            !purchaseUrl || reason === 'suspended' || reason === 'check_error'
         );
     }
 
@@ -145,74 +135,48 @@ async function readCommercialPublicConfig() {
     const map = new Map((data || []).map(item => [String(item.key || ''), item.value]));
     return {
         enabled: settingBoolean(map.get('commercial_mode_enabled')),
-        purchaseUrl: typeof map.get('purchase_url') === 'string' ? String(map.get('purchase_url') || '') : ''
+        purchaseUrl:
+            typeof map.get('purchase_url') === 'string'
+                ? String(map.get('purchase_url') || '')
+                : '',
     };
 }
 
-function waitForLicenseRetry(
-    delayMs = 300
-) {
+function waitForLicenseRetry(delayMs = 300) {
     return new Promise(resolve => {
-        window.setTimeout(
-            resolve,
-            delayMs
-        );
+        window.setTimeout(resolve, delayMs);
     });
 }
 
 async function requestLicenseStatusOnce() {
-    const client =
-        window.ARAHAuth?.client;
+    const client = window.ARAHAuth?.client;
 
     if (!client) {
-        throw new Error(
-            'Koneksi akun ARAH belum tersedia.'
-        );
+        throw new Error('Koneksi akun ARAH belum tersedia.');
     }
 
-    const {
-        data: sessionData,
-        error: sessionError
-    } =
-        await client.auth
-            .getSession();
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
 
     if (sessionError) {
         throw sessionError;
     }
 
-    if (
-        !sessionData
-            ?.session
-            ?.access_token
-    ) {
-        throw new Error(
-            'Sesi ARAH belum siap.'
-        );
+    if (!sessionData?.session?.access_token) {
+        throw new Error('Sesi ARAH belum siap.');
     }
 
-    const {
-        data,
-        error
-    } =
-        await client.functions.invoke(
-            'license-api',
-            {
-                body: {
-                    action: 'status'
-                }
-            }
-        );
+    const { data, error } = await client.functions.invoke('license-api', {
+        body: {
+            action: 'status',
+        },
+    });
 
     if (error) {
         throw error;
     }
 
     if (!data?.ok) {
-        throw new Error(
-            data?.error ||
-            'Lisensi ARAH tidak dapat diperiksa.'
-        );
+        throw new Error(data?.error || 'Lisensi ARAH tidak dapat diperiksa.');
     }
 
     return data;
@@ -222,14 +186,9 @@ async function requestVerifiedLicenseStatus() {
     let deniedResult = null;
     let lastError = null;
 
-    for (
-        let attempt = 0;
-        attempt < 3;
-        attempt += 1
-    ) {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
         try {
-            const result =
-                await requestLicenseStatusOnce();
+            const result = await requestLicenseStatusOnce();
 
             if (result.access) {
                 return result;
@@ -250,22 +209,16 @@ async function requestVerifiedLicenseStatus() {
     }
 
     if (deniedResult) {
-        const error =
-            new Error(
-                'Status lisensi belum dapat diverifikasi ulang. Coba lagi beberapa saat.'
-            );
+        const error = new Error(
+            'Status lisensi belum dapat diverifikasi ulang. Coba lagi beberapa saat.'
+        );
 
         error.cause = lastError;
 
         throw error;
     }
 
-    throw (
-        lastError ||
-        new Error(
-            'Lisensi ARAH belum dapat diperiksa.'
-        )
-    );
+    throw lastError || new Error('Lisensi ARAH belum dapat diperiksa.');
 }
 
 async function checkCommercialAccess({ showChecking = false } = {}) {
@@ -285,19 +238,23 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
         licenseState.purchaseUrl = publicConfig.purchaseUrl;
 
         if (!publicConfig.enabled) {
-            licenseState = { commercialModeEnabled: false, access: true, purchaseUrl: publicConfig.purchaseUrl, reason: '' };
+            licenseState = {
+                commercialModeEnabled: false,
+                access: true,
+                purchaseUrl: publicConfig.purchaseUrl,
+                reason: '',
+            };
             hideLicenseGate();
             return true;
         }
 
-        const data =
-        await requestVerifiedLicenseStatus();
+        const data = await requestVerifiedLicenseStatus();
 
         licenseState = {
             commercialModeEnabled: Boolean(data.commercialModeEnabled),
             access: Boolean(data.access),
             purchaseUrl: String(data.purchaseUrl || publicConfig.purchaseUrl || ''),
-            reason: String(data.reason || '')
+            reason: String(data.reason || ''),
         };
 
         if (licenseState.access) {
@@ -312,48 +269,30 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
         }
         return false;
     } catch (error) {
-    console.error(
-        'Pemeriksaan lisensi ARAH gagal:',
-        error
-    );
+        console.error('Pemeriksaan lisensi ARAH gagal:', error);
 
-    if (
-        !window.ARAHAuth
-            ?.getSession?.()
-    ) {
-        hideLicenseGate();
+        if (!window.ARAHAuth?.getSession?.()) {
+            hideLicenseGate();
 
-        document
-            .getElementById(
-                'authGate'
-            )
-            ?.classList.remove(
-                'hidden'
-            );
+            document.getElementById('authGate')?.classList.remove('hidden');
 
-        window.ARAHAuth
-            ?.showMode?.('login');
+            window.ARAHAuth?.showMode?.('login');
+
+            return false;
+        }
+
+        showLicenseGate({
+            reason: 'check_error',
+            purchaseUrl: licenseState.purchaseUrl,
+        });
+
+        if (status) {
+            status.textContent = 'Lisensi belum dapat diperiksa. Coba lagi beberapa saat.';
+
+            status.classList.remove('hidden');
+        }
 
         return false;
-    }
-
-    showLicenseGate({
-        reason: 'check_error',
-        purchaseUrl:
-            licenseState.purchaseUrl
-    });
-
-    if (status) {
-        status.textContent =
-            'Lisensi belum dapat diperiksa. Coba lagi beberapa saat.';
-
-        status.classList.remove(
-            'hidden'
-        );
-    }
-
-    return false;
-
     } finally {
         if (recheckButton) {
             recheckButton.disabled = false;
@@ -367,43 +306,27 @@ async function handleLicenseRecheck() {
     if (allowed) window.location.reload();
 }
 
-window.addEventListener(
-    'DOMContentLoaded',
-    async () => {
-
-    if (
-        localStorage.getItem('theme') ===
-        'dark'
-    ) {
-        document.documentElement
-            .classList.add('dark');
+window.addEventListener('DOMContentLoaded', async () => {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
     }
 
-    if (
-        !window.ARAHAuth?.ready ||
-        !window.ARAHAuth
-            ?.requireSession
-    ) {
-        console.error(
-            'Modul autentikasi ARAH tidak tersedia.'
-        );
+    if (!window.ARAHAuth?.ready || !window.ARAHAuth?.requireSession) {
+        console.error('Modul autentikasi ARAH tidak tersedia.');
         return;
     }
 
     await window.ARAHAuth.ready;
-    await window.ARAHAuth
-        .requireSession();
+    await window.ARAHAuth.requireSession();
 
     showLoader();
 
-    const commercialAccessAllowed =
-        await checkCommercialAccess();
+    const commercialAccessAllowed = await checkCommercialAccess();
 
     if (!commercialAccessAllowed) {
         hideLoader();
 
-        window.lucide
-            ?.createIcons?.();
+        window.lucide?.createIcons?.();
 
         return;
     }
@@ -413,59 +336,35 @@ window.addEventListener(
 
     initializeUserMessageCenter();
 
-    if (
-        localStorage.getItem(
-            'isBalanceObscured'
-        ) === 'true'
-    ) {
+    if (localStorage.getItem('isBalanceObscured') === 'true') {
         isBalanceHidden = true;
     }
 
     const now = new Date();
 
-    const currentYearMonth =
-        `${now.getFullYear()}-${String(
-            now.getMonth() + 1
-        ).padStart(2, '0')}`;
+    const currentYearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-    document.getElementById(
-        'dashboardMonthFilter'
-    ).value = currentYearMonth;
+    document.getElementById('dashboardMonthFilter').value = currentYearMonth;
 
     updateBalanceVisibility();
     populateFormDropdowns();
     initializeDateControls();
 
-    const savedTransactionMonth =
-        localStorage.getItem(
-            'arahTransactionMonthFilter'
-        );
+    const savedTransactionMonth = localStorage.getItem('arahTransactionMonthFilter');
 
     const initialTransactionMonth =
-        savedTransactionMonth !== null
-            ? savedTransactionMonth
-            : currentYearMonth;
+        savedTransactionMonth !== null ? savedTransactionMonth : currentYearMonth;
 
-    const transactionMonthFilter =
-        document.getElementById(
-            'txMonthFilter'
-        );
+    const transactionMonthFilter = document.getElementById('txMonthFilter');
 
-    const transactionMonthFilterMobile =
-        document.getElementById(
-            'txMonthFilterMobile'
-        );
+    const transactionMonthFilterMobile = document.getElementById('txMonthFilterMobile');
 
     if (transactionMonthFilter) {
-        transactionMonthFilter.value =
-            initialTransactionMonth;
+        transactionMonthFilter.value = initialTransactionMonth;
     }
 
-    if (
-        transactionMonthFilterMobile
-    ) {
-        transactionMonthFilterMobile.value =
-            initialTransactionMonth;
+    if (transactionMonthFilterMobile) {
+        transactionMonthFilterMobile.value = initialTransactionMonth;
     }
 
     switchPage('dashboard');
@@ -474,16 +373,14 @@ window.addEventListener(
 
     await loadWorkspace({
         silent: false,
-        manageLoader: false
+        manageLoader: false,
     });
 
     lucide.createIcons();
 
     await new Promise(resolve => {
         requestAnimationFrame(() => {
-            requestAnimationFrame(
-                resolve
-            );
+            requestAnimationFrame(resolve);
         });
     });
 
@@ -493,19 +390,8 @@ window.addEventListener(
     initializeRefreshFallback();
 });
 
-
 document.getElementById('licenseRecheckButton')?.addEventListener('click', handleLicenseRecheck);
 
-document
-    .getElementById(
-        'licenseLogoutButton'
-    )
-    ?.addEventListener(
-        'click',
-        async () => {
-            await window.ARAHAuth
-                ?.signOut?.();
-        }
-    );
-
-
+document.getElementById('licenseLogoutButton')?.addEventListener('click', async () => {
+    await window.ARAHAuth?.signOut?.();
+});

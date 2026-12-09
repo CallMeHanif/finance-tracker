@@ -1,10 +1,9 @@
-
 let userAccounts = [];
 
 let userCategories = {
     income: [],
     expense: [],
-    neutral: []
+    neutral: [],
 };
 
 let transactions = [];
@@ -50,11 +49,8 @@ let loanDetailTargetId = null;
 let loanUnlinkTargetTransactionId = null;
 let loanDeleteTargetId = null;
 
-
 const SAVE_DELAY = 650;
 const emptyStateHTML = `<div class="p-6 flex flex-col items-center justify-center text-slate-300 dark:text-slate-700 w-full col-span-full">
     <i data-lucide="inbox" class="w-10 h-10 mb-2 stroke-[1.5]"></i>
     <span class="text-xs text-slate-400 italic">Data Tidak Tersedia</span>
 </div>`;
-
-

@@ -4,7 +4,7 @@ function openCsvImportPicker(type) {
     const inputMap = {
         account: 'accountCsvFileInput',
         category: 'categoryCsvFileInput',
-        transaction: 'transactionCsvFileInput'
+        transaction: 'transactionCsvFileInput',
     };
 
     const input = document.getElementById(inputMap[type]);
@@ -14,7 +14,7 @@ function openCsvImportPicker(type) {
 const csvImportBindings = [
     ['accountCsvFileInput', processAccountCSV],
     ['categoryCsvFileInput', processCategoryCSV],
-    ['transactionCsvFileInput', processTransactionCSV]
+    ['transactionCsvFileInput', processTransactionCSV],
 ];
 
 csvImportBindings.forEach(([inputId, processor]) => {
@@ -31,7 +31,9 @@ csvImportBindings.forEach(([inputId, processor]) => {
                 await processor(String(loadEvent.target?.result || ''));
             } catch (error) {
                 console.error('Import CSV gagal:', error);
-                alert(`CSV gagal diimpor. ${error?.message || 'Pastikan format file sudah benar.'}`);
+                alert(
+                    `CSV gagal diimpor. ${error?.message || 'Pastikan format file sudah benar.'}`
+                );
             } finally {
                 input.value = '';
             }
@@ -41,23 +43,23 @@ csvImportBindings.forEach(([inputId, processor]) => {
 });
 
 function getTransactionContentSignature(transaction) {
-    return hashText(JSON.stringify([
-        normalizeDateValue(transaction.date),
-        normalizeText(transaction.name).toLocaleLowerCase('id-ID'),
-        normalizeMoney(transaction.credit),
-        normalizeMoney(transaction.debit),
-        normalizeText(transaction.category).toLocaleLowerCase('id-ID'),
-        normalizeText(transaction.account).toLocaleLowerCase('id-ID'),
-        normalizeText(transaction.targetAccount).toLocaleLowerCase('id-ID'),
-        normalizeText(transaction.notes).toLocaleLowerCase('id-ID'),
-        Boolean(transaction.isTransfer)
-    ]));
+    return hashText(
+        JSON.stringify([
+            normalizeDateValue(transaction.date),
+            normalizeText(transaction.name).toLocaleLowerCase('id-ID'),
+            normalizeMoney(transaction.credit),
+            normalizeMoney(transaction.debit),
+            normalizeText(transaction.category).toLocaleLowerCase('id-ID'),
+            normalizeText(transaction.account).toLocaleLowerCase('id-ID'),
+            normalizeText(transaction.targetAccount).toLocaleLowerCase('id-ID'),
+            normalizeText(transaction.notes).toLocaleLowerCase('id-ID'),
+            Boolean(transaction.isTransfer),
+        ])
+    );
 }
 
 function detectCSVDelimiter(csvText) {
-    const firstLine = csvText
-        .split(/\r?\n/)
-        .find(line => line.trim() !== '') || '';
+    const firstLine = csvText.split(/\r?\n/).find(line => line.trim() !== '') || '';
 
     let commaCount = 0;
     let semicolonCount = 0;
@@ -147,14 +149,16 @@ function parseCSVAmount(value) {
     const lastDot = text.lastIndexOf('.');
 
     if (lastComma !== -1 && lastDot !== -1) {
-        text = lastComma > lastDot
-            ? text.replace(/\./g, '').replace(',', '.')
-            : text.replace(/,/g, '');
+        text =
+            lastComma > lastDot
+                ? text.replace(/\./g, '').replace(',', '.')
+                : text.replace(/,/g, '');
     } else if (lastComma !== -1) {
         const decimals = text.length - lastComma - 1;
-        text = decimals === 1 || decimals === 2
-            ? text.replace(/\./g, '').replace(',', '.')
-            : text.replace(/,/g, '');
+        text =
+            decimals === 1 || decimals === 2
+                ? text.replace(/\./g, '').replace(',', '.')
+                : text.replace(/,/g, '');
     } else if (lastDot !== -1) {
         const parts = text.split('.');
         const decimals = text.length - lastDot - 1;
@@ -226,17 +230,36 @@ async function processAccountCSV(csvText) {
     const workspaceBeforeImport = buildWorkspacePayload();
     const rows = getCSVRows(csvText);
     const headers = rows[0].map(normalizeCSVHeader);
-    const hasHeader = headers.some(header => [
-        'namaakun', 'akun', 'klasifikasi', 'saldoawal', 'saldoacuan', 'tanggalsaldoawal', 'tanggalsaldoacuan'
-    ].includes(header));
+    const hasHeader = headers.some(header =>
+        [
+            'namaakun',
+            'akun',
+            'klasifikasi',
+            'saldoawal',
+            'saldoacuan',
+            'tanggalsaldoawal',
+            'tanggalsaldoacuan',
+        ].includes(header)
+    );
 
     const columns = hasHeader
         ? {
-            name: findCSVColumn(headers, ['namaakun', 'akun', 'nama', 'name']),
-            type: findCSVColumn(headers, ['klasifikasi', 'tipe', 'type', 'jenis']),
-            initial: findCSVColumn(headers, ['saldoawal', 'saldoacuan', 'initial', 'initialbalance', 'anchorbalance']),
-            initialDate: findCSVColumn(headers, ['tanggalsaldoawal', 'tanggalsaldoacuan', 'initialdate', 'anchordate'])
-        }
+              name: findCSVColumn(headers, ['namaakun', 'akun', 'nama', 'name']),
+              type: findCSVColumn(headers, ['klasifikasi', 'tipe', 'type', 'jenis']),
+              initial: findCSVColumn(headers, [
+                  'saldoawal',
+                  'saldoacuan',
+                  'initial',
+                  'initialbalance',
+                  'anchorbalance',
+              ]),
+              initialDate: findCSVColumn(headers, [
+                  'tanggalsaldoawal',
+                  'tanggalsaldoacuan',
+                  'initialdate',
+                  'anchordate',
+              ]),
+          }
         : { name: 0, type: 1, initial: 2, initialDate: 3 };
 
     const startIndex = hasHeader ? 1 : 0;
@@ -255,14 +278,17 @@ async function processAccountCSV(csvText) {
             name,
             type: getCSVValue(row, columns.type) || 'Cash',
             initial: parseCSVAmount(getCSVValue(row, columns.initial)),
-            initialDate: parseCSVDate(getCSVValue(row, columns.initialDate))
+            initialDate: parseCSVDate(getCSVValue(row, columns.initialDate)),
         });
     }
 
     if (imported.length === 0) throw new Error('Tidak ada akun yang valid di dalam file CSV.');
 
     const accountMap = new Map(
-        userAccounts.map(account => [normalizeText(account.name).toLocaleLowerCase('id-ID'), account])
+        userAccounts.map(account => [
+            normalizeText(account.name).toLocaleLowerCase('id-ID'),
+            account,
+        ])
     );
 
     imported.forEach(account => {
@@ -277,7 +303,9 @@ async function processAccountCSV(csvText) {
 }
 
 function normalizeImportedCategoryType(value) {
-    const type = normalizeText(value).toLocaleLowerCase('id-ID').replace(/[^a-z]/g, '');
+    const type = normalizeText(value)
+        .toLocaleLowerCase('id-ID')
+        .replace(/[^a-z]/g, '');
     if (['income', 'masuk', 'uangmasuk', 'pendapatan', 'pemasukan'].includes(type)) return 'income';
     if (['expense', 'keluar', 'uangkeluar', 'pengeluaran'].includes(type)) return 'expense';
     if (['neutral', 'netral'].includes(type)) return 'neutral';
@@ -288,13 +316,15 @@ async function processCategoryCSV(csvText) {
     const workspaceBeforeImport = buildWorkspacePayload();
     const rows = getCSVRows(csvText);
     const headers = rows[0].map(normalizeCSVHeader);
-    const hasHeader = headers.some(header => ['namakategori', 'kategori', 'tipe', 'type'].includes(header));
+    const hasHeader = headers.some(header =>
+        ['namakategori', 'kategori', 'tipe', 'type'].includes(header)
+    );
 
     const columns = hasHeader
         ? {
-            name: findCSVColumn(headers, ['namakategori', 'kategori', 'nama', 'name']),
-            type: findCSVColumn(headers, ['tipe', 'type', 'jenis'])
-        }
+              name: findCSVColumn(headers, ['namakategori', 'kategori', 'nama', 'name']),
+              type: findCSVColumn(headers, ['tipe', 'type', 'jenis']),
+          }
         : { name: 0, type: 1 };
 
     const startIndex = hasHeader ? 1 : 0;
@@ -334,41 +364,67 @@ async function processTransactionCSV(csvText) {
     const workspaceBeforeImport = buildWorkspacePayload();
     const rows = getCSVRows(csvText);
     const headers = rows[0].map(normalizeCSVHeader);
-    const hasHeader = headers.some(header => [
-        'id', 'tanggal', 'nama', 'credit', 'kredit', 'debit', 'kategori', 'akun', 'targetakun', 'catatan', 'loanid', 'loanrole'
-    ].includes(header));
+    const hasHeader = headers.some(header =>
+        [
+            'id',
+            'tanggal',
+            'nama',
+            'credit',
+            'kredit',
+            'debit',
+            'kategori',
+            'akun',
+            'targetakun',
+            'catatan',
+            'loanid',
+            'loanrole',
+        ].includes(header)
+    );
 
     const columns = hasHeader
         ? {
-            id: findCSVColumn(headers, ['id']),
-            date: findCSVColumn(headers, ['tanggal', 'date', 'tgl']),
-            name: findCSVColumn(headers, ['nama', 'name', 'deskripsi', 'description', 'item']),
-            credit: findCSVColumn(headers, ['credit', 'kredit', 'uangkeluar', 'pengeluaran', 'keluar']),
-            debit: findCSVColumn(headers, ['debit', 'uangmasuk', 'pendapatan', 'masuk']),
-            category: findCSVColumn(headers, ['kategori', 'category']),
-            account: findCSVColumn(headers, ['akun', 'account', 'akunasal']),
-            targetAccount: findCSVColumn(headers, ['targetakun', 'targetaccount', 'akuntujuan', 'tujuanakun']),
-            notes: findCSVColumn(headers, ['catatan', 'notes', 'note', 'keterangan']),
-            loanId: findCSVColumn(headers, ['loanid', 'pinjamanid']),
-            loanRole: findCSVColumn(headers, ['loanrole', 'peranpinjaman'])
-        }
+              id: findCSVColumn(headers, ['id']),
+              date: findCSVColumn(headers, ['tanggal', 'date', 'tgl']),
+              name: findCSVColumn(headers, ['nama', 'name', 'deskripsi', 'description', 'item']),
+              credit: findCSVColumn(headers, [
+                  'credit',
+                  'kredit',
+                  'uangkeluar',
+                  'pengeluaran',
+                  'keluar',
+              ]),
+              debit: findCSVColumn(headers, ['debit', 'uangmasuk', 'pendapatan', 'masuk']),
+              category: findCSVColumn(headers, ['kategori', 'category']),
+              account: findCSVColumn(headers, ['akun', 'account', 'akunasal']),
+              targetAccount: findCSVColumn(headers, [
+                  'targetakun',
+                  'targetaccount',
+                  'akuntujuan',
+                  'tujuanakun',
+              ]),
+              notes: findCSVColumn(headers, ['catatan', 'notes', 'note', 'keterangan']),
+              loanId: findCSVColumn(headers, ['loanid', 'pinjamanid']),
+              loanRole: findCSVColumn(headers, ['loanrole', 'peranpinjaman']),
+          }
         : {
-            id: -1,
-            date: 0,
-            name: 1,
-            credit: 2,
-            debit: 3,
-            category: 4,
-            account: 5,
-            targetAccount: 6,
-            notes: 7,
-            loanId: 8,
-            loanRole: 9
-        };
+              id: -1,
+              date: 0,
+              name: 1,
+              credit: 2,
+              debit: 3,
+              category: 4,
+              account: 5,
+              targetAccount: 6,
+              notes: 7,
+              loanId: 8,
+              loanRole: 9,
+          };
 
     const startIndex = hasHeader ? 1 : 0;
     const existingSignatures = new Set(transactions.map(getTransactionContentSignature));
-    const existingIds = new Set(transactions.map(transaction => normalizeText(transaction.id)).filter(Boolean));
+    const existingIds = new Set(
+        transactions.map(transaction => normalizeText(transaction.id)).filter(Boolean)
+    );
     const importedSignatures = new Set();
     const importedTransactions = [];
     const missingAccounts = new Set();
@@ -377,7 +433,8 @@ async function processTransactionCSV(csvText) {
         userAccounts.map(account => normalizeText(account.name).toLocaleLowerCase('id-ID'))
     );
     const categoryNames = new Set(
-        ['income', 'expense', 'neutral'].flatMap(type => userCategories[type])
+        ['income', 'expense', 'neutral']
+            .flatMap(type => userCategories[type])
             .map(name => normalizeText(name).toLocaleLowerCase('id-ID'))
     );
     let skipped = 0;
@@ -409,7 +466,8 @@ async function processTransactionCSV(csvText) {
 
         if (!accountNames.has(accountKey)) missingAccounts.add(account);
         if (isTransfer && !accountNames.has(targetKey)) missingAccounts.add(targetAccount);
-        if (!isTransfer && category && !categoryNames.has(categoryKey)) missingCategories.add(category);
+        if (!isTransfer && category && !categoryNames.has(categoryKey))
+            missingCategories.add(category);
 
         const candidate = {
             id: rawId || createTransactionId(),
@@ -423,12 +481,16 @@ async function processTransactionCSV(csvText) {
             notes,
             loanId: loanId || '',
             loanRole: loanId && ['principal', 'repayment'].includes(loanRole) ? loanRole : '',
-            isTransfer
+            isTransfer,
         };
 
         const signature = getTransactionContentSignature(candidate);
 
-        if (existingIds.has(candidate.id) || existingSignatures.has(signature) || importedSignatures.has(signature)) {
+        if (
+            existingIds.has(candidate.id) ||
+            existingSignatures.has(signature) ||
+            importedSignatures.has(signature)
+        ) {
             duplicates += 1;
             continue;
         }
@@ -439,9 +501,13 @@ async function processTransactionCSV(csvText) {
 
     if (missingAccounts.size > 0 || missingCategories.size > 0) {
         const issues = [];
-        if (missingAccounts.size > 0) issues.push(`akun: ${Array.from(missingAccounts).slice(0, 6).join(', ')}`);
-        if (missingCategories.size > 0) issues.push(`kategori: ${Array.from(missingCategories).slice(0, 6).join(', ')}`);
-        throw new Error(`Import Akun Keuangan dan Kategori Transaksi terlebih dahulu. Belum ditemukan ${issues.join(' · ')}.`);
+        if (missingAccounts.size > 0)
+            issues.push(`akun: ${Array.from(missingAccounts).slice(0, 6).join(', ')}`);
+        if (missingCategories.size > 0)
+            issues.push(`kategori: ${Array.from(missingCategories).slice(0, 6).join(', ')}`);
+        throw new Error(
+            `Import Akun Keuangan dan Kategori Transaksi terlebih dahulu. Belum ditemukan ${issues.join(' · ')}.`
+        );
     }
 
     if (importedTransactions.length === 0) {
@@ -455,4 +521,3 @@ async function processTransactionCSV(csvText) {
     if (skipped > 0) message += ` ${skipped} baris tidak valid dilewati.`;
     await persistCSVImport(workspaceBeforeImport, message);
 }
-
