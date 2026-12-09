@@ -59,3 +59,5 @@ grant execute on function public.save_push_subscription(text, text, text, text) 
 -- Signed-in users can read and remove their own devices (RLS above limits the rows).
 revoke all on table public.push_subscriptions from anon;
 grant select, delete on table public.push_subscriptions to authenticated;
+-- The push-send edge function (service role) reads devices, records successes, removes dead ones.
+grant select, insert, update, delete on table public.push_subscriptions to service_role;
