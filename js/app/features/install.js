@@ -15,9 +15,15 @@ function isIosDevice() {
     );
 }
 
+function isAndroidDevice() {
+    return /Android/i.test(navigator.userAgent || '');
+}
+
+// Only phones and tablets get the install entry; desktop browsers have their own install button.
 function updateInstallEntry() {
     const entry = document.getElementById('installAppSection');
-    if (entry) entry.classList.toggle('hidden', isInstalledApp());
+    const isMobile = isIosDevice() || isAndroidDevice();
+    if (entry) entry.classList.toggle('hidden', !isMobile || isInstalledApp());
 }
 
 function showInstallGuide(mode) {
