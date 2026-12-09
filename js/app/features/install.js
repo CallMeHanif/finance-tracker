@@ -49,15 +49,18 @@ function updateInstallEntry() {
             ? 'Buka dari ikon ARAH di Layar Utama.'
             : 'Buka ARAH langsung dari Layar Utama.';
     }
+    // Already installed: nothing to do here, so the entry is frozen.
+    const button = document.getElementById('installEntryButton');
+    if (button) button.disabled = arahAlreadyInstalled;
+    document
+        .getElementById('installEntryChevron')
+        ?.classList.toggle('invisible', arahAlreadyInstalled);
 }
 
 function showInstallGuide(mode) {
     document.querySelectorAll('[data-install-guide]').forEach(block => {
         block.classList.toggle('hidden', block.dataset.installGuide !== mode);
     });
-    const title = document.getElementById('installModalTitle');
-    if (title)
-        title.textContent = mode === 'installed' ? 'ARAH sudah terpasang' : 'Pasang ARAH di HP';
     updateInstallNowButton();
     document.getElementById('installAppModal')?.classList.remove('hidden');
     lucide.createIcons();
@@ -93,7 +96,6 @@ async function openInstallApp() {
 
     if (await checkAlreadyInstalled()) {
         updateInstallEntry();
-        showInstallGuide('installed');
         return;
     }
 
