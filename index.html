@@ -21,7 +21,7 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="./assets/styles.css?v=20260813-user52">
+    <link rel="stylesheet" href="css/styles.css?v=20261209-tidy1">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <style>
@@ -3655,29 +3655,29 @@
     function closeWipeModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0"></script>
-    <script src="supabase-config.js?v=20260813-v4"></script>
-    <script src="supabase-auth.js?v=20260901-loader5"></script>
-    <script src="privacy-vault.js?v=20260813-emailreset1"></script>
-    <script src="supabase-data.js?v=20260813-user5"></script>
-    <script src="activity.js?v=20260813-v4.1"></script>
-    <!-- app.js dipecah per fitur (2026-12-09). Urutan WAJIB tetap seperti ini; daftar resminya di js/urutan.json -->
-    <script src="js/core/state.js?v=20261209-fix1"></script>
-    <script src="js/core/normalize.js?v=20261209-fix1"></script>
-    <script src="js/features/messages.js?v=20261209-fix1"></script>
-    <script src="js/features/license.js?v=20261209-fix1"></script>
-    <script src="js/core/ui-utils.js?v=20261209-fix1"></script>
-    <script src="js/pages/dashboard.js?v=20261209-fix1"></script>
-    <script src="js/pages/transactions.js?v=20261209-fix1"></script>
-    <script src="js/loans/core.js?v=20261209-fix1"></script>
-    <script src="js/loans/form.js?v=20261209-fix1"></script>
-    <script src="js/loans/repayment-flow.js?v=20261209-fix1"></script>
-    <script src="js/loans/repayment-link.js?v=20261209-fix1"></script>
-    <script src="js/loans/detail.js?v=20261209-fix1"></script>
-    <script src="js/pages/reports.js?v=20261209-fix1"></script>
-    <script src="js/pages/settings.js?v=20261209-fix1"></script>
-    <script src="js/features/transaction-form.js?v=20261209-fix1"></script>
-    <script src="js/core/sync.js?v=20261209-fix1"></script>
-    <script src="js/features/csv-import.js?v=20261209-fix1"></script>
-    <script src="js/app-shell.js?v=20261209-fix1"></script>
+    <script src="js/services/config.js?v=20261209-tidy1"></script>
+    <script src="js/services/auth.js?v=20261209-tidy1"></script>
+    <script src="js/services/vault.js?v=20261209-tidy1"></script>
+    <script src="js/services/data.js?v=20261209-tidy1"></script>
+    <script src="js/services/activity.js?v=20261209-tidy1"></script>
+    <!-- App scripts: load order matters (later files use functions from earlier ones). -->
+    <script src="js/app/core/state.js?v=20261209-tidy1"></script>
+    <script src="js/app/core/normalize.js?v=20261209-tidy1"></script>
+    <script src="js/app/features/messages.js?v=20261209-tidy1"></script>
+    <script src="js/app/features/license.js?v=20261209-tidy1"></script>
+    <script src="js/app/core/ui-utils.js?v=20261209-tidy1"></script>
+    <script src="js/app/pages/dashboard.js?v=20261209-tidy1"></script>
+    <script src="js/app/pages/transactions.js?v=20261209-tidy1"></script>
+    <script src="js/app/loans/core.js?v=20261209-tidy1"></script>
+    <script src="js/app/loans/form.js?v=20261209-tidy1"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261209-tidy1"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261209-tidy1"></script>
+    <script src="js/app/loans/detail.js?v=20261209-tidy1"></script>
+    <script src="js/app/pages/reports.js?v=20261209-tidy1"></script>
+    <script src="js/app/pages/settings.js?v=20261209-tidy1"></script>
+    <script src="js/app/features/transaction-form.js?v=20261209-tidy1"></script>
+    <script src="js/app/core/sync.js?v=20261209-tidy1"></script>
+    <script src="js/app/features/csv-import.js?v=20261209-tidy1"></script>
+    <script src="js/app/app-shell.js?v=20261209-tidy1"></script>
 </body>
 </html>

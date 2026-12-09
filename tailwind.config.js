@@ -1,18 +1,7 @@
 module.exports = {
     darkMode: 'class',
 
-    content: [
-        './index.html',
-        './admin.html',
-        './recover.html',
-        './app.js',
-        './supabase-auth.js',
-        './privacy-vault.js',
-        './supabase-data.js',
-        './activity.js',
-        './admin.js',
-        './recover.js'
-    ],
+    content: ['./*.html', './js/**/*.js'],
 
     theme: {
         extend: {
