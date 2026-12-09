@@ -56,7 +56,7 @@ function scheduleTransactionSearch() {
 }
 
 function renderTransactionsPage(selectedMonth) {
-    const currentMonth = getCurrentYearMonth();
+    const currentMonth = getCurrentMonth();
     const summaryMonth = selectedMonth || currentMonth;
     const liveBalances = calculateBalancesUntil(summaryMonth);
 
@@ -133,7 +133,7 @@ function renderTransactionsPage(selectedMonth) {
 
     const filteredTransactions = transactions.filter(transaction => {
         const matchMonth = selectedMonth
-            ? getLocalMonth(transaction.date) === selectedMonth
+            ? getMonthFromDate(transaction.date) === selectedMonth
             : true;
 
         return (
@@ -144,7 +144,7 @@ function renderTransactionsPage(selectedMonth) {
 
     const summaryTransactions = transactions.filter(transaction => {
         return (
-            getLocalMonth(transaction.date) === summaryMonth &&
+            getMonthFromDate(transaction.date) === summaryMonth &&
             matchesActiveFilters(transaction)
         );
     });
@@ -155,7 +155,7 @@ function renderTransactionsPage(selectedMonth) {
     summaryTransactions.forEach(transaction => {
         if (
             transaction.isTransfer ||
-            !isCategoryCalculatedToIncomeExpense(
+            !isIncomeOrExpenseCategory(
                 transaction.category
             )
         ) {
@@ -189,7 +189,7 @@ function renderTransactionsPage(selectedMonth) {
     lucide.createIcons();
 }
 
-function getTransactionListPresentation(transaction) {
+function getTransactionDisplay(transaction) {
     let amount = Number(transaction.credit) || 0;
     let amountClass = 'text-rose-600 dark:text-rose-400';
     let icon = 'arrow-up-right';
@@ -253,7 +253,7 @@ function getTransactionExpenseAmount(
     if (
         !transaction ||
         transaction.isTransfer ||
-        !isCategoryCalculatedToIncomeExpense(
+        !isIncomeOrExpenseCategory(
             transaction.category
         )
     ) {
@@ -362,7 +362,7 @@ function renderTransactionList(transactionList) {
                             dark:text-slate-400
                         ">
                             ${escapeHtml(
-                                formatTanggalIndo(
+                                formatDate(
                                     transaction.date
                                 )
                             )}
@@ -404,7 +404,7 @@ function renderTransactionList(transactionList) {
         }
 
         const presentation =
-            getTransactionListPresentation(transaction);
+            getTransactionDisplay(transaction);
 
         const encodedId = encodeActionValue(transaction.id);
         const note = normalizeText(transaction.notes);

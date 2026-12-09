@@ -21,7 +21,7 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261209-tidy1">
+    <link rel="stylesheet" href="css/styles.css?v=20261209-tidy2">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <style>
@@ -932,7 +932,7 @@
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Periode Laporan</span>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                    <input type="month" id="dashboardMonthFilter" onchange="renderDashboard()" onclick="openPickerSafely(this)" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
+                    <input type="month" id="dashboardMonthFilter" onchange="renderDashboard()" onclick="openDatePicker(this)" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
                 </div>
             </div>
 
@@ -1006,7 +1006,7 @@
 
     <button
         type="button"
-        onclick="toggleObscure()"
+        onclick="toggleBalanceVisibility()"
         class="
             shrink-0
             inline-flex items-center justify-center
@@ -1868,7 +1868,7 @@
                         <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Import Transaksi CSV</span><span class="mt-0.5 block text-[11px] text-slate-400">Masukkan riwayat transaksi dari file CSV.</span></span>
                         <i data-lucide="file-up" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     </button>
-                    <button type="button" onclick="openWipeModal()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-rose-50/60 dark:hover:bg-rose-950/20 transition-colors">
+                    <button type="button" onclick="openDeleteAllModal()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-rose-50/60 dark:hover:bg-rose-950/20 transition-colors">
                         <span class="w-9 h-9 shrink-0 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span>
                         <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-rose-600 dark:text-rose-400">Hapus Seluruh Data</span><span class="mt-0.5 block text-[11px] text-slate-400">Kosongkan seluruh data workspace dan mulai dari awal.</span></span>
                         <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-slate-400"></i>
@@ -2074,7 +2074,7 @@
                 type="date"
                 id="form-date"
                 required
-                onclick="openPickerSafely(this)"
+                onclick="openDatePicker(this)"
                 class="arah-date-native"
             >
         </div>
@@ -2092,7 +2092,7 @@
             required
             inputmode="decimal"
             autocomplete="off"
-            oninput="formatInputNominal(this)"
+            oninput="formatAmountInput(this)"
             placeholder="Contoh: 100.000"
             class="arah-form-control 
                 block w-full min-w-0 max-w-full
@@ -2223,7 +2223,7 @@
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5" id="setupAccTitle"><i data-lucide="wallet" class="text-blueSystem-500 w-4 h-4"></i> Tambah Akun</h3>
                 <button onclick="closeSettingsModal('account')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form id="setupAccountForm" onsubmit="saveSetupAccount(event)" class="p-5 space-y-3.5">
+            <form id="setupAccountForm" onsubmit="saveAccount(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="setup-acc-edit-id">
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase">Nama Akun Finansial</label>
@@ -2266,7 +2266,7 @@
                         <input
                             type="date"
                             id="setup-acc-initial-date"
-                            onclick="openPickerSafely(this)"
+                            onclick="openDatePicker(this)"
                             class="arah-date-native"
                         >
                     </div>
@@ -2290,7 +2290,7 @@
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5" id="setupCatTitle"><i data-lucide="tag" class="text-blueSystem-500 w-4 h-4"></i> Tambah Kategori</h3>
                 <button onclick="closeSettingsModal('category')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form id="setupCategoryForm" onsubmit="saveSetupCategory(event)" class="p-5 space-y-3.5">
+            <form id="setupCategoryForm" onsubmit="saveCategory(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="setup-cat-edit-old-name">
                 <input type="hidden" id="setup-cat-edit-old-type">
                 <div class="space-y-1">
@@ -2672,7 +2672,7 @@
                         <input
                             id="loanDateInput"
                             type="date"
-                            onclick="openPickerSafely(this)"
+                            onclick="openDatePicker(this)"
                             class="arah-date-native"
                             required
                         >
@@ -2686,7 +2686,7 @@
                         type="text"
                         inputmode="decimal"
                         placeholder="0"
-                        oninput="formatInputNominal(this)"
+                        oninput="formatAmountInput(this)"
                         class="arah-form-control w-full min-w-0 max-w-full box-border bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500"
                         required
                     >
@@ -2701,7 +2701,7 @@
                     <input
                         id="loanDueDateInput"
                         type="date"
-                        onclick="openPickerSafely(this)"
+                        onclick="openDatePicker(this)"
                         class="arah-date-native"
                     >
                 </div>
@@ -3278,7 +3278,7 @@
                         type="text"
                         inputmode="decimal"
                         placeholder="0"
-                        oninput="formatInputNominal(this); updateRepaymentSourceContinueButton();"
+                        oninput="formatAmountInput(this); updateRepaymentSourceContinueButton();"
                         class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500"
                     >
                 </div>
@@ -3292,7 +3292,7 @@
                             <input
                                 id="repaymentNewDateInput"
                                 type="date"
-                                onclick="openPickerSafely(this)"
+                                onclick="openDatePicker(this)"
                                 onchange="updateRepaymentSourceContinueButton()"
                                 class="arah-date-native"
                             >
@@ -3531,7 +3531,7 @@
                             <input
                                 id="loanRepaymentDateInput"
                                 type="date"
-                                onclick="openPickerSafely(this)"
+                                onclick="openDatePicker(this)"
                                 class="arah-date-native"
                                 required
                             >
@@ -3539,7 +3539,7 @@
                     </div>
                     <div class="min-w-0">
                         <label for="loanRepaymentAmountInput" class="block mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Nominal</label>
-                        <input id="loanRepaymentAmountInput" type="text" inputmode="decimal" placeholder="0" oninput="formatInputNominal(this)" class="arah-form-control w-full min-w-0 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500" required>
+                        <input id="loanRepaymentAmountInput" type="text" inputmode="decimal" placeholder="0" oninput="formatAmountInput(this)" class="arah-form-control w-full min-w-0 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500" required>
                     </div>
                 </div>
 
@@ -3575,8 +3575,8 @@
                 </p>
             </div>
             <div class="flex gap-2">
-                <button onclick="closeDeleteModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-semibold">Batal</button>
-                <button id="confirmDeleteBtn" type="button" onclick="confirmDeleteTarget()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-semibold">Ya, Hapus</button>
+                <button onclick="closeDeleteConfirm()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                <button id="confirmDeleteBtn" type="button" onclick="confirmDelete()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-semibold">Ya, Hapus</button>
             </div>
         </div>
     </div>
@@ -3590,8 +3590,8 @@
                 <p class="text-xs text-slate-400 leading-relaxed">Tindakan ini menghapus <strong class="text-rose-600 dark:text-rose-400">seluruh riwayat transaksi, akun, kategori, serta catatan hutang dan piutang</strong> secara permanen.</p>
             </div>
             <div class="flex gap-2 pt-2">
-                <button onclick="closeWipeModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl text-xs font-bold transition-colors">Batal</button>
-                <button id="confirmWipeBtn" onclick="executeWipeAllData()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shadow-rose-600/20">Ya, Hapus Semua</button>
+                <button onclick="closeDeleteAllModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl text-xs font-bold transition-colors">Batal</button>
+                <button id="confirmWipeBtn" onclick="deleteAllData()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shadow-rose-600/20">Ya, Hapus Semua</button>
             </div>
         </div>
     </div>
@@ -3651,34 +3651,34 @@
         document.querySelector('#burgerBtn i').setAttribute('data-lucide', 'menu');
         lucide.createIcons();
     }
-    function openWipeModal() { document.getElementById('wipeDataModal').classList.remove('hidden'); }
-    function closeWipeModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
+    function openDeleteAllModal() { document.getElementById('wipeDataModal').classList.remove('hidden'); }
+    function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0"></script>
-    <script src="js/services/config.js?v=20261209-tidy1"></script>
-    <script src="js/services/auth.js?v=20261209-tidy1"></script>
-    <script src="js/services/vault.js?v=20261209-tidy1"></script>
-    <script src="js/services/data.js?v=20261209-tidy1"></script>
-    <script src="js/services/activity.js?v=20261209-tidy1"></script>
+    <script src="js/services/config.js?v=20261209-tidy2"></script>
+    <script src="js/services/auth.js?v=20261209-tidy2"></script>
+    <script src="js/services/vault.js?v=20261209-tidy2"></script>
+    <script src="js/services/data.js?v=20261209-tidy2"></script>
+    <script src="js/services/activity.js?v=20261209-tidy2"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261209-tidy1"></script>
-    <script src="js/app/core/utils.js?v=20261209-tidy1"></script>
-    <script src="js/app/core/data.js?v=20261209-tidy1"></script>
-    <script src="js/app/core/ui.js?v=20261209-tidy1"></script>
-    <script src="js/app/features/messages.js?v=20261209-tidy1"></script>
-    <script src="js/app/features/license.js?v=20261209-tidy1"></script>
-    <script src="js/app/pages/dashboard.js?v=20261209-tidy1"></script>
-    <script src="js/app/pages/transactions.js?v=20261209-tidy1"></script>
-    <script src="js/app/loans/core.js?v=20261209-tidy1"></script>
-    <script src="js/app/loans/form.js?v=20261209-tidy1"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261209-tidy1"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261209-tidy1"></script>
-    <script src="js/app/loans/detail.js?v=20261209-tidy1"></script>
-    <script src="js/app/pages/reports.js?v=20261209-tidy1"></script>
-    <script src="js/app/pages/settings.js?v=20261209-tidy1"></script>
-    <script src="js/app/features/transaction-form.js?v=20261209-tidy1"></script>
-    <script src="js/app/core/sync.js?v=20261209-tidy1"></script>
-    <script src="js/app/features/csv-import.js?v=20261209-tidy1"></script>
-    <script src="js/app/app-shell.js?v=20261209-tidy1"></script>
+    <script src="js/app/core/state.js?v=20261209-tidy2"></script>
+    <script src="js/app/core/utils.js?v=20261209-tidy2"></script>
+    <script src="js/app/core/data.js?v=20261209-tidy2"></script>
+    <script src="js/app/core/ui.js?v=20261209-tidy2"></script>
+    <script src="js/app/features/messages.js?v=20261209-tidy2"></script>
+    <script src="js/app/features/license.js?v=20261209-tidy2"></script>
+    <script src="js/app/pages/dashboard.js?v=20261209-tidy2"></script>
+    <script src="js/app/pages/transactions.js?v=20261209-tidy2"></script>
+    <script src="js/app/loans/core.js?v=20261209-tidy2"></script>
+    <script src="js/app/loans/form.js?v=20261209-tidy2"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261209-tidy2"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261209-tidy2"></script>
+    <script src="js/app/loans/detail.js?v=20261209-tidy2"></script>
+    <script src="js/app/pages/reports.js?v=20261209-tidy2"></script>
+    <script src="js/app/pages/settings.js?v=20261209-tidy2"></script>
+    <script src="js/app/features/transaction-form.js?v=20261209-tidy2"></script>
+    <script src="js/app/core/sync.js?v=20261209-tidy2"></script>
+    <script src="js/app/features/csv-import.js?v=20261209-tidy2"></script>
+    <script src="js/app/app-shell.js?v=20261209-tidy2"></script>
 </body>
 </html>

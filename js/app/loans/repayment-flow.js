@@ -13,7 +13,7 @@ function getRepaymentFlowSourceAmount() {
 
     return Math.max(
         0,
-        parseNominal(
+        parseAmount(
             document.getElementById('repaymentNewAmountInput')?.value
         )
     );
@@ -74,7 +74,7 @@ function renderRepaymentSourceCandidates() {
                 transaction.name,
                 transaction.account,
                 transaction.notes,
-                formatTanggalIndo(transaction.date)
+                formatDate(transaction.date)
             ]
                 .join(' ')
                 .toLocaleLowerCase('id-ID')
@@ -122,7 +122,7 @@ function renderRepaymentSourceCandidates() {
                         ${escapeHtml(transaction.name || '-')}
                     </span>
                     <span class="mt-1 block text-[10px] text-slate-400 truncate">
-                        ${escapeHtml(formatTanggalIndo(transaction.date))}
+                        ${escapeHtml(formatDate(transaction.date))}
                         •
                         ${escapeHtml(transaction.account || '-')}
                     </span>
@@ -300,7 +300,7 @@ function openRepaymentSourceModal() {
     populateRepaymentNewAccountOptions();
     setDateControlValue(
         'repaymentNewDateInput',
-        getTodayLocalDate()
+        getToday()
     );
     renderRepaymentSourceCandidates();
     updateRepaymentSourceModeUI();
@@ -362,20 +362,20 @@ function continueRepaymentFlow() {
 
 
 function updateRepaymentTypeButtons() {
-    const hutang = document.getElementById(
+    const debtButton = document.getElementById(
         'repaymentTypeHutangButton'
     );
-    const piutang = document.getElementById(
+    const receivableButton = document.getElementById(
         'repaymentTypePiutangButton'
     );
 
     [
         {
-            button: hutang,
+            button: debtButton,
             type: 'Hutang'
         },
         {
-            button: piutang,
+            button: receivableButton,
             type: 'Piutang'
         }
     ].forEach(item => {

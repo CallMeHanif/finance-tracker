@@ -83,7 +83,7 @@ function renderLoanLinkedTransactionRow(
                     </p>
 
                     <p class="mt-1 text-[10px] text-slate-400 truncate">
-                        ${escapeHtml(formatTanggalIndo(transaction.date))}
+                        ${escapeHtml(formatDate(transaction.date))}
                         <span class="mx-1">•</span>
                         ${escapeHtml(transaction.account || '-')}
                     </p>
@@ -172,7 +172,7 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
 
     if (metaElement) {
         metaElement.textContent = [
-            formatTanggalIndo(loan.date),
+            formatDate(loan.date),
             loan.party
         ].filter(Boolean).join(' • ');
     }
@@ -203,11 +203,11 @@ function renderLoanDetailModalContent(loanId = loanDetailTargetId) {
         const isOverdue = Boolean(
             dueDate &&
             progress.status !== 'paid' &&
-            dueDate < getTodayLocalDate()
+            dueDate < getToday()
         );
 
         dueDateElement.textContent = dueDate
-            ? `Jatuh tempo: ${formatTanggalIndo(dueDate)}${isOverdue ? ' • Terlambat' : ''}`
+            ? `Jatuh tempo: ${formatDate(dueDate)}${isOverdue ? ' • Terlambat' : ''}`
             : 'Tanpa jatuh tempo';
 
         dueDateElement.className = isOverdue
@@ -734,7 +734,7 @@ function renderLoanRecordCard(loan) {
     const isOverdue = Boolean(
         progress.status !== 'paid' &&
         normalizedDueDate &&
-        normalizedDueDate < getTodayLocalDate()
+        normalizedDueDate < getToday()
     );
 
     return `
@@ -786,7 +786,7 @@ function renderLoanRecordCard(loan) {
                     </h3>
 
                     <p class="mt-1 text-[11px] text-slate-400">
-                        ${escapeHtml(formatTanggalIndo(loan.date))}
+                        ${escapeHtml(formatDate(loan.date))}
                         ${loan.party
                             ? `<span class="mx-1">•</span>${escapeHtml(loan.party)}`
                             : ''}
@@ -799,7 +799,7 @@ function renderLoanRecordCard(loan) {
                                 : 'text-slate-400'
                         }">
                             Jatuh tempo ${escapeHtml(
-                                formatTanggalIndo(normalizedDueDate)
+                                formatDate(normalizedDueDate)
                             )}
                         </p>
                     ` : ''}
@@ -848,7 +848,7 @@ function renderLoansPage() {
 
     const monthFilteredLoans = sortedLoans.filter(loan => {
         return !loanMonthFilter ||
-            getLocalMonth(loan.date) === loanMonthFilter;
+            getMonthFromDate(loan.date) === loanMonthFilter;
     });
 
     const totals = monthFilteredLoans.reduce(

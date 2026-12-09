@@ -1,4 +1,4 @@
-let arahFeatureFlags = {
+let featureFlags = {
     importCsvEnabled: false
 };
 
@@ -11,12 +11,12 @@ function normalizeFeatureBoolean(value) {
 
 function applyFeatureFlags() {
     document.querySelectorAll('[data-feature="import-csv"]').forEach(element => {
-        element.classList.toggle('hidden', !arahFeatureFlags.importCsvEnabled);
+        element.classList.toggle('hidden', !featureFlags.importCsvEnabled);
     });
 }
 
 async function loadFeatureFlags() {
-    arahFeatureFlags.importCsvEnabled = false;
+    featureFlags.importCsvEnabled = false;
     applyFeatureFlags();
 
     const client = window.ARAHAuth?.client;
@@ -31,19 +31,19 @@ async function loadFeatureFlags() {
 
         if (error) throw error;
 
-        arahFeatureFlags.importCsvEnabled =
+        featureFlags.importCsvEnabled =
             normalizeFeatureBoolean(data?.value);
 
         applyFeatureFlags();
     } catch (error) {
         console.warn('Pengaturan fitur ARAH belum dapat dimuat:', error);
-        arahFeatureFlags.importCsvEnabled = false;
+        featureFlags.importCsvEnabled = false;
         applyFeatureFlags();
     }
 }
 
 
-let arahLicenseState = {
+let licenseState = {
     commercialModeEnabled: false,
     access: true,
     purchaseUrl: '',
@@ -282,10 +282,10 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
 
     try {
         const publicConfig = await readCommercialPublicConfig();
-        arahLicenseState.purchaseUrl = publicConfig.purchaseUrl;
+        licenseState.purchaseUrl = publicConfig.purchaseUrl;
 
         if (!publicConfig.enabled) {
-            arahLicenseState = { commercialModeEnabled: false, access: true, purchaseUrl: publicConfig.purchaseUrl, reason: '' };
+            licenseState = { commercialModeEnabled: false, access: true, purchaseUrl: publicConfig.purchaseUrl, reason: '' };
             hideLicenseGate();
             return true;
         }
@@ -293,14 +293,14 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
         const data =
         await requestVerifiedLicenseStatus();
 
-        arahLicenseState = {
+        licenseState = {
             commercialModeEnabled: Boolean(data.commercialModeEnabled),
             access: Boolean(data.access),
             purchaseUrl: String(data.purchaseUrl || publicConfig.purchaseUrl || ''),
             reason: String(data.reason || '')
         };
 
-        if (arahLicenseState.access) {
+        if (licenseState.access) {
             hideLicenseGate();
             return true;
         }
@@ -340,7 +340,7 @@ async function checkCommercialAccess({ showChecking = false } = {}) {
     showLicenseGate({
         reason: 'check_error',
         purchaseUrl:
-            arahLicenseState.purchaseUrl
+            licenseState.purchaseUrl
     });
 
     if (status) {
@@ -418,7 +418,7 @@ window.addEventListener(
             'isBalanceObscured'
         ) === 'true'
     ) {
-        isBalanceObscured = true;
+        isBalanceHidden = true;
     }
 
     const now = new Date();
@@ -432,7 +432,7 @@ window.addEventListener(
         'dashboardMonthFilter'
     ).value = currentYearMonth;
 
-    updateObscureUI();
+    updateBalanceVisibility();
     populateFormDropdowns();
     initializeDateControls();
 

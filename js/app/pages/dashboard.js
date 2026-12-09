@@ -275,7 +275,7 @@ function closeBalanceDetailModal() {
     modal.style.display = 'none';
 }
 
-function isCategoryCalculatedToIncomeExpense(categoryName) {
+function isIncomeOrExpenseCategory(categoryName) {
     const category = normalizeText(categoryName);
     if (!category) return false;
     const neutralCategories = userCategories.neutral || [];
@@ -304,7 +304,7 @@ function renderDashboard() {
     lucide.createIcons();
 }
 
-function parseLocalDateAtMidnight(dateValue) {
+function parseDate(dateValue) {
     const normalizedDate = normalizeDateValue(dateValue);
 
     if (!normalizedDate) {
@@ -327,9 +327,9 @@ function parseLocalDateAtMidnight(dateValue) {
 }
 
 function getDaysUntilLoanDueDate(dueDate) {
-    const dueDateObject = parseLocalDateAtMidnight(dueDate);
-    const todayObject = parseLocalDateAtMidnight(
-        getTodayLocalDate()
+    const dueDateObject = parseDate(dueDate);
+    const todayObject = parseDate(
+        getToday()
     );
 
     if (!dueDateObject || !todayObject) {
@@ -648,7 +648,7 @@ function renderDashboardDebtReminder(activeDebts) {
                                 ${style.accentClass}
                             ">
                                 ${escapeHtml(
-                                    formatTanggalIndo(
+                                    formatDate(
                                         nearestDebt.dueDate
                                     )
                                 )}
@@ -931,8 +931,8 @@ function renderDashboardPage(selectedMonth) {
     const categorySums = {};
 
     transactions.forEach(t => {
-        if (t.date && getLocalMonth(t.date) === selectedMonth && !t.isTransfer) {
-            if(isCategoryCalculatedToIncomeExpense(t.category)) {
+        if (t.date && getMonthFromDate(t.date) === selectedMonth && !t.isTransfer) {
+            if(isIncomeOrExpenseCategory(t.category)) {
                 overallIncome += (Number(t.debit) || 0);
                 overallExpense += (Number(t.credit) || 0);
                 
@@ -991,13 +991,13 @@ if (ctx) {
         dashboardChartAnimationPending &&
         !dashboardChartAnimationPlayed;
 
-    if (shouldAnimate && chartSaldoInstance) {
-        chartSaldoInstance.destroy();
-        chartSaldoInstance = null;
+    if (shouldAnimate && chartBalanceInstance) {
+        chartBalanceInstance.destroy();
+        chartBalanceInstance = null;
     }
 
-    if (!chartSaldoInstance) {
-        chartSaldoInstance = new Chart(
+    if (!chartBalanceInstance) {
+        chartBalanceInstance = new Chart(
             ctx.getContext('2d'),
             {
                 type: 'doughnut',
@@ -1045,9 +1045,9 @@ if (ctx) {
         }
     } else {
         const dataset =
-            chartSaldoInstance.data.datasets[0];
+            chartBalanceInstance.data.datasets[0];
 
-        chartSaldoInstance.data.labels =
+        chartBalanceInstance.data.labels =
             chartLabels;
 
         dataset.data =
@@ -1065,10 +1065,10 @@ if (ctx) {
         dataset.hoverOffset =
             isEmpty ? 0 : 4;
 
-        chartSaldoInstance.options.plugins.tooltip.enabled =
+        chartBalanceInstance.options.plugins.tooltip.enabled =
             !isEmpty;
 
-        chartSaldoInstance.update('none');
+        chartBalanceInstance.update('none');
     }
 }
 
@@ -1239,7 +1239,7 @@ if (ctx) {
                                 text-slate-400 truncate
                             ">
                                 ${escapeHtml(
-                                    formatTanggalIndo(transaction.date)
+                                    formatDate(transaction.date)
                                 )}
                                 <span class="mx-1">•</span>
                                 ${escapeHtml(displayCategory)}

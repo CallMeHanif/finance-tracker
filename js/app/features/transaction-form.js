@@ -67,11 +67,11 @@ function setTransactionType(flowType, selectedCategory = '') {
             );
         });
 
-    adjustFormInputs();
+    updateTransactionFormFields();
     updateCategoryDropdown(selectedCategory);
 }
 
-function adjustFormInputs() {
+function updateTransactionFormFields() {
     const flowType = document.getElementById('form-type').value;
     const catContainer = document.getElementById('categoryContainer');
     const targetAccContainer = document.getElementById('targetAccountContainer');
@@ -389,7 +389,7 @@ function handleTransactionSubmit(e) {
     e.preventDefault();
     const editId = normalizeText(document.getElementById('form-edit-id').value);
     const flowType = document.getElementById('form-type').value;
-    const amount = parseNominal(document.getElementById('form-amount').value);
+    const amount = parseAmount(document.getElementById('form-amount').value);
     const sourceAccount = normalizeText(document.getElementById('form-account').value);
     const targetAccount = normalizeText(document.getElementById('form-target-account').value);
     const category = normalizeText(document.getElementById('form-category').value);
@@ -595,7 +595,7 @@ function openTransactionDetailModal(id) {
 
     document.getElementById(
         'detailTransactionDate'
-    ).textContent = formatTanggalIndo(transaction.date);
+    ).textContent = formatDate(transaction.date);
 
     document.getElementById(
         'detailTransactionCategory'
@@ -659,7 +659,7 @@ function openTransactionDetailModal(id) {
         closeTransactionDetailModal();
 
         if (transactionId) {
-            triggerDeleteConfirm(
+            openDeleteConfirm(
                 transactionId,
                 'transaction'
             );
@@ -766,7 +766,7 @@ function editTransaction(id) {
     lucide.createIcons();
 }
 
-function triggerDeleteConfirm(id, type) {
+function openDeleteConfirm(id, type) {
     deleteTargetId = id;
     deleteTypeContext = type;
 
@@ -847,16 +847,16 @@ function triggerDeleteConfirm(id, type) {
     lucide.createIcons();
 }
 
-function closeDeleteModal() {
+function closeDeleteConfirm() {
     document.getElementById('deleteConfirmModal').classList.add('hidden');
     deleteTargetId = null;
     deleteTypeContext = 'transaction';
 }
-function confirmDeleteTarget() {
+function confirmDelete() {
     const targetId = normalizeText(deleteTargetId);
 
     if (!targetId) {
-        closeDeleteModal();
+        closeDeleteConfirm();
         return;
     }
 
@@ -887,7 +887,7 @@ function confirmDeleteTarget() {
         const categoryType = typeMap[deleteTypeContext];
 
         if (!categoryType) {
-            closeDeleteModal();
+            closeDeleteConfirm();
             return;
         }
 
@@ -913,7 +913,7 @@ function confirmDeleteTarget() {
         );
 
         if (!transactionExists) {
-            closeDeleteModal();
+            closeDeleteConfirm();
             return;
         }
 
@@ -922,12 +922,12 @@ function confirmDeleteTarget() {
         );
     }
 
-    closeDeleteModal();
+    closeDeleteConfirm();
     commitDataChange();
 }
 
 
-function executeWipeAllData() {
+function deleteAllData() {
     userAccounts = [];
     transactions = [];
     userLoans = [];
@@ -938,7 +938,7 @@ function executeWipeAllData() {
         neutral: []
     };
 
-    closeWipeModal();
+    closeDeleteAllModal();
     commitDataChange({ sync: false, render: true });
     scheduleSave({ immediate: true });
 }

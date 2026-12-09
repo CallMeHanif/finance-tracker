@@ -8,7 +8,7 @@ function populateLoanMonthFilter() {
     const availableMonths = new Set();
 
     userLoans.forEach(loan => {
-        const month = getLocalMonth(loan.date);
+        const month = getMonthFromDate(loan.date);
 
         if (month) {
             availableMonths.add(month);
@@ -24,7 +24,7 @@ function populateLoanMonthFilter() {
         <option value="">Semua Bulan</option>
         ${sortedMonths.map(month => `
             <option value="${month}">
-                ${escapeHtml(formatTransactionMonthLabel(month))}
+                ${escapeHtml(formatMonthLabel(month))}
             </option>
         `).join('')}
     `;
@@ -70,10 +70,10 @@ function populateLoanOriginAccountOptions() {
 
 function updateLoanTypeButtons() {
     const typeInput = document.getElementById('loanTypeInput');
-    const hutangButton = document.getElementById('loanTypeHutangButton');
-    const piutangButton = document.getElementById('loanTypePiutangButton');
+    const debtButton = document.getElementById('loanTypeHutangButton');
+    const receivableButton = document.getElementById('loanTypePiutangButton');
 
-    if (!typeInput || !hutangButton || !piutangButton) {
+    if (!typeInput || !debtButton || !receivableButton) {
         return;
     }
 
@@ -101,7 +101,7 @@ function updateLoanTypeButtons() {
 
     const buttonConfigs = [
         {
-            button: hutangButton,
+            button: debtButton,
             type: 'Hutang',
             activeClasses: [
                 'bg-rose-600',
@@ -110,7 +110,7 @@ function updateLoanTypeButtons() {
             ]
         },
         {
-            button: piutangButton,
+            button: receivableButton,
             type: 'Piutang',
             activeClasses: [
                 'bg-blueSystem-500',
@@ -421,7 +421,7 @@ function openLoanFormModal() {
     }
 
     if (dateInput) {
-        setDateControlValue(dateInput, getTodayLocalDate());
+        setDateControlValue(dateInput, getToday());
     }
 
     if (modeInput) {
@@ -582,7 +582,7 @@ function submitLoanForm(event) {
 
     const principal = Math.max(
         0,
-        parseNominal(
+        parseAmount(
             document.getElementById('loanPrincipalInput')?.value
         )
     );

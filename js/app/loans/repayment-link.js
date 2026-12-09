@@ -177,7 +177,7 @@ function renderLoanRepaymentCandidates(loan) {
             transaction.account,
             transaction.notes,
             transaction.category,
-            formatTanggalIndo(transaction.date)
+            formatDate(transaction.date)
         ]
             .map(value => normalizeText(value))
             .join(' ')
@@ -257,7 +257,7 @@ function renderLoanRepaymentCandidates(loan) {
                     </p>
 
                     <p class="mt-1 text-[10px] text-slate-400 truncate">
-                        ${escapeHtml(formatTanggalIndo(transaction.date))}
+                        ${escapeHtml(formatDate(transaction.date))}
                         <span class="mx-1">•</span>
                         ${escapeHtml(transaction.account || '-')}
                     </p>
@@ -403,7 +403,7 @@ function openLoanRepaymentModal(loanId) {
     );
 
     if (dateInput) {
-        setDateControlValue(dateInput, getTodayLocalDate());
+        setDateControlValue(dateInput, getToday());
     }
 
     if (amountInput) {
@@ -563,7 +563,7 @@ function submitNewLoanRepayment(event) {
     );
     const amount = Math.max(
         0,
-        parseNominal(
+        parseAmount(
             document.getElementById('loanRepaymentAmountInput')?.value
         )
     );

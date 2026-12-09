@@ -16,15 +16,15 @@ function renderReportsPage() {
 
     transactions.forEach(t => {
         if (!t.date || t.isTransfer) return;
-        const month = getLocalMonth(t.date);
+        const month = getMonthFromDate(t.date);
         if (!monthlyTotals[month]) monthlyTotals[month] = { income: 0, expense: 0 };
         
-        if (isCategoryCalculatedToIncomeExpense(t.category)) {
+        if (isIncomeOrExpenseCategory(t.category)) {
             monthlyTotals[month].income += (Number(t.debit) || 0);
             monthlyTotals[month].expense += (Number(t.credit) || 0);
         }
 
-        if (t.category && t.credit > 0 && isCategoryCalculatedToIncomeExpense(t.category)) {
+        if (t.category && t.credit > 0 && isIncomeOrExpenseCategory(t.category)) {
             uniqueCategories.add(t.category);
             if (!monthlyCategories[month]) monthlyCategories[month] = {};
             monthlyCategories[month][t.category] = (monthlyCategories[month][t.category] || 0) + Number(t.credit);

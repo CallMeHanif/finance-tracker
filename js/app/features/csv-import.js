@@ -1,5 +1,5 @@
 function openCsvImportPicker(type) {
-    if (!arahFeatureFlags.importCsvEnabled) return;
+    if (!featureFlags.importCsvEnabled) return;
 
     const inputMap = {
         account: 'accountCsvFileInput',
@@ -41,7 +41,7 @@ csvImportBindings.forEach(([inputId, processor]) => {
 });
 
 function getTransactionContentSignature(transaction) {
-    return simpleHash(JSON.stringify([
+    return hashText(JSON.stringify([
         normalizeDateValue(transaction.date),
         normalizeText(transaction.name).toLocaleLowerCase('id-ID'),
         normalizeMoney(transaction.credit),
@@ -174,9 +174,9 @@ function parseCSVDate(value) {
         return `${iso[1]}-${String(Number(iso[2])).padStart(2, '0')}-${String(Number(iso[3])).padStart(2, '0')}`;
     }
 
-    const indo = raw.match(/^([0-3]?\d)[-\/]([01]?\d)[-\/](\d{4})$/);
-    if (indo) {
-        return `${indo[3]}-${String(Number(indo[2])).padStart(2, '0')}-${String(Number(indo[1])).padStart(2, '0')}`;
+    const dayFirstMatch = raw.match(/^([0-3]?\d)[-\/]([01]?\d)[-\/](\d{4})$/);
+    if (dayFirstMatch) {
+        return `${dayFirstMatch[3]}-${String(Number(dayFirstMatch[2])).padStart(2, '0')}-${String(Number(dayFirstMatch[1])).padStart(2, '0')}`;
     }
 
     return normalizeDateValue(raw);

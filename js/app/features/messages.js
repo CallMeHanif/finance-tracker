@@ -1,4 +1,4 @@
-let arahMessageState = {
+let messageState = {
     items: [],
     readIds: new Set(),
     channel: null,
@@ -34,8 +34,8 @@ function renderUserMessages() {
 
     if (!list || !badge) return;
 
-    const unreadCount = arahMessageState.items.filter(
-        item => !arahMessageState.readIds.has(item.id)
+    const unreadCount = messageState.items.filter(
+        item => !messageState.readIds.has(item.id)
     ).length;
 
     badge.hidden = unreadCount <= 0;
@@ -45,14 +45,14 @@ function renderUserMessages() {
 
     if (markAll) markAll.disabled = unreadCount <= 0;
 
-    if (!arahMessageState.items.length) {
+    if (!messageState.items.length) {
         list.innerHTML = '<div class="user-message-empty">Belum ada update.</div>';
         window.lucide?.createIcons?.();
         return;
     }
 
-    list.innerHTML = arahMessageState.items.map(item => {
-        const unread = !arahMessageState.readIds.has(item.id);
+    list.innerHTML = messageState.items.map(item => {
+        const unread = !messageState.readIds.has(item.id);
         return `
             <button type="button"
                 class="user-message-item ${unread ? 'is-unread' : ''}"
@@ -101,8 +101,8 @@ async function loadUserMessages({ silent = false } = {}) {
             readIds = new Set((reads || []).map(item => item.announcement_id));
         }
 
-        arahMessageState.items = items;
-        arahMessageState.readIds = readIds;
+        messageState.items = items;
+        messageState.readIds = readIds;
         renderUserMessages();
     } catch (error) {
         if (!silent) console.warn('Update ARAH belum dapat dimuat:', error);
@@ -114,9 +114,9 @@ async function markUserMessageRead(messageId) {
     const client = window.ARAHAuth?.client;
     const user = window.ARAHAuth?.getUser?.();
 
-    if (!id || !client || !user?.id || arahMessageState.readIds.has(id)) return;
+    if (!id || !client || !user?.id || messageState.readIds.has(id)) return;
 
-    arahMessageState.readIds.add(id);
+    messageState.readIds.add(id);
     renderUserMessages();
 
     const { error } = await client
@@ -130,7 +130,7 @@ async function markUserMessageRead(messageId) {
         });
 
     if (error) {
-        arahMessageState.readIds.delete(id);
+        messageState.readIds.delete(id);
         renderUserMessages();
         console.warn('Status update belum dapat disimpan:', error);
     }
@@ -141,14 +141,14 @@ async function markAllUserMessagesRead() {
     const user = window.ARAHAuth?.getUser?.();
     if (!client || !user?.id) return;
 
-    const unread = arahMessageState.items.filter(
-        item => !arahMessageState.readIds.has(item.id)
+    const unread = messageState.items.filter(
+        item => !messageState.readIds.has(item.id)
     );
 
     if (!unread.length) return;
 
-    const previousReadIds = new Set(arahMessageState.readIds);
-    unread.forEach(item => arahMessageState.readIds.add(item.id));
+    const previousReadIds = new Set(messageState.readIds);
+    unread.forEach(item => messageState.readIds.add(item.id));
     renderUserMessages();
 
     const rows = unread.map(item => ({
@@ -164,7 +164,7 @@ async function markAllUserMessagesRead() {
         });
 
     if (error) {
-        arahMessageState.readIds = previousReadIds;
+        messageState.readIds = previousReadIds;
         renderUserMessages();
         console.warn('Status update belum dapat disimpan:', error);
     }
@@ -191,11 +191,11 @@ function initializeUserMessageCenter() {
     const client = window.ARAHAuth?.client;
     if (!client) return;
 
-    if (arahMessageState.channel) {
-        client.removeChannel(arahMessageState.channel);
+    if (messageState.channel) {
+        client.removeChannel(messageState.channel);
     }
 
-    arahMessageState.channel = client
+    messageState.channel = client
         .channel('arah-user-announcements')
         .on(
             'postgres_changes',
@@ -208,11 +208,11 @@ function initializeUserMessageCenter() {
         )
         .subscribe();
 
-    if (arahMessageState.refreshTimer) {
-        window.clearInterval(arahMessageState.refreshTimer);
+    if (messageState.refreshTimer) {
+        window.clearInterval(messageState.refreshTimer);
     }
 
-    arahMessageState.refreshTimer = window.setInterval(
+    messageState.refreshTimer = window.setInterval(
         () => loadUserMessages({ silent: true }),
         60000
     );

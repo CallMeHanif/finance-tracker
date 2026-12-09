@@ -248,7 +248,7 @@ function normalizeTransactions(input) {
                     index
                 ]);
 
-                normalized.id = `legacy-${simpleHash(
+                normalized.id = `legacy-${hashText(
                     legacySignature
                 )}`;
             }
@@ -334,7 +334,7 @@ function getWorkspaceSignature(
         userLoans
     };
 
-    return simpleHash(
+    return hashText(
         JSON.stringify({
             userAccounts:
                 normalizeAccounts(

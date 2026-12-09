@@ -73,7 +73,7 @@ function renderSettingsPage() {
                                     <div class="flex shrink-0 items-center gap-1">
                                         <button
                                             type="button"
-                                            onclick="editSetupAccount(decodeActionValue('${encodeActionValue(account.name)}'))"
+                                            onclick="editAccount(decodeActionValue('${encodeActionValue(account.name)}'))"
                                             aria-label="Edit ${escapeHtml(account.name)}"
                                             class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-blueSystem-50 hover:text-blueSystem-500 dark:hover:bg-blueSystem-900/30"
                                         >
@@ -82,7 +82,7 @@ function renderSettingsPage() {
 
                                         <button
                                             type="button"
-                                            onclick="triggerDeleteConfirm(decodeActionValue('${encodeActionValue(account.name)}'), 'account')"
+                                            onclick="openDeleteConfirm(decodeActionValue('${encodeActionValue(account.name)}'), 'account')"
                                             aria-label="Hapus ${escapeHtml(account.name)}"
                                             class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30"
                                         >
@@ -158,7 +158,7 @@ function renderSettingsPage() {
 
                                     <button
                                         type="button"
-                                        onclick="triggerDeleteConfirm(decodeActionValue('${encodeActionValue(category)}'), '${group.deleteType}')"
+                                        onclick="openDeleteConfirm(decodeActionValue('${encodeActionValue(category)}'), '${group.deleteType}')"
                                         aria-label="Hapus ${escapeHtml(category)}"
                                         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30"
                                     >
@@ -241,7 +241,7 @@ function closeSettingsModal(type) {
     }
 }
 
-function saveSetupAccount(e) {
+function saveAccount(e) {
     e.preventDefault();
 
     const editId = normalizeText(
@@ -321,7 +321,7 @@ function saveSetupAccount(e) {
     commitDataChange();
 }
 
-function editSetupAccount(name) {
+function editAccount(name) {
     const acc = userAccounts.find(a => a.name === name);
 
     if (!acc) return;
@@ -348,7 +348,7 @@ function editSetupAccount(name) {
     lucide.createIcons();
 }
 
-function saveSetupCategory(e) {
+function saveCategory(e) {
     e.preventDefault();
     const name = normalizeText(document.getElementById('setup-cat-name').value);
     const type = document.getElementById('setup-cat-type').value;

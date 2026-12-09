@@ -17,7 +17,7 @@ function normalizeDateValue(value) {
     return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
 }
 
-function parseNominal(value) {
+function parseAmount(value) {
     if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
     let raw = normalizeText(value).replace(/\s/g, '');
     if (!raw) return 0;
@@ -36,12 +36,12 @@ function parseNominal(value) {
 }
 
 function formatRupiah(amount, forceShow = false) {
-    if (!forceShow && isBalanceObscured) return "Rp •••••••";
+    if (!forceShow && isBalanceHidden) return "Rp •••••••";
     if (amount === 0 || isNaN(amount)) return "Rp 0,00";
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 2 }).format(amount);
 }
 
-function formatInputNominal(input) {
+function formatAmountInput(input) {
 
     let value = String(input.value || '')
         .replace(/\s/g, '')
@@ -83,7 +83,7 @@ function formatInputNominal(input) {
         : `${formattedInteger},${decimalPart}`;
 }
 
-function getTodayLocalDate() {
+function getToday() {
     const today = new Date();
 
     return [
@@ -93,7 +93,7 @@ function getTodayLocalDate() {
     ].join('-');
 }
 
-function getCurrentYearMonth() {
+function getCurrentMonth() {
     const now = new Date();
 
     return `${now.getFullYear()}-${String(
@@ -101,13 +101,13 @@ function getCurrentYearMonth() {
     ).padStart(2, '0')}`;
 }
 
-function getLocalMonth(dateStr) {
+function getMonthFromDate(dateStr) {
     const value = normalizeDateValue(dateStr);
     const match = value.match(/^(\d{4})-(\d{2})/);
     return match ? `${match[1]}-${match[2]}` : '';
 }
 
-function formatTanggalIndo(stringIso) {
+function formatDate(stringIso) {
     const value = normalizeDateValue(stringIso);
     const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!match) return value || '-';
@@ -115,7 +115,7 @@ function formatTanggalIndo(stringIso) {
     return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-function formatTransactionMonthLabel(
+function formatMonthLabel(
     monthValue
 ) {
     const match =
@@ -156,7 +156,7 @@ function decodeActionValue(value) {
     return decodeURIComponent(escape(atob(value)));
 }
 
-function simpleHash(value) {
+function hashText(value) {
     let hash = 2166136261;
     const text = String(value);
     for (let i = 0; i < text.length; i += 1) {

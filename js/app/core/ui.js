@@ -1,7 +1,7 @@
-function toggleObscure() {
-    isBalanceObscured = !isBalanceObscured;
-    localStorage.setItem('isBalanceObscured', isBalanceObscured);
-    updateObscureUI();
+function toggleBalanceVisibility() {
+    isBalanceHidden = !isBalanceHidden;
+    localStorage.setItem('isBalanceObscured', isBalanceHidden);
+    updateBalanceVisibility();
     renderDashboard();
 
     requestAnimationFrame(
@@ -9,18 +9,18 @@ function toggleObscure() {
 );
 }
 
-function updateObscureUI() {
+function updateBalanceVisibility() {
     const iconBtn = document.getElementById('obscureIconBtn');
 
     if (!iconBtn) return;
 
-    const label = isBalanceObscured
+    const label = isBalanceHidden
         ? 'Tampilkan saldo'
         : 'Sembunyikan saldo';
 
     iconBtn.setAttribute(
         'data-lucide',
-        isBalanceObscured ? 'eye-off' : 'eye'
+        isBalanceHidden ? 'eye-off' : 'eye'
     );
 
     const button = iconBtn.closest('button');
@@ -112,15 +112,15 @@ function populateTransactionMonthFilter() {
             : (
                 desktopSelect?.value ||
                 mobileSelect?.value ||
-                getCurrentYearMonth()
+                getCurrentMonth()
             );
 
     const availableMonths = new Set([
-        getCurrentYearMonth()
+        getCurrentMonth()
     ]);
 
     transactions.forEach(transaction => {
-        const transactionMonth = getLocalMonth(transaction.date);
+        const transactionMonth = getMonthFromDate(transaction.date);
         if (transactionMonth) {
             availableMonths.add(transactionMonth);
         }
@@ -134,7 +134,7 @@ function populateTransactionMonthFilter() {
         ${sortedMonths
             .map(month => `
                 <option value="${month}">
-                    ${escapeHtml(formatTransactionMonthLabel(month))}
+                    ${escapeHtml(formatMonthLabel(month))}
                 </option>
             `)
             .join('')}
@@ -150,7 +150,7 @@ function populateTransactionMonthFilter() {
 
         select.value = valueExists
             ? previousValue
-            : getCurrentYearMonth();
+            : getCurrentMonth();
     });
 }
 
@@ -352,7 +352,7 @@ function syncDateControlDisplay(inputOrId) {
     const value = normalizeDateValue(input.value);
 
     display.textContent = value
-        ? formatTanggalIndo(value)
+        ? formatDate(value)
         : '';
 
     shell?.classList.toggle('has-value', Boolean(value));
@@ -387,7 +387,7 @@ function initializeDateControls() {
     });
 }
 
-function openPickerSafely(input) {
+function openDatePicker(input) {
     if (
         !input ||
         input.disabled ||
