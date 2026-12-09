@@ -11,8 +11,8 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist);
 
 for (const file of fs.readdirSync(root)) {
-    // _headers holds the Cloudflare security headers
-    if (file.endsWith('.html') || file === '_headers') {
+    // _headers: Cloudflare security headers. manifest + sw.js: installable app (PWA).
+    if (file.endsWith('.html') || ['_headers', 'manifest.webmanifest', 'sw.js'].includes(file)) {
         fs.copyFileSync(path.join(root, file), path.join(dist, file));
     }
 }
