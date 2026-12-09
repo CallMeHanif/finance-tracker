@@ -19,17 +19,45 @@ function isAndroidDevice() {
     return /Android/i.test(navigator.userAgent || '');
 }
 
+let arahAlreadyInstalled = false;
+
+// Chrome on Android can tell whether ARAH is already on the home screen (see related_applications
+// in the manifest). Safari cannot, so iPhone always gets the guide.
+async function checkAlreadyInstalled() {
+    if (!navigator.getInstalledRelatedApps) return false;
+    try {
+        const apps = await navigator.getInstalledRelatedApps();
+        arahAlreadyInstalled = apps.length > 0;
+    } catch {
+        arahAlreadyInstalled = false;
+    }
+    return arahAlreadyInstalled;
+}
+
 // Only phones and tablets get the install entry; desktop browsers have their own install button.
 function updateInstallEntry() {
     const entry = document.getElementById('installAppSection');
     const isMobile = isIosDevice() || isAndroidDevice();
     if (entry) entry.classList.toggle('hidden', !isMobile || isInstalledApp());
+
+    const title = document.getElementById('installEntryTitle');
+    const text = document.getElementById('installEntryText');
+    if (title)
+        title.textContent = arahAlreadyInstalled ? 'ARAH sudah terpasang' : 'Pasang ARAH di HP';
+    if (text) {
+        text.textContent = arahAlreadyInstalled
+            ? 'Buka dari ikon ARAH di Layar Utama.'
+            : 'Buka ARAH langsung dari Layar Utama.';
+    }
 }
 
 function showInstallGuide(mode) {
     document.querySelectorAll('[data-install-guide]').forEach(block => {
         block.classList.toggle('hidden', block.dataset.installGuide !== mode);
     });
+    const title = document.getElementById('installModalTitle');
+    if (title)
+        title.textContent = mode === 'installed' ? 'ARAH sudah terpasang' : 'Pasang ARAH di HP';
     updateInstallNowButton();
     document.getElementById('installAppModal')?.classList.remove('hidden');
     lucide.createIcons();
@@ -60,6 +88,12 @@ async function openInstallApp() {
         promptEvent.prompt();
         await promptEvent.userChoice.catch(() => null);
         updateInstallEntry();
+        return;
+    }
+
+    if (await checkAlreadyInstalled()) {
+        updateInstallEntry();
+        showInstallGuide('installed');
         return;
     }
 
@@ -95,11 +129,15 @@ function handleInstallBackdrop(event) {
 
 window.addEventListener('appinstalled', () => {
     window.arahInstallPrompt = null;
+    arahAlreadyInstalled = true;
     updateInstallEntry();
     closeInstallApp();
 });
 
-window.addEventListener('DOMContentLoaded', updateInstallEntry);
+window.addEventListener('DOMContentLoaded', () => {
+    updateInstallEntry();
+    if (isAndroidDevice()) checkAlreadyInstalled().then(updateInstallEntry);
+});
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
