@@ -123,7 +123,8 @@ Deno.serve(async req => {
 
         if (action === 'send-test') {
             const email = cleanText(body?.email, 320).toLowerCase();
-            const title = cleanText(body?.title, 80) || 'ARAH';
+            // An empty title is allowed: iPhone already adds "from ARAH" under it.
+            const title = cleanText(body?.title, 80);
             const message = cleanText(body?.message, 240);
             if (!email || !message)
                 return json({ ok: false, error: 'Email dan isi pesan wajib diisi.' }, 400);

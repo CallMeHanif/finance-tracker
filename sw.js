@@ -76,7 +76,8 @@ self.addEventListener('push', event => {
         data = { body: event.data ? event.data.text() : '' };
     }
 
-    const title = data.title || 'ARAH';
+    // Keep an empty title as sent: iPhone already shows "from ARAH" on web app notifications.
+    const title = typeof data.title === 'string' ? data.title : 'ARAH';
     event.waitUntil(
         self.registration.showNotification(title, {
             body: data.body || '',

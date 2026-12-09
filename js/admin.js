@@ -1251,7 +1251,7 @@
                     <input id="adminPushTestEmail" type="email" maxlength="320" required class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs focus:outline-none focus:border-blueSystem-500">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Judul</label>
+                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Judul (boleh dikosongkan)</label>
                     <input id="adminPushTestTitle" type="text" maxlength="80" value="Pengingat Harian" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs focus:outline-none focus:border-blueSystem-500">
                 </div>
                 <div>
