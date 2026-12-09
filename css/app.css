@@ -54,7 +54,10 @@ body {
 
 .bottom-nav-item.is-active {
     color: #0056a3;
-    background: #f0f4ff;
+}
+
+.bottom-nav-item.is-active svg {
+    stroke-width: 2.4;
 }
 
 .dark .bottom-nav-item {
@@ -63,7 +66,6 @@ body {
 
 .dark .bottom-nav-item.is-active {
     color: #ffffff;
-    background: #0f172a;
 }
 
 :root {
