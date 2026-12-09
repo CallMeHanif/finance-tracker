@@ -30,6 +30,7 @@ function showInstallGuide(mode) {
     document.querySelectorAll('[data-install-guide]').forEach(block => {
         block.classList.toggle('hidden', block.dataset.installGuide !== mode);
     });
+    updateInstallNowButton();
     document.getElementById('installAppModal')?.classList.remove('hidden');
     lucide.createIcons();
 }
@@ -54,6 +55,8 @@ async function openInstallApp() {
     const promptEvent = await waitForInstallPrompt(1500);
     if (promptEvent) {
         window.arahInstallPrompt = null;
+        closeInstallApp();
+        updateInstallNowButton();
         promptEvent.prompt();
         await promptEvent.userChoice.catch(() => null);
         updateInstallEntry();
@@ -62,6 +65,25 @@ async function openInstallApp() {
 
     showInstallGuide('other');
 }
+
+// When Chrome becomes ready while the guide is open, offer its install dialog right away.
+function updateInstallNowButton() {
+    const hasPrompt = Boolean(window.arahInstallPrompt) && !isIosDevice();
+    document.getElementById('installNowButton')?.classList.toggle('hidden', !hasPrompt);
+    const closeButton = document.getElementById('installCloseButton');
+    if (closeButton) {
+        closeButton.textContent = hasPrompt ? 'Nanti saja' : 'Mengerti';
+        closeButton.classList.toggle('bg-blueSystem-500', !hasPrompt);
+        closeButton.classList.toggle('hover:bg-blueSystem-600', !hasPrompt);
+        closeButton.classList.toggle('text-white', !hasPrompt);
+        closeButton.classList.toggle('bg-slate-100', hasPrompt);
+        closeButton.classList.toggle('dark:bg-slate-900', hasPrompt);
+        closeButton.classList.toggle('text-slate-600', hasPrompt);
+        closeButton.classList.toggle('dark:text-slate-300', hasPrompt);
+    }
+}
+
+window.addEventListener('beforeinstallprompt', () => setTimeout(updateInstallNowButton));
 
 function closeInstallApp() {
     document.getElementById('installAppModal')?.classList.add('hidden');
