@@ -386,31 +386,30 @@ body.user-polish {
     pointer-events: none;
 }
 
-/* Mobile transaction filters: iOS-style chips that fit their text. */
+/* Mobile transaction filters: three equal columns, full width, nothing scrolls or gets clipped. */
 .tx-chip-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.tx-chip-row::-webkit-scrollbar {
-    display: none;
 }
 .tx-chip {
     position: relative;
-    flex: 0 0 auto;
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.35rem;
-    max-width: 11rem;
-    padding: 0.5rem 0.8rem;
+    min-width: 0;
+    padding: 0.7rem 0.75rem;
     border: 1px solid #e2e8f0;
-    border-radius: 999px;
+    border-radius: 0.75rem;
     background: #ffffff;
     color: #334155;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.1rem;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
 }
 .dark .tx-chip {
     border-color: #1e293b;
@@ -427,11 +426,13 @@ body.user-polish {
     background: rgba(14, 165, 233, 0.12);
     color: #bae6fd;
 }
+/* Focus ring drawn inside the border, so it is never cut off. */
 .tx-chip:focus-within {
-    outline: 2px solid rgba(14, 165, 233, 0.45);
-    outline-offset: 2px;
+    border-color: rgba(56, 189, 248, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
 }
 .tx-chip-text {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
