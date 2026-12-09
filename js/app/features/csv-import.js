@@ -11,59 +11,6 @@ function openCsvImportPicker(type) {
     if (input) input.click();
 }
 
-function formatTanggalIndo(stringIso) {
-    const value = normalizeDateValue(stringIso);
-    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!match) return value || '-';
-    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-function getLocalMonth(dateStr) {
-    const value = normalizeDateValue(dateStr);
-    const match = value.match(/^(\d{4})-(\d{2})/);
-    return match ? `${match[1]}-${match[2]}` : '';
-}
-
-function sortTransactionsNewestFirst(transactionList) {
-    return transactionList
-        .map((transaction, index) => ({
-            transaction,
-            index
-        }))
-        .sort((a, b) => {
-            const dateComparison =
-                String(b.transaction.date || '')
-                    .localeCompare(
-                        String(a.transaction.date || '')
-                    );
-
-            if (dateComparison !== 0) {
-                return dateComparison;
-            }
-
-            return b.index - a.index;
-        })
-        .map(item => item.transaction);
-}
-
-function openNoAccountModal() {
-    document.getElementById('noAccountModal').classList.remove('hidden');
-    document.getElementById('noAccountModal').style.display = 'flex';
-    lucide.createIcons();
-}
-
-function closeNoAccountModal() {
-    const modal = document.getElementById('noAccountModal');
-    modal.classList.add('hidden');
-    modal.style.display = '';
-}
-
-function goToSettingsFromModal() {
-    closeNoAccountModal();
-    switchPage('settings-accounts');
-}
-
 const csvImportBindings = [
     ['accountCsvFileInput', processAccountCSV],
     ['categoryCsvFileInput', processCategoryCSV],

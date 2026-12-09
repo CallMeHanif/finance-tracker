@@ -1,129 +1,3 @@
-function normalizeMoney(value) {
-    const number = Number(value);
-    return Number.isFinite(number) ? number : 0;
-}
-
-function normalizeText(value) {
-    return value === null || value === undefined ? '' : String(value).trim();
-}
-
-function syncDateControlDisplay(inputOrId) {
-    const input = typeof inputOrId === 'string'
-        ? document.getElementById(inputOrId)
-        : inputOrId;
-
-    if (!input || !input.id) return;
-
-    const display = document.querySelector(
-        `[data-date-display-for="${input.id}"]`
-    );
-
-    if (!display) return;
-
-    const shell = display.closest('.arah-date-shell');
-    const value = normalizeDateValue(input.value);
-
-    display.textContent = value
-        ? formatTanggalIndo(value)
-        : '';
-
-    shell?.classList.toggle('has-value', Boolean(value));
-}
-
-function setDateControlValue(inputOrId, value) {
-    const input = typeof inputOrId === 'string'
-        ? document.getElementById(inputOrId)
-        : inputOrId;
-
-    if (!input) return;
-
-    input.value = normalizeDateValue(value);
-    syncDateControlDisplay(input);
-}
-
-function initializeDateControls() {
-    document.querySelectorAll('.arah-date-native').forEach(input => {
-        if (input.dataset.arahDateReady !== 'true') {
-            input.addEventListener('input', () => {
-                syncDateControlDisplay(input);
-            });
-
-            input.addEventListener('change', () => {
-                syncDateControlDisplay(input);
-            });
-
-            input.dataset.arahDateReady = 'true';
-        }
-
-        syncDateControlDisplay(input);
-    });
-}
-
-function openPickerSafely(input) {
-    if (
-        !input ||
-        input.disabled ||
-        input.getAttribute('aria-disabled') === 'true'
-    ) {
-        return;
-    }
-
-    if (typeof input.showPicker === 'function') {
-        try {
-            input.showPicker();
-            return;
-        } catch (error) {
-        }
-    }
-
-    try {
-        input.focus({ preventScroll: true });
-    } catch (error) {
-        input.focus();
-    }
-}
-
-function normalizeDateValue(value) {
-    const raw = normalizeText(value);
-    if (!raw) return '';
-    const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (match) return `${match[1]}-${match[2]}-${match[3]}`;
-    const parsed = new Date(raw);
-    if (Number.isNaN(parsed.getTime())) return raw;
-    return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
-}
-
-function createTransactionId() {
-    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-        return window.crypto.randomUUID();
-    }
-    return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function createLoanId() {
-    if (
-        window.crypto &&
-        typeof window.crypto.randomUUID ===
-            'function'
-    ) {
-        return window.crypto.randomUUID();
-    }
-
-    return `loan-${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 10)}`;
-}
-
-function simpleHash(value) {
-    let hash = 2166136261;
-    const text = String(value);
-    for (let i = 0; i < text.length; i += 1) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-    }
-    return (hash >>> 0).toString(36);
-}
-
 function normalizeAccounts(input) {
     if (!Array.isArray(input)) return [];
     const seen = new Set();
@@ -485,23 +359,24 @@ function getWorkspaceSignature(
     );
 }
 
-function parseNominal(value) {
-    if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
-    let raw = normalizeText(value).replace(/\s/g, '');
-    if (!raw) return 0;
+function sortTransactionsNewestFirst(transactionList) {
+    return transactionList
+        .map((transaction, index) => ({
+            transaction,
+            index
+        }))
+        .sort((a, b) => {
+            const dateComparison =
+                String(b.transaction.date || '')
+                    .localeCompare(
+                        String(a.transaction.date || '')
+                    );
 
-    if (raw.includes(',') && raw.includes('.')) {
-        raw = raw.replace(/\./g, '').replace(',', '.');
-    } else if (raw.includes(',')) {
-        raw = raw.replace(',', '.');
-    } else if (/^\d{1,3}(\.\d{3})+$/.test(raw)) {
-        raw = raw.replace(/\./g, '');
-    }
+            if (dateComparison !== 0) {
+                return dateComparison;
+            }
 
-    raw = raw.replace(/[^0-9.-]/g, '');
-    const number = Number(raw);
-    return Number.isFinite(number) ? number : 0;
+            return b.index - a.index;
+        })
+        .map(item => item.transaction);
 }
-
-
-

@@ -5,15 +5,6 @@ let arahMessageState = {
     refreshTimer: null
 };
 
-function escapeMessageHtml(value) {
-    return String(value ?? '')
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
-}
-
 function formatUserMessageDate(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
@@ -65,14 +56,14 @@ function renderUserMessages() {
         return `
             <button type="button"
                 class="user-message-item ${unread ? 'is-unread' : ''}"
-                data-user-message-id="${escapeMessageHtml(item.id)}">
+                data-user-message-id="${escapeHtml(item.id)}">
                 ${unread ? '<span class="user-message-unread-dot" aria-hidden="true"></span>' : ''}
                 <div class="flex items-center gap-2 pr-5">
-                    <span class="user-message-kind">${escapeMessageHtml(userMessageKindLabel(item.kind))}</span>
-                    <span class="text-[9px] text-slate-400">${escapeMessageHtml(formatUserMessageDate(item.created_at))}</span>
+                    <span class="user-message-kind">${escapeHtml(userMessageKindLabel(item.kind))}</span>
+                    <span class="text-[9px] text-slate-400">${escapeHtml(formatUserMessageDate(item.created_at))}</span>
                 </div>
-                <h3 class="mt-2 pr-5 text-xs font-bold text-slate-900 dark:text-white">${escapeMessageHtml(item.title)}</h3>
-                <p class="mt-1 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 whitespace-pre-line">${escapeMessageHtml(item.message)}</p>
+                <h3 class="mt-2 pr-5 text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(item.title)}</h3>
+                <p class="mt-1 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 whitespace-pre-line">${escapeHtml(item.message)}</p>
             </button>
         `;
     }).join('');

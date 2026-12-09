@@ -95,55 +95,6 @@ function switchPage(pageId) {
 
     requestAnimationFrame(updateFloatingTransactionButton);
 }
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function encodeActionValue(value) {
-    return btoa(unescape(encodeURIComponent(String(value))));
-}
-
-function decodeActionValue(value) {
-    return decodeURIComponent(escape(atob(value)));
-}
-
-function getCurrentYearMonth() {
-    const now = new Date();
-
-    return `${now.getFullYear()}-${String(
-        now.getMonth() + 1
-    ).padStart(2, '0')}`;
-}
-
-function formatTransactionMonthLabel(
-    monthValue
-) {
-    const match =
-        String(monthValue || '')
-            .match(/^(\d{4})-(\d{2})$/);
-
-    if (!match) return monthValue;
-
-    const date = new Date(
-        Number(match[1]),
-        Number(match[2]) - 1,
-        1
-    );
-
-    return date.toLocaleDateString(
-        'id-ID',
-        {
-            month: 'long',
-            year: 'numeric'
-        }
-    );
-}
-
 function populateTransactionMonthFilter() {
     const desktopSelect = document.getElementById('txMonthFilter');
     const mobileSelect = document.getElementById('txMonthFilterMobile');
@@ -384,51 +335,204 @@ function updateCategoryDropdown(selectedValue = '') {
     }
 }
 
-function formatRupiah(amount, forceShow = false) {
-    if (!forceShow && isBalanceObscured) return "Rp •••••••";
-    if (amount === 0 || isNaN(amount)) return "Rp 0,00";
-    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 2 }).format(amount);
+function syncDateControlDisplay(inputOrId) {
+    const input = typeof inputOrId === 'string'
+        ? document.getElementById(inputOrId)
+        : inputOrId;
+
+    if (!input || !input.id) return;
+
+    const display = document.querySelector(
+        `[data-date-display-for="${input.id}"]`
+    );
+
+    if (!display) return;
+
+    const shell = display.closest('.arah-date-shell');
+    const value = normalizeDateValue(input.value);
+
+    display.textContent = value
+        ? formatTanggalIndo(value)
+        : '';
+
+    shell?.classList.toggle('has-value', Boolean(value));
 }
 
-function formatInputNominal(input) {
+function setDateControlValue(inputOrId, value) {
+    const input = typeof inputOrId === 'string'
+        ? document.getElementById(inputOrId)
+        : inputOrId;
 
-    let value = String(input.value || '')
-        .replace(/\s/g, '')
-        .replace(/[^0-9,]/g, '');
+    if (!input) return;
 
-    if (!value) {
-        input.value = '';
+    input.value = normalizeDateValue(value);
+    syncDateControlDisplay(input);
+}
+
+function initializeDateControls() {
+    document.querySelectorAll('.arah-date-native').forEach(input => {
+        if (input.dataset.arahDateReady !== 'true') {
+            input.addEventListener('input', () => {
+                syncDateControlDisplay(input);
+            });
+
+            input.addEventListener('change', () => {
+                syncDateControlDisplay(input);
+            });
+
+            input.dataset.arahDateReady = 'true';
+        }
+
+        syncDateControlDisplay(input);
+    });
+}
+
+function openPickerSafely(input) {
+    if (
+        !input ||
+        input.disabled ||
+        input.getAttribute('aria-disabled') === 'true'
+    ) {
         return;
     }
 
-    const commaIndex = value.indexOf(',');
-
-    let integerPart;
-    let decimalPart = null;
-
-    if (commaIndex >= 0) {
-        integerPart = value.slice(0, commaIndex);
-
-        decimalPart = value
-            .slice(commaIndex + 1)
-            .replace(/,/g, '')
-            .slice(0, 2);
-    } else {
-        integerPart = value;
+    if (typeof input.showPicker === 'function') {
+        try {
+            input.showPicker();
+            return;
+        } catch (error) {
+        }
     }
 
-    integerPart = integerPart.replace(/^0+(?=\d)/, '');
-
-    if (integerPart === '') {
-        integerPart = '0';
+    try {
+        input.focus({ preventScroll: true });
+    } catch (error) {
+        input.focus();
     }
-
-    const formattedInteger = new Intl.NumberFormat('id-ID', {
-        maximumFractionDigits: 0
-    }).format(Number(integerPart));
-
-    input.value = decimalPart === null
-        ? formattedInteger
-        : `${formattedInteger},${decimalPart}`;
 }
 
+function showLoader() {
+    const loader =
+        document.getElementById(
+            'startupLoader'
+        );
+
+    if (!loader) return;
+
+    const transitionToken =
+        String(
+            (
+                Number(
+                    loader.dataset
+                        .transitionToken
+                ) || 0
+            ) + 1
+        );
+
+    loader.dataset.transitionToken =
+        transitionToken;
+
+    loader.dataset.shownAt =
+        String(
+            performance.now()
+        );
+
+    loader.dataset.closed = '0';
+
+    loader.classList.remove(
+        'hidden',
+        'startup-loader-leave'
+    );
+}
+
+function hideLoader() {
+    const loader =
+        document.getElementById(
+            'startupLoader'
+        );
+
+    if (!loader) return;
+
+    const transitionToken =
+        loader.dataset
+            .transitionToken || '';
+
+    const shownAt =
+        Number(
+            loader.dataset.shownAt
+        ) ||
+        performance.now();
+
+    const elapsed =
+        performance.now() -
+        shownAt;
+
+    const remaining =
+        Math.max(
+            0,
+            650 - elapsed
+        );
+
+    window.setTimeout(() => {
+        if (
+            loader.dataset
+                .transitionToken !==
+            transitionToken
+        ) {
+            return;
+        }
+
+        loader.classList.add(
+            'startup-loader-leave'
+        );
+
+        window.setTimeout(() => {
+            if (
+                loader.dataset
+                    .transitionToken !==
+                transitionToken
+            ) {
+                return;
+            }
+
+            loader.classList.add(
+                'hidden'
+            );
+
+            loader.dataset.closed =
+                '1';
+
+        }, 220);
+
+    }, remaining);
+}
+
+function openSuccessModal(message) {
+    document.getElementById('successModalMessage').innerText = message;
+    document.getElementById('successModal').classList.remove('hidden');
+    document.getElementById('successModal').style.display = 'flex';
+    lucide.createIcons();
+}
+
+function closeSuccessModal() {
+    const modal = document.getElementById('successModal');
+    modal.classList.add('hidden');
+    modal.style.display = '';
+}
+
+function openNoAccountModal() {
+    document.getElementById('noAccountModal').classList.remove('hidden');
+    document.getElementById('noAccountModal').style.display = 'flex';
+    lucide.createIcons();
+}
+
+function closeNoAccountModal() {
+    const modal = document.getElementById('noAccountModal');
+    modal.classList.add('hidden');
+    modal.style.display = '';
+}
+
+function goToSettingsFromModal() {
+    closeNoAccountModal();
+    switchPage('settings-accounts');
+}

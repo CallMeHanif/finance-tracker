@@ -1,13 +1,3 @@
-function getTodayLocalDate() {
-    const today = new Date();
-
-    return [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, '0'),
-        String(today.getDate()).padStart(2, '0')
-    ].join('-');
-}
-
 function getLoanAllocationAmount(transaction, loanId) {
     const normalizedLoanId = normalizeText(loanId);
 
@@ -149,3 +139,10 @@ function getLoanProgress(loan) {
     };
 }
 
+function getLoanById(loanId) {
+    const normalizedLoanId = normalizeText(loanId);
+
+    return userLoans.find(
+        loan => normalizeText(loan.id) === normalizedLoanId
+    ) || null;
+}

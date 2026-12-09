@@ -891,11 +891,3 @@ function backToRepaymentSource() {
     window.lucide?.createIcons?.();
 }
 
-function getLoanById(loanId) {
-    const normalizedLoanId = normalizeText(loanId);
-
-    return userLoans.find(
-        loan => normalizeText(loan.id) === normalizedLoanId
-    ) || null;
-}
-
