@@ -1296,6 +1296,54 @@
         });
     }
 
+    async function openSendDailyTestModal() {
+        if (!isSuperadmin()) return;
+        const { data: userData } = await client.auth.getUser();
+
+        openModal(
+            'Tes Pengingat Harian',
+            'Mengirim pesan pengingat hari ini sekarang juga, seperti yang terkirim jam 21.00.',
+            `
+            <form id="adminDailyTestForm" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email user</label>
+                    <input id="adminDailyTestEmail" type="email" maxlength="320" required class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs focus:outline-none focus:border-blueSystem-500">
+                </div>
+                <button id="adminDailyTestSubmit" type="submit" class="w-full rounded-xl bg-blueSystem-500 py-2.5 text-xs font-bold text-white">Kirim Pengingat</button>
+            </form>
+        `
+        );
+
+        const emailInput = $('adminDailyTestEmail');
+        if (emailInput) emailInput.value = userData?.user?.email || '';
+
+        $('adminDailyTestForm')?.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = $('adminDailyTestSubmit');
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Mengirim...';
+            }
+
+            try {
+                const result = await invokePush('send-daily-test', {
+                    email: $('adminDailyTestEmail')?.value?.trim() || '',
+                });
+                closeModal();
+                const summary = result.devices
+                    ? `Terkirim ke ${result.sent} dari ${result.devices} perangkat. Pesan hari ini: "${result.message}"`
+                    : 'User ini belum menyalakan notifikasi di HP mana pun.';
+                openResultModal('Tes Pengingat Harian', summary, result.sent ? 'success' : 'error');
+            } catch (error) {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = 'Kirim Pengingat';
+                }
+                openResultModal('Pengingat Gagal Dikirim', error.message, 'error');
+            }
+        });
+    }
+
     function openDeleteAnnouncementModal(messageId) {
         if (!isSuperadmin()) return;
         const item = state.announcements.find(message => message.id === messageId);
@@ -1457,6 +1505,7 @@
     $('adminAddManager')?.addEventListener('click', openAddAdminModal);
     $('adminCreateMessage')?.addEventListener('click', openCreateAnnouncementModal);
     $('adminSendPushTest')?.addEventListener('click', openSendPushTestModal);
+    $('adminSendDailyTest')?.addEventListener('click', openSendDailyTestModal);
     $('adminTheme')?.addEventListener('click', toggleTheme);
     $('adminLoginTheme')?.addEventListener('click', toggleTheme);
     $('adminLogout')?.addEventListener('click', async () => {

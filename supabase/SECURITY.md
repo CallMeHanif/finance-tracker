@@ -32,3 +32,8 @@ login token, which other sites cannot read, so this is left as is.
 ## Web security headers
 
 See `_headers` in the repo root (CSP, frame blocking, HSTS, etc.), served by Cloudflare Pages.
+
+## Notifikasi (web push)
+- `push_subscriptions`: RLS, user hanya bisa membaca/menghapus perangkatnya sendiri; simpan lewat RPC `save_push_subscription` (security definer).
+- `push-send` (edge function): admin JWT untuk tes, atau header `x-cron-secret` untuk jadwal harian. Rahasia jadwal disimpan di Supabase Vault (`push_cron_secret`) dan dicek lewat `push_cron_secret_matches` (hanya service_role).
+- Kunci VAPID ada di secret edge function (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), tidak di repo.
