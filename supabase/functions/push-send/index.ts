@@ -61,7 +61,7 @@ async function sendToUsers(admin: any, userIds: string[], payload: Record<string
                 await webpush.sendNotification(
                     { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
                     body,
-                    { TTL: 60 * 60 * 12, urgency: 'normal' }
+                    { TTL: 60 * 60 * 12, urgency: 'high' }
                 );
                 result.sent += 1;
                 await admin

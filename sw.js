@@ -82,6 +82,10 @@ self.addEventListener('push', event => {
             body: data.body || '',
             icon: './assets/icons/icon-192.png',
             tag: data.tag || 'arah',
+            // Alert again (sound/vibration) even when it replaces an earlier ARAH notification.
+            renotify: true,
+            silent: false,
+            vibrate: [200, 100, 200],
             data: { url: new URL(data.url || './', self.registration.scope).href },
         })
     );
