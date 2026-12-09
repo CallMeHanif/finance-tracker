@@ -3,6 +3,7 @@
     "version": "1.0.0",
     "private": true,
     "scripts": {
+        "build": "npm run build:css && node scripts/build.js",
         "build:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./css/input.css -o ./css/styles.css --minify",
         "watch:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./css/input.css -o ./css/styles.css --watch",
         "format": "prettier --write .",

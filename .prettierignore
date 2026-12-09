@@ -4,3 +4,4 @@ package-lock.json
 css/styles.css
 # HTML is left as is: reformatting markup can change spacing in the layout
 *.html
+dist/
