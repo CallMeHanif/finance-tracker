@@ -346,6 +346,45 @@ function validateLinkedLoanTransactionUpdate(
     };
 }
 
+// Saldo akhir tiap akun kalau daftar transaksi diganti dengan nextTransactions.
+// Memakai calculateBalancesUntil supaya aturan tanggal saldo awal tetap berlaku.
+function getAccountBalancesWithTransactions(nextTransactions) {
+    const currentTransactions = transactions;
+
+    transactions = nextTransactions;
+
+    try {
+        return calculateBalancesUntil();
+    } finally {
+        transactions = currentTransactions;
+    }
+}
+
+// Tanya dulu kalau perubahan ini membuat saldo akun turun sampai minus.
+// Akun yang sudah minus sebelumnya dan tidak bertambah minus tidak ditanyakan lagi.
+// Mengembalikan true kalau boleh lanjut menyimpan.
+function confirmNegativeBalances(nextTransactions) {
+    const before = calculateBalancesUntil();
+    const after = getAccountBalancesWithTransactions(nextTransactions);
+
+    const affected = Object.keys(after).filter(accountName =>
+        after[accountName] < 0 &&
+        after[accountName] < (before[accountName] ?? 0) - 0.004
+    );
+
+    if (affected.length === 0) {
+        return true;
+    }
+
+    const lines = affected
+        .map(accountName => `• ${accountName}: ${formatRupiah(after[accountName])}`)
+        .join('\n');
+
+    return window.confirm(
+        `Saldo akun berikut akan menjadi minus:\n${lines}\n\nTetap simpan?`
+    );
+}
+
 function handleTransactionSubmit(e) {
     e.preventDefault();
     const editId = normalizeText(document.getElementById('form-edit-id').value);
@@ -408,16 +447,31 @@ function handleTransactionSubmit(e) {
         }
     }
 
+    let nextTransactions;
+
     if (editId) {
         const index = transactions.findIndex(transaction => transaction.id === editId);
         if (index === -1) {
             alert('Transaksi yang diedit tidak ditemukan.');
             return;
         }
-        transactions[index] = { ...transactions[index], ...payload, id: editId };
+        nextTransactions = transactions.map(transaction =>
+            transaction.id === editId
+                ? { ...transaction, ...payload, id: editId }
+                : transaction
+        );
     } else {
-        transactions.push({ ...payload, id: createTransactionId() });
+        nextTransactions = [
+            ...transactions,
+            { ...payload, id: createTransactionId() }
+        ];
     }
+
+    if (!confirmNegativeBalances(nextTransactions)) {
+        return;
+    }
+
+    transactions = nextTransactions;
 
     closeTransactionModal();
     commitDataChange();

@@ -598,16 +598,7 @@ function submitNewLoanRepayment(event) {
         return;
     }
 
-    const categoryExists = userCategories.neutral.some(
-        category => category.toLocaleLowerCase('id-ID') ===
-            loan.type.toLocaleLowerCase('id-ID')
-    );
-
-    if (!categoryExists) {
-        userCategories.neutral.push(loan.type);
-    }
-
-    transactions.push({
+    const repaymentTransaction = {
         id: createTransactionId(),
         date,
         name,
@@ -620,7 +611,22 @@ function submitNewLoanRepayment(event) {
         loanId: loan.id,
         loanRole: 'repayment',
         isTransfer: false
-    });
+    };
+
+    if (!confirmNegativeBalances([...transactions, repaymentTransaction])) {
+        return;
+    }
+
+    const categoryExists = userCategories.neutral.some(
+        category => category.toLocaleLowerCase('id-ID') ===
+            loan.type.toLocaleLowerCase('id-ID')
+    );
+
+    if (!categoryExists) {
+        userCategories.neutral.push(loan.type);
+    }
+
+    transactions.push(repaymentTransaction);
 
     closeLoanRepaymentModal();
     commitDataChange();

@@ -656,6 +656,28 @@ async function saveRepaymentFlow() {
         return;
     }
 
+    // Transaksi baru dibuat sebesar nominal yang diisi. Kalau melebihi sisa
+    // pinjaman yang dipilih, selisihnya akan keluar dari akun tanpa tercatat
+    // sebagai pelunasan, jadi ditolak (sama seperti pelunasan dari detail pinjaman).
+    const allocatedTotal = allocations.reduce(
+        (total, allocation) => total + (Number(allocation.amount) || 0),
+        0
+    );
+
+    if (
+        repaymentFlowSourceMode === 'new' &&
+        amount - allocatedTotal > 0.004
+    ) {
+        showLoanNoticeModal(
+            'Nominal Melebihi Sisa',
+            `Nominal pelunasan ${formatRupiah(amount)} lebih besar ` +
+            `${formatRupiah(amount - allocatedTotal)} dari sisa pinjaman ` +
+            `yang dipilih (${formatRupiah(allocatedTotal)}). ` +
+            'Kurangi nominal atau pilih pinjaman lain.'
+        );
+        return;
+    }
+
     if (repaymentFlowSourceMode === 'existing') {
         const index = transactions.findIndex(
             transaction =>
@@ -725,16 +747,6 @@ async function saveRepaymentFlow() {
             return;
         }
 
-        const categoryExists = userCategories.neutral.some(
-            category =>
-                category.toLocaleLowerCase('id-ID') ===
-                repaymentFlowType.toLocaleLowerCase('id-ID')
-        );
-
-        if (!categoryExists) {
-            userCategories.neutral.push(repaymentFlowType);
-        }
-
         const selectedLoans = allocations
             .map(allocation => getLoanById(allocation.loanId))
             .filter(Boolean);
@@ -743,7 +755,7 @@ async function saveRepaymentFlow() {
             ? `Pelunasan ${selectedLoans[0].name}`
             : `Pelunasan ${repaymentFlowType}`;
 
-        transactions.push({
+        const repaymentTransaction = {
             id: createTransactionId(),
             date,
             name,
@@ -761,7 +773,23 @@ async function saveRepaymentFlow() {
             loanRole: '',
             loanAllocations: allocations,
             isTransfer: false
-        });
+        };
+
+        if (!confirmNegativeBalances([...transactions, repaymentTransaction])) {
+            return;
+        }
+
+        const categoryExists = userCategories.neutral.some(
+            category =>
+                category.toLocaleLowerCase('id-ID') ===
+                repaymentFlowType.toLocaleLowerCase('id-ID')
+        );
+
+        if (!categoryExists) {
+            userCategories.neutral.push(repaymentFlowType);
+        }
+
+        transactions.push(repaymentTransaction);
     }
 
     closeRepaymentLoanPickerModal();

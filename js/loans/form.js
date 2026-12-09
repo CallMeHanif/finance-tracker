@@ -451,6 +451,31 @@ function openLoanFormModal() {
     lucide.createIcons();
 }
 
+function getLoanPrincipalTransaction(loanId) {
+    return transactions.find(
+        transaction =>
+            transaction.loanId === loanId &&
+            transaction.loanRole === 'principal'
+    ) || null;
+}
+
+// Saat edit, pilihan asal dana disembunyikan. Tampilkan asal dananya sebagai info
+// supaya jelas transaksi pencairan mana yang ikut berubah.
+function showLoanEditOriginInfo(loan) {
+    const helpElement = document.getElementById('loanOriginHelp');
+
+    if (!helpElement || !loan) {
+        return;
+    }
+
+    const principalTransaction = getLoanPrincipalTransaction(loan.id);
+
+    helpElement.textContent = principalTransaction
+        ? `Dana ${loan.type === 'Piutang' ? 'diberikan dari' : 'diterima di'} akun ${principalTransaction.account}. Perubahan nominal dan tanggal ikut menyesuaikan transaksi tersebut.`
+        : 'Pinjaman ini dicatat tanpa mengubah saldo akun.';
+    helpElement.classList.remove('hidden');
+}
+
 function openLoanEditModal(loanId) {
     const loan = getLoanById(loanId);
     const modal = document.getElementById('loanFormModal');
@@ -498,6 +523,7 @@ function openLoanEditModal(loanId) {
     setLoanFormTypeLocked(true);
     updateLoanFormLayout({ editing: true });
     setLoanFormHeader({ editing: true });
+    showLoanEditOriginInfo(loan);
 
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
@@ -615,6 +641,31 @@ function submitLoanForm(event) {
             return;
         }
 
+        // Transaksi pencairan (jika pinjaman dibuat dari akun) harus ikut pokok
+        // yang baru, supaya saldo akun tetap cocok dengan nominal pinjaman.
+        const nextTransactions = transactions.map(transaction => {
+            if (
+                transaction.loanId !== editId ||
+                transaction.loanRole !== 'principal'
+            ) {
+                return transaction;
+            }
+
+            return {
+                ...transaction,
+                date,
+                name: transaction.name === loan.name ? name : transaction.name,
+                credit: loan.type === 'Piutang' ? principal : 0,
+                debit: loan.type === 'Hutang' ? principal : 0
+            };
+        });
+
+        if (!confirmNegativeBalances(nextTransactions)) {
+            return;
+        }
+
+        transactions = nextTransactions;
+
         userLoans = userLoans.map(item => {
             if (item.id !== editId) {
                 return item;
@@ -657,29 +708,8 @@ function submitLoanForm(event) {
 
     const loanId = createLoanId();
 
-    userLoans.push({
-        id: loanId,
-        date,
-        name,
-        type,
-        principal,
-        party,
-        notes,
-        dueDate
-    });
-
-    if (originMode === 'account') {
-        const categoryExists = userCategories.neutral.some(
-            category =>
-                category.toLocaleLowerCase('id-ID') ===
-                type.toLocaleLowerCase('id-ID')
-        );
-
-        if (!categoryExists) {
-            userCategories.neutral.push(type);
-        }
-
-        transactions.push({
+    const principalTransaction = originMode === 'account'
+        ? {
             id: createTransactionId(),
             date,
             name,
@@ -694,7 +724,39 @@ function submitLoanForm(event) {
             loanId,
             loanRole: 'principal',
             isTransfer: false
-        });
+        }
+        : null;
+
+    if (
+        principalTransaction &&
+        !confirmNegativeBalances([...transactions, principalTransaction])
+    ) {
+        return;
+    }
+
+    userLoans.push({
+        id: loanId,
+        date,
+        name,
+        type,
+        principal,
+        party,
+        notes,
+        dueDate
+    });
+
+    if (principalTransaction) {
+        const categoryExists = userCategories.neutral.some(
+            category =>
+                category.toLocaleLowerCase('id-ID') ===
+                type.toLocaleLowerCase('id-ID')
+        );
+
+        if (!categoryExists) {
+            userCategories.neutral.push(type);
+        }
+
+        transactions.push(principalTransaction);
     }
 
     closeLoanFormModal();
