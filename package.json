@@ -1,12 +1,15 @@
 {
-  "name": "arah-finance-tracker",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "build:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./src/input.css -o ./assets/styles.css --minify",
-    "watch:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./src/input.css -o ./assets/styles.css --watch"
-  },
-  "devDependencies": {
-    "tailwindcss": "3.4.19"
-  }
+    "name": "arah-finance-tracker",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "build:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./css/input.css -o ./css/styles.css --minify",
+        "watch:css": "node ./node_modules/tailwindcss/lib/cli.js -i ./css/input.css -o ./css/styles.css --watch",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "prettier": "3.3.3",
+        "tailwindcss": "3.4.19"
+    }
 }

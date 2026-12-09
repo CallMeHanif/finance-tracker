@@ -21,641 +21,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="./assets/styles.css?v=20260813-user52">
+    <link rel="stylesheet" href="css/styles.css?v=20261209-tidy3">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
-        .draggable-row { cursor: grab; transition: background-color 0.15s ease; }
-        .draggable-row:active { cursor: grabbing; background-color: #f1f5f9; }
-        .dark .draggable-row:active { background-color: #1e293b; }
-        .drag-over { border-top: 2px solid #0056a3 !important; }
-        .bottom-nav-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
-    min-height: 3rem;
-    border-radius: 0.9rem;
-    font-size: 0.62rem;
-    font-weight: 700;
-    color: #94a3b8;
-    transition: all 0.2s ease;
-}
-
-.bottom-nav-item svg {
-    stroke-width: 2;
-}
-
-.bottom-nav-item.is-active {
-    color: #0056a3;
-    background: #f0f4ff;
-}
-
-.dark .bottom-nav-item {
-    color: #64748b;
-}
-
-.dark .bottom-nav-item.is-active {
-    color: #ffffff;
-    background: #0f172a;
-}
-
-
-        :root {
-            --arah-user-blue: #0b75c9;
-            --arah-user-cyan: #22b8cf;
-        }
-
-        body.user-polish {
-            background-image:
-                radial-gradient(circle at 8% -8%, rgba(14, 165, 233, .045), transparent 31rem),
-                radial-gradient(circle at 92% 2%, rgba(59, 130, 246, .035), transparent 34rem);
-            background-attachment: fixed;
-        }
-
-        .dark body.user-polish {
-            background-color: #0b1220;
-            background-image:
-                radial-gradient(circle at 8% -7%, rgba(14, 165, 233, .075), transparent 32rem),
-                radial-gradient(circle at 92% 2%, rgba(37, 99, 235, .065), transparent 35rem);
-        }
-
-        .user-polish > header {
-            background: rgba(255, 255, 255, .93) !important;
-            border-color: rgba(14, 165, 233, .10) !important;
-            backdrop-filter: blur(14px);
-            box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
-        }
-
-        .dark .user-polish > header {
-            background: rgba(11, 18, 32, .90) !important;
-            border-color: rgba(56, 189, 248, .10) !important;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
-        }
-
-        .user-polish main [class~="rounded-2xl"][class~="border"] {
-            border-color: rgba(14, 165, 233, .115) !important;
-            box-shadow:
-                0 9px 28px rgba(15, 23, 42, .035),
-                0 0 14px rgba(14, 165, 233, .018);
-        }
-
-        .dark .user-polish main [class~="rounded-2xl"][class~="border"] {
-            border-color: rgba(56, 189, 248, .13) !important;
-            box-shadow:
-                0 11px 30px rgba(0, 0, 0, .15),
-                0 0 16px rgba(34, 211, 238, .022);
-        }
-
-        .user-polish main input,
-        .user-polish main select,
-        .user-polish main textarea,
-        .user-polish #authGate input,
-        .user-polish #authGate select,
-        .user-polish #authGate textarea {
-            transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-        }
-
-        .user-polish main input:focus,
-        .user-polish main select:focus,
-        .user-polish main textarea:focus,
-        .user-polish #authGate input:focus,
-        .user-polish #authGate select:focus,
-        .user-polish #authGate textarea:focus {
-            border-color: rgba(14, 165, 233, .65) !important;
-            box-shadow: 0 0 0 3px rgba(14, 165, 233, .08);
-        }
-
-        .user-polish header nav button.bg-white,
-        .dark .user-polish header nav button.dark\:bg-slate-800 {
-            border: 1px solid rgba(14, 165, 233, .12);
-            box-shadow: 0 0 12px rgba(14, 165, 233, .035);
-        }
-
-        .user-page-heading {
-            position: relative;
-            padding-top: .25rem;
-        }
-
-        .user-page-heading::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: -5px;
-            width: 38px;
-            height: 2px;
-            border-radius: 99px;
-            background: linear-gradient(90deg, rgba(14, 165, 233, .9), rgba(34, 211, 238, .65), transparent);
-            box-shadow: 0 0 8px rgba(34, 211, 238, .12);
-        }
-
-        .user-page-title {
-            font-size: 1.25rem;
-            line-height: 1.75rem;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .dark .user-page-title {
-            color: #ffffff;
-        }
-
-        .user-page-description {
-            margin-top: .25rem;
-            font-size: .75rem;
-            line-height: 1.25rem;
-            color: #94a3b8;
-        }
-
-
-        .user-polish main [class~="rounded-2xl"][class~="border"],
-        .user-auth-card {
-            position: relative;
-            border-color: rgba(14, 165, 233, .14) !important;
-            background-image:
-                linear-gradient(90deg, rgba(14,165,233,.26), rgba(34,211,238,.08), transparent 28px),
-                linear-gradient(180deg, rgba(14,165,233,.22), rgba(34,211,238,.06), transparent 26px);
-            background-repeat: no-repeat;
-            background-size: 30px 1px, 1px 28px;
-            background-position: left top, left top;
-            box-shadow: 0 10px 28px rgba(15,23,42,.035), 0 0 13px rgba(14,165,233,.022);
-        }
-
-        .dark .user-polish main [class~="rounded-2xl"][class~="border"],
-        .dark .user-auth-card {
-            border-color: rgba(56,189,248,.17) !important;
-            background-image:
-                linear-gradient(90deg, rgba(34,211,238,.34), rgba(56,189,248,.09), transparent 30px),
-                linear-gradient(180deg, rgba(34,211,238,.28), rgba(56,189,248,.07), transparent 28px);
-            box-shadow: 0 12px 30px rgba(0,0,0,.14), 0 0 15px rgba(34,211,238,.026);
-        }
-
-        .user-auth-card {
-            box-shadow: 0 16px 42px rgba(15,23,42,.055), 0 0 14px rgba(14,165,233,.024);
-        }
-
-        .dark .user-auth-card {
-            box-shadow: 0 18px 44px rgba(0,0,0,.20), 0 0 16px rgba(34,211,238,.028);
-        }
-
-        .user-polish #authGate > div > div:first-child {
-            background: transparent !important;
-            border: 0 !important;
-            box-shadow: none !important;
-            background-image: none !important;
-        }
-
-        .user-page-title { margin: 0; line-height: 1.4rem; }
-        .user-page-description { margin-top: .20rem !important; line-height: 1rem; }
-
-        .user-desktop-nav {
-            background: transparent !important;
-            padding: 0 !important;
-            gap: .3rem !important;
-        }
-
-        .user-desktop-nav-button {
-            border: 1px solid transparent;
-            color: #64748b;
-            background: transparent;
-            border-radius: .75rem;
-            padding: .45rem .8rem;
-            transition: color .16s ease, border-color .16s ease, background .16s ease, box-shadow .16s ease;
-        }
-
-        .user-desktop-nav-button:hover {
-            color: #0369a1;
-            border-color: rgba(14,165,233,.13);
-            background: rgba(14,165,233,.04);
-        }
-
-        .user-desktop-nav-button.is-active {
-            color: #0369a1;
-            border-color: rgba(14,165,233,.22);
-            background: linear-gradient(135deg, rgba(14,165,233,.08), rgba(34,211,238,.035));
-            box-shadow: 0 0 15px rgba(14,165,233,.04);
-        }
-
-        .dark .user-desktop-nav-button { color: #7f97ad; }
-        .dark .user-desktop-nav-button:hover {
-            color: #bae6fd;
-            border-color: rgba(56,189,248,.15);
-            background: rgba(56,189,248,.035);
-        }
-        .dark .user-desktop-nav-button.is-active {
-            color: #bae6fd;
-            border-color: rgba(56,189,248,.22);
-            background: linear-gradient(135deg, rgba(14,165,233,.08), rgba(34,211,238,.035));
-            box-shadow: 0 0 16px rgba(34,211,238,.045);
-        }
-
-        .transaction-mobile-top {
-            background: transparent !important;
-            border-bottom: 0 !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-        }
-
-
-        .user-polish main [class~="rounded-2xl"][class~="border"] {
-            overflow: hidden;
-        }
-
-        .user-polish main [class~="rounded-2xl"][class~="border"]::after,
-        .user-auth-card::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            background:
-                linear-gradient(90deg, rgba(14,165,233,.28), transparent 42px) top left / 48px 1px no-repeat,
-                linear-gradient(180deg, rgba(14,165,233,.22), transparent 36px) top left / 1px 42px no-repeat,
-                linear-gradient(270deg, rgba(34,211,238,.14), transparent 34px) bottom right / 40px 1px no-repeat,
-                linear-gradient(0deg, rgba(34,211,238,.11), transparent 30px) bottom right / 1px 36px no-repeat;
-            opacity: .75;
-        }
-
-        .dark .user-polish main [class~="rounded-2xl"][class~="border"]::after,
-        .dark .user-auth-card::after {
-            background:
-                linear-gradient(90deg, rgba(34,211,238,.42), transparent 46px) top left / 52px 1px no-repeat,
-                linear-gradient(180deg, rgba(34,211,238,.34), transparent 40px) top left / 1px 46px no-repeat,
-                linear-gradient(270deg, rgba(56,189,248,.20), transparent 38px) bottom right / 44px 1px no-repeat,
-                linear-gradient(0deg, rgba(56,189,248,.16), transparent 34px) bottom right / 1px 40px no-repeat;
-            opacity: .82;
-        }
-
-        .tx-filter-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) minmax(0, 1.18fr);
-            gap: .5rem;
-        }
-
-        .tx-filter-control {
-            position: relative;
-            min-width: 0;
-        }
-
-        .tx-filter-select {
-            width: 100%;
-            min-width: 0;
-            appearance: none;
-            -webkit-appearance: none;
-            padding-right: 2rem !important;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-            cursor: pointer;
-        }
-
-        .tx-filter-chevron {
-            position: absolute;
-            right: .65rem;
-            top: 50%;
-            width: .8rem;
-            height: .8rem;
-            transform: translateY(-50%);
-            color: #94a3b8;
-            pointer-events: none;
-        }
-
-        @media (min-width: 1024px) {
-            .tx-filter-grid {
-                display: flex;
-                width: auto;
-                gap: .5rem;
-            }
-
-            .tx-filter-control:nth-child(1) { width: 142px; }
-            .tx-filter-control:nth-child(2) { width: 142px; }
-            .tx-filter-control:nth-child(3) { width: 156px; }
-        }
-
-        #startupLoader {
-            transition: opacity .18s ease, visibility .18s ease;
-        }
-
-        #startupLoader.startup-loader-leave {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .startup-loader-logo {
-            opacity: 0;
-            animation: arahStartupLogoFade .55s ease forwards;
-        }
-
-        @keyframes arahStartupLogoFade {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .user-polish main [class~="rounded-2xl"][class~="border"],
-        .user-auth-card {
-            overflow: hidden;
-            background-image: none !important;
-            border-color: rgba(14, 165, 233, .18) !important;
-            box-shadow:
-                0 12px 34px rgba(15, 23, 42, .045),
-                0 0 18px rgba(14, 165, 233, .035),
-                0 0 0 1px rgba(14, 165, 233, .025);
-        }
-
-        .dark .user-polish main [class~="rounded-2xl"][class~="border"],
-        .dark .user-auth-card {
-            border-color: rgba(56, 189, 248, .24) !important;
-            box-shadow:
-                0 14px 38px rgba(0, 0, 0, .20),
-                0 0 22px rgba(34, 211, 238, .055),
-                0 0 0 1px rgba(34, 211, 238, .035),
-                inset 0 1px 0 rgba(125, 211, 252, .035);
-        }
-
-        .user-polish main [class~="rounded-2xl"][class~="border"]::after,
-        .user-auth-card::after {
-            display: none !important;
-            content: none !important;
-        }
-
-
-        .user-message-button {
-            position: relative;
-            width: 36px;
-            height: 36px;
-            border: 0;
-            border-radius: 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: #64748b;
-            background: transparent;
-            transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease;
-        }
-
-        .user-message-button:hover,
-        .user-message-button.is-open {
-            color: #0369a1;
-            background: rgba(14, 165, 233, .07);
-            box-shadow: inset 0 0 0 1px rgba(14, 165, 233, .12);
-        }
-
-        .dark .user-message-button {
-            color: #94a3b8;
-        }
-
-        .dark .user-message-button:hover,
-        .dark .user-message-button.is-open {
-            color: #bae6fd;
-            background: rgba(34, 211, 238, .055);
-            box-shadow:
-                inset 0 0 0 1px rgba(56, 189, 248, .16),
-                0 0 14px rgba(34, 211, 238, .035);
-        }
-
-        .user-message-badge {
-            position: absolute;
-            top: -3px;
-            right: -4px;
-            min-width: 18px;
-            height: 18px;
-            padding: 0 5px;
-            border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: #0ea5e9;
-            color: #fff;
-            border: 2px solid #fff;
-            font-size: 9px;
-            line-height: 1;
-            font-weight: 800;
-            box-shadow: 0 3px 10px rgba(14, 165, 233, .24);
-        }
-
-
-        .user-message-badge[hidden] {
-            display: none !important;
-        }
-        .dark .user-message-badge {
-            background: #22d3ee;
-            color: #082f49;
-            border-color: #0f172a;
-        }
-
-        #userMessagePanel {
-            position: fixed;
-            top: 76px;
-            right: max(16px, calc((100vw - 1600px) / 2 + 24px));
-            z-index: 90;
-            width: min(380px, calc(100vw - 32px));
-            max-height: min(68vh, 620px);
-            overflow: hidden;
-            border-radius: 18px;
-            border: 1px solid rgba(14, 165, 233, .16);
-            background: rgba(255, 255, 255, .98);
-            box-shadow:
-                0 22px 60px rgba(15, 23, 42, .16),
-                0 0 22px rgba(14, 165, 233, .035);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-        }
-
-        .dark #userMessagePanel {
-            border-color: rgba(56, 189, 248, .20);
-            background: rgba(6, 16, 29, .98);
-            box-shadow:
-                0 24px 64px rgba(0, 0, 0, .34),
-                0 0 26px rgba(34, 211, 238, .055);
-        }
-
-        .user-message-panel-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 14px 15px;
-            border-bottom: 1px solid rgba(148, 163, 184, .14);
-        }
-
-        .dark .user-message-panel-head {
-            border-bottom-color: rgba(56, 189, 248, .10);
-        }
-
-        .user-message-panel-body {
-            max-height: min(58vh, 530px);
-            overflow-y: auto;
-            padding: 8px;
-        }
-
-        .user-message-empty {
-            padding: 34px 18px;
-            text-align: center;
-            color: #94a3b8;
-            font-size: 11px;
-            line-height: 1.55;
-        }
-
-        .user-message-item {
-            position: relative;
-            width: 100%;
-            text-align: left;
-            padding: 12px;
-            border: 1px solid transparent;
-            border-radius: 14px;
-            background: transparent;
-            transition: background-color .16s ease, border-color .16s ease;
-        }
-
-        .user-message-item + .user-message-item {
-            margin-top: 4px;
-        }
-
-        .user-message-item:hover {
-            background: rgba(14, 165, 233, .04);
-            border-color: rgba(14, 165, 233, .08);
-        }
-
-        .dark .user-message-item:hover {
-            background: rgba(34, 211, 238, .035);
-            border-color: rgba(56, 189, 248, .09);
-        }
-
-        .user-message-item.is-unread {
-            background: rgba(14, 165, 233, .055);
-            border-color: rgba(14, 165, 233, .11);
-        }
-
-        .dark .user-message-item.is-unread {
-            background: rgba(34, 211, 238, .045);
-            border-color: rgba(56, 189, 248, .12);
-        }
-
-        .user-message-unread-dot {
-            position: absolute;
-            top: 14px;
-            right: 13px;
-            width: 7px;
-            height: 7px;
-            border-radius: 999px;
-            background: #0ea5e9;
-            box-shadow: 0 0 10px rgba(14, 165, 233, .30);
-        }
-
-        .dark .user-message-unread-dot {
-            background: #22d3ee;
-        }
-
-        .user-message-kind {
-            display: inline-flex;
-            align-items: center;
-            border-radius: 999px;
-            padding: 3px 7px;
-            font-size: 8px;
-            line-height: 1;
-            font-weight: 800;
-            letter-spacing: .02em;
-            background: rgba(14, 165, 233, .08);
-            color: #0369a1;
-        }
-
-        .dark .user-message-kind {
-            background: rgba(34, 211, 238, .07);
-            color: #a5f3fc;
-        }
-
-        .user-message-mark-all {
-            border: 0;
-            background: transparent;
-            color: #0284c7;
-            font-size: 9px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .user-message-mark-all:disabled {
-            opacity: .42;
-            cursor: default;
-        }
-
-        .dark .user-message-mark-all {
-            color: #7dd3fc;
-        }
-
-        @media (max-width: 640px) {
-            #userMessagePanel {
-                top: 72px;
-                left: 12px;
-                right: 12px;
-                width: auto;
-            }
-        }
-
-
-        #authTabs .auth-tab-selected {
-            background: #ffffff !important;
-            color: #0056a3 !important;
-            box-shadow:
-                0 1px 3px rgba(15, 23, 42, .08),
-                0 0 0 1px rgba(14, 165, 233, .05);
-        }
-
-        #authTabs .auth-tab-idle {
-            color: #64748b !important;
-        }
-
-        html.dark #authTabs .auth-tab-selected {
-            background: #ffffff !important;
-            color: #0056a3 !important;
-            box-shadow:
-                0 2px 7px rgba(0, 0, 0, .18),
-                0 0 14px rgba(34, 211, 238, .05);
-        }
-
-        html.dark #authTabs .auth-tab-idle {
-            color: #94a3b8 !important;
-        }
-
-        .auth-compact-placeholder::placeholder {
-            font-size: 11px;
-            line-height: 1rem;
-        }
-
-
-        #licenseGate {
-            background: #f8fafc;
-        }
-
-        html.dark #licenseGate {
-            background: #0b1220;
-        }
-
-        .license-gate-card {
-            border-color: rgba(14,165,233,.16) !important;
-            box-shadow: 0 18px 54px rgba(15,23,42,.07), 0 0 18px rgba(14,165,233,.025);
-        }
-
-        html.dark .license-gate-card {
-            border-color: rgba(56,189,248,.18) !important;
-            box-shadow: 0 22px 60px rgba(0,0,0,.22), 0 0 22px rgba(34,211,238,.035);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .user-polish main input,
-            .user-polish main select,
-            .user-polish main textarea {
-                transition: none !important;
-            }
-        }
-
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/app.css?v=20261209-tidy3">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -932,7 +304,7 @@
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Periode Laporan</span>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                    <input type="month" id="dashboardMonthFilter" onchange="renderDashboard()" onclick="openPickerSafely(this)" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
+                    <input type="month" id="dashboardMonthFilter" onchange="renderDashboard()" onclick="openDatePicker(this)" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none cursor-pointer">
                 </div>
             </div>
 
@@ -1006,7 +378,7 @@
 
     <button
         type="button"
-        onclick="toggleObscure()"
+        onclick="toggleBalanceVisibility()"
         class="
             shrink-0
             inline-flex items-center justify-center
@@ -1868,7 +1240,7 @@
                         <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Import Transaksi CSV</span><span class="mt-0.5 block text-[11px] text-slate-400">Masukkan riwayat transaksi dari file CSV.</span></span>
                         <i data-lucide="file-up" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     </button>
-                    <button type="button" onclick="openWipeModal()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-rose-50/60 dark:hover:bg-rose-950/20 transition-colors">
+                    <button type="button" onclick="openDeleteAllModal()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-rose-50/60 dark:hover:bg-rose-950/20 transition-colors">
                         <span class="w-9 h-9 shrink-0 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span>
                         <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-rose-600 dark:text-rose-400">Hapus Seluruh Data</span><span class="mt-0.5 block text-[11px] text-slate-400">Kosongkan seluruh data workspace dan mulai dari awal.</span></span>
                         <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-slate-400"></i>
@@ -2074,7 +1446,7 @@
                 type="date"
                 id="form-date"
                 required
-                onclick="openPickerSafely(this)"
+                onclick="openDatePicker(this)"
                 class="arah-date-native"
             >
         </div>
@@ -2092,7 +1464,7 @@
             required
             inputmode="decimal"
             autocomplete="off"
-            oninput="formatInputNominal(this)"
+            oninput="formatAmountInput(this)"
             placeholder="Contoh: 100.000"
             class="arah-form-control 
                 block w-full min-w-0 max-w-full
@@ -2223,7 +1595,7 @@
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5" id="setupAccTitle"><i data-lucide="wallet" class="text-blueSystem-500 w-4 h-4"></i> Tambah Akun</h3>
                 <button onclick="closeSettingsModal('account')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form id="setupAccountForm" onsubmit="saveSetupAccount(event)" class="p-5 space-y-3.5">
+            <form id="setupAccountForm" onsubmit="saveAccount(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="setup-acc-edit-id">
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase">Nama Akun Finansial</label>
@@ -2266,7 +1638,7 @@
                         <input
                             type="date"
                             id="setup-acc-initial-date"
-                            onclick="openPickerSafely(this)"
+                            onclick="openDatePicker(this)"
                             class="arah-date-native"
                         >
                     </div>
@@ -2290,7 +1662,7 @@
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5" id="setupCatTitle"><i data-lucide="tag" class="text-blueSystem-500 w-4 h-4"></i> Tambah Kategori</h3>
                 <button onclick="closeSettingsModal('category')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form id="setupCategoryForm" onsubmit="saveSetupCategory(event)" class="p-5 space-y-3.5">
+            <form id="setupCategoryForm" onsubmit="saveCategory(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="setup-cat-edit-old-name">
                 <input type="hidden" id="setup-cat-edit-old-type">
                 <div class="space-y-1">
@@ -2672,7 +2044,7 @@
                         <input
                             id="loanDateInput"
                             type="date"
-                            onclick="openPickerSafely(this)"
+                            onclick="openDatePicker(this)"
                             class="arah-date-native"
                             required
                         >
@@ -2686,7 +2058,7 @@
                         type="text"
                         inputmode="decimal"
                         placeholder="0"
-                        oninput="formatInputNominal(this)"
+                        oninput="formatAmountInput(this)"
                         class="arah-form-control w-full min-w-0 max-w-full box-border bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500"
                         required
                     >
@@ -2701,7 +2073,7 @@
                     <input
                         id="loanDueDateInput"
                         type="date"
-                        onclick="openPickerSafely(this)"
+                        onclick="openDatePicker(this)"
                         class="arah-date-native"
                     >
                 </div>
@@ -3278,7 +2650,7 @@
                         type="text"
                         inputmode="decimal"
                         placeholder="0"
-                        oninput="formatInputNominal(this); updateRepaymentSourceContinueButton();"
+                        oninput="formatAmountInput(this); updateRepaymentSourceContinueButton();"
                         class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500"
                     >
                 </div>
@@ -3292,7 +2664,7 @@
                             <input
                                 id="repaymentNewDateInput"
                                 type="date"
-                                onclick="openPickerSafely(this)"
+                                onclick="openDatePicker(this)"
                                 onchange="updateRepaymentSourceContinueButton()"
                                 class="arah-date-native"
                             >
@@ -3531,7 +2903,7 @@
                             <input
                                 id="loanRepaymentDateInput"
                                 type="date"
-                                onclick="openPickerSafely(this)"
+                                onclick="openDatePicker(this)"
                                 class="arah-date-native"
                                 required
                             >
@@ -3539,7 +2911,7 @@
                     </div>
                     <div class="min-w-0">
                         <label for="loanRepaymentAmountInput" class="block mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Nominal</label>
-                        <input id="loanRepaymentAmountInput" type="text" inputmode="decimal" placeholder="0" oninput="formatInputNominal(this)" class="arah-form-control w-full min-w-0 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500" required>
+                        <input id="loanRepaymentAmountInput" type="text" inputmode="decimal" placeholder="0" oninput="formatAmountInput(this)" class="arah-form-control w-full min-w-0 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-blueSystem-500" required>
                     </div>
                 </div>
 
@@ -3575,8 +2947,8 @@
                 </p>
             </div>
             <div class="flex gap-2">
-                <button onclick="closeDeleteModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-semibold">Batal</button>
-                <button id="confirmDeleteBtn" type="button" onclick="confirmDeleteTarget()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-semibold">Ya, Hapus</button>
+                <button onclick="closeDeleteConfirm()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                <button id="confirmDeleteBtn" type="button" onclick="confirmDelete()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-semibold">Ya, Hapus</button>
             </div>
         </div>
     </div>
@@ -3587,11 +2959,11 @@
             <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><i data-lucide="trash-2" class="w-7 h-7"></i></div>
             <div class="space-y-1.5">
                 <h4 class="font-bold text-base text-slate-900 dark:text-white">Kosongkan Seluruh Data?</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Tindakan ini menghapus <strong class="text-rose-600 dark:text-rose-400">seluruh riwayat transaksi, akun, dan kategori</strong> secara permanen.</p>
+                <p class="text-xs text-slate-400 leading-relaxed">Tindakan ini menghapus <strong class="text-rose-600 dark:text-rose-400">seluruh riwayat transaksi, akun, kategori, serta catatan hutang dan piutang</strong> secara permanen.</p>
             </div>
             <div class="flex gap-2 pt-2">
-                <button onclick="closeWipeModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl text-xs font-bold transition-colors">Batal</button>
-                <button id="confirmWipeBtn" onclick="executeWipeAllData()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shadow-rose-600/20">Ya, Hapus Semua</button>
+                <button onclick="closeDeleteAllModal()" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl text-xs font-bold transition-colors">Batal</button>
+                <button id="confirmWipeBtn" onclick="deleteAllData()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm shadow-rose-600/20">Ya, Hapus Semua</button>
             </div>
         </div>
     </div>
@@ -3651,15 +3023,34 @@
         document.querySelector('#burgerBtn i').setAttribute('data-lucide', 'menu');
         lucide.createIcons();
     }
-    function openWipeModal() { document.getElementById('wipeDataModal').classList.remove('hidden'); }
-    function closeWipeModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
+    function openDeleteAllModal() { document.getElementById('wipeDataModal').classList.remove('hidden'); }
+    function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0"></script>
-    <script src="supabase-config.js?v=20260813-v4"></script>
-    <script src="supabase-auth.js?v=20260901-loader5"></script>
-    <script src="privacy-vault.js?v=20260813-emailreset1"></script>
-    <script src="supabase-data.js?v=20260813-user5"></script>
-    <script src="activity.js?v=20260813-v4.1"></script>
-    <script src="app.js?v=20260904-repayment-ready1"></script>
+    <script src="js/services/config.js?v=20261209-tidy3"></script>
+    <script src="js/services/auth.js?v=20261209-tidy3"></script>
+    <script src="js/services/vault.js?v=20261209-tidy3"></script>
+    <script src="js/services/data.js?v=20261209-tidy3"></script>
+    <script src="js/services/activity.js?v=20261209-tidy3"></script>
+    <!-- App scripts: load order matters (later files use functions from earlier ones). -->
+    <script src="js/app/core/state.js?v=20261209-tidy3"></script>
+    <script src="js/app/core/utils.js?v=20261209-tidy3"></script>
+    <script src="js/app/core/data.js?v=20261209-tidy3"></script>
+    <script src="js/app/core/ui.js?v=20261209-tidy3"></script>
+    <script src="js/app/features/messages.js?v=20261209-tidy3"></script>
+    <script src="js/app/features/license.js?v=20261209-tidy3"></script>
+    <script src="js/app/pages/dashboard.js?v=20261209-tidy3"></script>
+    <script src="js/app/pages/transactions.js?v=20261209-tidy3"></script>
+    <script src="js/app/loans/core.js?v=20261209-tidy3"></script>
+    <script src="js/app/loans/form.js?v=20261209-tidy3"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261209-tidy3"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261209-tidy3"></script>
+    <script src="js/app/loans/detail.js?v=20261209-tidy3"></script>
+    <script src="js/app/pages/reports.js?v=20261209-tidy3"></script>
+    <script src="js/app/pages/settings.js?v=20261209-tidy3"></script>
+    <script src="js/app/features/transaction-form.js?v=20261209-tidy3"></script>
+    <script src="js/app/core/sync.js?v=20261209-tidy3"></script>
+    <script src="js/app/features/csv-import.js?v=20261209-tidy3"></script>
+    <script src="js/app/app-shell.js?v=20261209-tidy3"></script>
 </body>
 </html>

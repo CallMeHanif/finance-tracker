@@ -1,4 +1,3 @@
-
 (function initializeARAHAuthModule() {
     const startupLoaderShownAt = performance.now();
     const startupLoaderMinimumMs = 1000;
@@ -16,17 +15,13 @@
         return;
     }
 
-    const client = supabaseLibrary.createClient(
-        config.url,
-        config.publishableKey,
-        {
-            auth: {
-                persistSession: true,
-                autoRefreshToken: true,
-                detectSessionInUrl: true
-            }
-        }
-    );
+    const client = supabaseLibrary.createClient(config.url, config.publishableKey, {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+        },
+    });
 
     window.arahSupabase = client;
 
@@ -45,8 +40,7 @@
     }
 
     function cleanAuthCallbackUrl() {
-        const url =
-            new URL(window.location.href);
+        const url = new URL(window.location.href);
 
         const authParams = [
             'code',
@@ -60,7 +54,7 @@
             'token_hash',
             'error',
             'error_code',
-            'error_description'
+            'error_description',
         ];
 
         let changed = false;
@@ -74,17 +68,9 @@
 
         if (
             url.hash &&
-            (
-                url.hash.includes(
-                    'access_token='
-                ) ||
-                url.hash.includes(
-                    'refresh_token='
-                ) ||
-                url.hash.includes(
-                    'error='
-                )
-            )
+            (url.hash.includes('access_token=') ||
+                url.hash.includes('refresh_token=') ||
+                url.hash.includes('error='))
         ) {
             url.hash = '';
             changed = true;
@@ -94,11 +80,7 @@
             return;
         }
 
-        window.history.replaceState(
-            {},
-            document.title,
-            `${url.pathname}${url.search}${url.hash}`
-        );
+        window.history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
     }
 
     function setButtonBusy(button, busy, busyLabel, idleLabel) {
@@ -208,104 +190,53 @@
         if (nameElement) nameElement.textContent = name;
     }
 
+    function hideStartupLoader() {
+        const loader = getElement('startupLoader');
 
-        function hideStartupLoader() {
-        const loader =
-            getElement('startupLoader');
-
-        if (
-            !loader ||
-            loader.dataset.closed === '1'
-        ) {
+        if (!loader || loader.dataset.closed === '1') {
             return;
         }
 
-        const transitionToken =
-            String(
-                (
-                    Number(
-                        loader.dataset
-                            .transitionToken
-                    ) || 0
-                ) + 1
-            );
+        const transitionToken = String((Number(loader.dataset.transitionToken) || 0) + 1);
 
-        loader.dataset.transitionToken =
-            transitionToken;
+        loader.dataset.transitionToken = transitionToken;
 
-        const elapsed =
-            performance.now() -
-            startupLoaderShownAt;
+        const elapsed = performance.now() - startupLoaderShownAt;
 
-        const remaining =
-            Math.max(
-                0,
-                startupLoaderMinimumMs -
-                elapsed
-            );
+        const remaining = Math.max(0, startupLoaderMinimumMs - elapsed);
 
         window.setTimeout(() => {
-
-            if (
-                loader.dataset
-                    .transitionToken !==
-                transitionToken
-            ) {
+            if (loader.dataset.transitionToken !== transitionToken) {
                 return;
             }
 
-            loader.classList.add(
-                'startup-loader-leave'
-            );
+            loader.classList.add('startup-loader-leave');
 
             window.setTimeout(() => {
-
-                if (
-                    loader.dataset
-                        .transitionToken !==
-                    transitionToken
-                ) {
+                if (loader.dataset.transitionToken !== transitionToken) {
                     return;
                 }
 
-                loader.classList.add(
-                    'hidden'
-                );
+                loader.classList.add('hidden');
 
-                loader.dataset.closed =
-                    '1';
-
+                loader.dataset.closed = '1';
             }, 220);
-
         }, remaining);
     }
 
     function showStartupLoader() {
-    const loader =
-        getElement('startupLoader');
+        const loader = getElement('startupLoader');
 
-    if (!loader) return;
+        if (!loader) return;
 
-    const transitionToken =
-        String(
-            (
-                Number(
-                    loader.dataset
-                        .transitionToken
-                ) || 0
-            ) + 1
-        );
+        const transitionToken = String((Number(loader.dataset.transitionToken) || 0) + 1);
 
-    loader.dataset.transitionToken =
-        transitionToken;
+        loader.dataset.transitionToken = transitionToken;
 
-    loader.dataset.closed = '0';
+        loader.dataset.closed = '0';
 
-    loader.classList.remove(
-        'hidden',
-        'startup-loader-leave'
-    );
-}
+        loader.classList.remove('hidden', 'startup-loader-leave');
+    }
 
     function showGate() {
         const gate = getElement('authGate');
@@ -371,18 +302,13 @@
     }
 
     function resolveVaultPasswordWaiters(password) {
-        const cleanPassword =
-            String(password || '');
+        const cleanPassword = String(password || '');
 
-        if (
-            !cleanPassword ||
-            !vaultPasswordWaiters.length
-        ) {
+        if (!cleanPassword || !vaultPasswordWaiters.length) {
             return;
         }
 
-        const waiters =
-            vaultPasswordWaiters;
+        const waiters = vaultPasswordWaiters;
 
         vaultPasswordWaiters = [];
 
@@ -397,8 +323,8 @@
 
     async function waitForVaultPassword(message = 'Masukkan password untuk membuka data ARAH.') {
         if (pendingVaultPassword) {
-        return pendingVaultPassword;
-}
+            return pendingVaultPassword;
+        }
 
         showGate();
         showMode('login');
@@ -434,7 +360,7 @@
 
         const { data, error } = await client.auth.signInWithPassword({
             email: cleanEmail,
-            password: cleanPassword
+            password: cleanPassword,
         });
 
         if (error) {
@@ -465,9 +391,9 @@
             options: {
                 emailRedirectTo,
                 data: {
-                    full_name: String(name || '').trim()
-                }
-            }
+                    full_name: String(name || '').trim(),
+                },
+            },
         });
 
         if (error) throw error;
@@ -494,11 +420,9 @@
         let signOutError = null;
 
         try {
-
-            const { error } =
-                await client.auth.signOut({
-                    scope: 'local'
-                });
+            const { error } = await client.auth.signOut({
+                scope: 'local',
+            });
 
             signOutError = error || null;
         } catch (error) {
@@ -509,15 +433,13 @@
         pendingVaultPassword = '';
         vaultPasswordWaiters = [];
 
-        const emailInput =
-            getElement('authLoginEmail');
+        const emailInput = getElement('authLoginEmail');
 
         if (emailInput) {
             emailInput.readOnly = false;
         }
 
-        getElement('licenseGate')
-            ?.classList.add('hidden');
+        getElement('licenseGate')?.classList.add('hidden');
 
         updateAccountUI(null);
 
@@ -527,13 +449,9 @@
 
         if (
             signOutError &&
-            !String(
-                signOutError?.message || ''
-            )
+            !String(signOutError?.message || '')
                 .toLowerCase()
-                .includes(
-                    'auth session missing'
-                )
+                .includes('auth session missing')
         ) {
             console.warn(
                 'Logout ARAH selesai secara lokal, tetapi Supabase mengembalikan peringatan:',
@@ -541,9 +459,7 @@
             );
         }
 
-        window.location.replace(
-            `${window.location.origin}${window.location.pathname}`
-        );
+        window.location.replace(`${window.location.origin}${window.location.pathname}`);
     }
 
     async function requireSession() {
@@ -643,94 +559,63 @@
             }
         });
 
-        const {
-    data,
-    error
-} = await client.auth.getSession();
+        const { data, error } = await client.auth.getSession();
 
-if (error) {
-    console.error(
-        'Gagal membaca sesi ARAH:',
-        error
-    );
+        if (error) {
+            console.error('Gagal membaca sesi ARAH:', error);
 
-    showMessage(
-        friendlyAuthError(error)
-    );
-}
+            showMessage(friendlyAuthError(error));
+        }
 
-cleanAuthCallbackUrl();
+        cleanAuthCallbackUrl();
 
-let verifiedSession =
-    data?.session || null;
+        let verifiedSession = data?.session || null;
 
-if (verifiedSession) {
-    try {
-        const {
-            data: userData,
-            error: userError
-        } =
-            await client.auth.getUser();
+        if (verifiedSession) {
+            try {
+                const { data: userData, error: userError } = await client.auth.getUser();
 
-        if (
-            userError ||
-            !userData?.user
-        ) {
-            const errorMessage =
-                String(
-                    userError?.message || ''
-                ).toLowerCase();
+                if (userError || !userData?.user) {
+                    const errorMessage = String(userError?.message || '').toLowerCase();
 
-            const authSessionMissing =
-                errorMessage.includes(
-                    'auth session missing'
-                ) ||
-                Number(userError?.status) === 401 ||
-                Number(userError?.status) === 403;
+                    const authSessionMissing =
+                        errorMessage.includes('auth session missing') ||
+                        Number(userError?.status) === 401 ||
+                        Number(userError?.status) === 403;
 
-            if (authSessionMissing) {
-                console.warn(
-                    'Session lokal ARAH sudah tidak valid. Kembali ke halaman login.'
-                );
+                    if (authSessionMissing) {
+                        console.warn(
+                            'Session lokal ARAH sudah tidak valid. Kembali ke halaman login.'
+                        );
 
-                verifiedSession = null;
-                currentSession = null;
-                pendingVaultPassword = '';
-                vaultPasswordWaiters = [];
+                        verifiedSession = null;
+                        currentSession = null;
+                        pendingVaultPassword = '';
+                        vaultPasswordWaiters = [];
 
-                try {
-                    await client.auth.signOut({
-                        scope: 'local'
-                    });
-                } catch (_) {}
-            } else {
-
-                console.warn(
-                    'Validasi session ARAH belum dapat dilakukan:',
-                    userError
-                );
+                        try {
+                            await client.auth.signOut({
+                                scope: 'local',
+                            });
+                        } catch (_) {}
+                    } else {
+                        console.warn('Validasi session ARAH belum dapat dilakukan:', userError);
+                    }
+                }
+            } catch (validationError) {
+                console.warn('Validasi session ARAH belum dapat dilakukan:', validationError);
             }
         }
-    } catch (validationError) {
-        console.warn(
-            'Validasi session ARAH belum dapat dilakukan:',
-            validationError
-        );
-    }
-}
 
-if (verifiedSession) {
-    resolveAuthenticated(
-        verifiedSession
-    );
-} else {
-    showMode('login');
-    showGate();
-    hideStartupLoader();
-}
+        if (verifiedSession) {
+            resolveAuthenticated(verifiedSession);
+        } else {
+            showMode('login');
+            showGate();
+            hideStartupLoader();
+        }
 
-        client.auth.onAuthStateChange(
-            (event, session) => {
+        client.auth.onAuthStateChange((event, session) => {
             currentSession = session || null;
 
             if (session) {
@@ -743,15 +628,13 @@ if (verifiedSession) {
                 pendingVaultPassword = '';
                 vaultPasswordWaiters = [];
 
-                const emailInput =
-                    getElement('authLoginEmail');
+                const emailInput = getElement('authLoginEmail');
 
                 if (emailInput) {
                     emailInput.readOnly = false;
                 }
 
-                getElement('licenseGate')
-                    ?.classList.add('hidden');
+                getElement('licenseGate')?.classList.add('hidden');
 
                 updateAccountUI(null);
 
@@ -777,7 +660,7 @@ if (verifiedSession) {
 
         clearVaultPassword: () => {
             pendingVaultPassword = '';
-        }
+        },
     };
 
     window.ARAHAuth.ready = init();
