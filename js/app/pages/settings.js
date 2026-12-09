@@ -43,7 +43,7 @@ function renderSettingsPage() {
             accountList.innerHTML = accountGroups
                 .map(
                     group => `
-                <section class="mb-5 last:mb-0">
+                <section>
                     <h3 class="px-1 pb-2 pt-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                         ${escapeHtml(formatAccountGroupTitle(group.type))}
                     </h3>
@@ -148,7 +148,7 @@ function renderSettingsPage() {
             categoryList.innerHTML = categoryGroups
                 .map(
                     group => `
-                <section class="mb-5 last:mb-0">
+                <section>
                     <h3 class="px-1 pb-2 pt-1 text-xs font-bold text-slate-500 dark:text-slate-400">
                         ${escapeHtml(group.title)}
                     </h3>
@@ -277,7 +277,7 @@ function saveAccount(e) {
 
     const type = normalizeText(document.getElementById('setup-acc-type').value);
 
-    const initBal = normalizeMoney(document.getElementById('setup-acc-balance').value);
+    const initBal = parseSignedAmount(document.getElementById('setup-acc-balance').value);
 
     const initialDateInput = document.getElementById('setup-acc-initial-date');
 
@@ -346,7 +346,7 @@ function editAccount(name) {
     document.getElementById('setup-acc-edit-id').value = acc.name;
     document.getElementById('setup-acc-name').value = acc.name;
     document.getElementById('setup-acc-type').value = acc.type;
-    document.getElementById('setup-acc-balance').value = acc.initial;
+    document.getElementById('setup-acc-balance').value = formatAmountForInput(acc.initial);
 
     const initialDateInput = document.getElementById('setup-acc-initial-date');
 

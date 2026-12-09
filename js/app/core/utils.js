@@ -84,6 +84,29 @@ function formatAmountInput(input) {
     input.value = decimalPart === null ? formattedInteger : `${formattedInteger},${decimalPart}`;
 }
 
+// Same as formatAmountInput, but keeps a leading minus sign.
+function formatSignedAmountInput(input) {
+    const negative = /^\s*-/.test(input.value);
+    formatAmountInput(input);
+    if (negative) input.value = `-${input.value}`;
+}
+
+function parseSignedAmount(value) {
+    const text = String(value ?? '').trim();
+    const amount = parseAmount(text.replace(/^-/, ''));
+    return text.startsWith('-') ? -amount : amount;
+}
+
+// Number -> "1.111.111,11" for putting back into an amount field.
+function formatAmountForInput(amount) {
+    const number = normalizeMoney(amount);
+    const decimals = Number.isInteger(number) ? 0 : 2;
+    return new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: 2,
+    }).format(number);
+}
+
 function getToday() {
     const today = new Date();
 
@@ -112,6 +135,14 @@ function formatDate(stringIso) {
     if (!match) return value || '-';
     const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
     return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// "2026-12" -> "Des 2026"
+function formatShortMonthLabel(monthValue) {
+    const match = String(monthValue || '').match(/^(\d{4})-(\d{2})$/);
+    if (!match) return monthValue;
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+    return date.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
 }
 
 function formatMonthLabel(monthValue) {

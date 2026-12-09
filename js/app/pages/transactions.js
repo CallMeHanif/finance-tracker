@@ -44,7 +44,26 @@ function scheduleTransactionSearch() {
     }, 200);
 }
 
+// Mobile filter chips show the chosen value, or a short default label.
+function updateTransactionFilterChips() {
+    document.querySelectorAll('.tx-chip').forEach(chip => {
+        const select = chip.querySelector('select');
+        const text = chip.querySelector('.tx-chip-text');
+        if (!select || !text) return;
+
+        const value = select.value;
+        let label = chip.dataset.chipDefault;
+        if (value) {
+            label = select.id === 'txMonthFilterMobile' ? formatShortMonthLabel(value) : value;
+        }
+
+        text.textContent = label;
+        chip.classList.toggle('is-active', Boolean(value));
+    });
+}
+
 function renderTransactionsPage(selectedMonth) {
+    updateTransactionFilterChips();
     const currentMonth = getCurrentMonth();
     const summaryMonth = selectedMonth || currentMonth;
     const liveBalances = calculateBalancesUntil(summaryMonth);

@@ -21,13 +21,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261209-tidy3">
+    <link rel="stylesheet" href="css/styles.css?v=20261209-ui1">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261209-tidy3">
+    <link rel="stylesheet" href="css/app.css?v=20261209-ui1">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -673,11 +673,11 @@
 
         
         <div id="page-transactions" class="page-content hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            <div class="transaction-mobile-top md:hidden col-span-full px-1 pb-1">
+            <div class="transaction-mobile-top md:hidden col-span-full pb-1">
                 <div class="px-1 flex items-start justify-between gap-3 user-page-heading">
                     <div class="min-w-0">
                         <h1 class="user-page-title">Transaksi</h1>
-                        <p class="user-page-description">Kelola seluruh transaksi keuanganmu.</p>
+                        <p class="user-page-description">Semua catatan uangmu.</p>
                     </div>
                 </div>
 
@@ -694,27 +694,28 @@
                     >
                 </div>
 
-                <div class="tx-filter-grid mt-2.5">
-                    <div class="tx-filter-control">
-                        <select id="txMonthFilterMobile" onchange="syncTransactionFilters('mobile')" aria-label="Filter tanggal transaksi" class="tx-filter-select block bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-3 py-2.5 text-[10px] focus:outline-none focus:border-blueSystem-500">
-                            <option value="">Semua Tanggal</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="tx-filter-chevron"></i>
-                    </div>
-                    <div class="tx-filter-control">
-                        <select id="txFilterAccountMobile" onchange="syncTransactionFilters('mobile')" aria-label="Filter akun" class="tx-filter-select block bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-3 py-2.5 text-[10px] focus:outline-none focus:border-blueSystem-500"></select>
-                        <i data-lucide="chevron-down" class="tx-filter-chevron"></i>
-                    </div>
-                    <div class="tx-filter-control">
-                        <select id="txFilterCategoryMobile" onchange="syncTransactionFilters('mobile')" aria-label="Filter kategori" class="tx-filter-select block bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-3 py-2.5 text-[10px] focus:outline-none focus:border-blueSystem-500"></select>
-                        <i data-lucide="chevron-down" class="tx-filter-chevron"></i>
-                    </div>
+                <div class="tx-chip-row mt-2.5">
+                    <label class="tx-chip" data-chip-default="Tanggal">
+                        <span class="tx-chip-text">Tanggal</span>
+                        <i data-lucide="chevron-down" class="tx-chip-chevron"></i>
+                        <select id="txMonthFilterMobile" onchange="syncTransactionFilters('mobile')" aria-label="Filter tanggal transaksi" class="tx-chip-select"><option value="">Semua Tanggal</option></select>
+                    </label>
+                    <label class="tx-chip" data-chip-default="Akun">
+                        <span class="tx-chip-text">Akun</span>
+                        <i data-lucide="chevron-down" class="tx-chip-chevron"></i>
+                        <select id="txFilterAccountMobile" onchange="syncTransactionFilters('mobile')" aria-label="Filter akun" class="tx-chip-select"></select>
+                    </label>
+                    <label class="tx-chip" data-chip-default="Kategori">
+                        <span class="tx-chip-text">Kategori</span>
+                        <i data-lucide="chevron-down" class="tx-chip-chevron"></i>
+                        <select id="txFilterCategoryMobile" onchange="syncTransactionFilters('mobile')" aria-label="Filter kategori" class="tx-chip-select"></select>
+                    </label>
                 </div>
             </div>
 
             <div class="hidden md:block col-span-full px-1 user-page-heading">
                 <h1 class="user-page-title">Transaksi</h1>
-                <p class="user-page-description">Kelola seluruh transaksi keuanganmu.</p>
+                <p class="user-page-description">Semua catatan uangmu.</p>
             </div>
 
             <div class="hidden md:block lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24 max-h-[calc(100vh-120px)] overflow-y-auto pr-1 custom-scrollbar">
@@ -1168,7 +1169,7 @@
         <div id="page-reports" class="page-content hidden space-y-5">
             <div class="px-1 user-page-heading">
                 <h1 class="user-page-title">Laporan</h1>
-                <p class="user-page-description">Pantau pola pendapatan, pengeluaran, dan kategori keuanganmu.</p>
+                <p class="user-page-description">Lihat ke mana uangmu mengalir.</p>
             </div>
             <div class="grid grid-cols-1 gap-5">
                 <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm">
@@ -1211,7 +1212,7 @@
                 <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
                     <button type="button" onclick="switchPage('settings-accounts')" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
                         <span class="w-9 h-9 shrink-0 rounded-xl bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-                        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Akun Keuangan</span><span class="mt-0.5 block text-[11px] text-slate-400">Kelola rekening, cash, e-wallet, dan tabungan.</span></span>
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Akun Keuangan</span><span class="mt-0.5 block text-[11px] text-slate-400">Atur rekening, cash, dan e-wallet.</span></span>
                         <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     </button>
                     <button type="button" onclick="switchPage('settings-categories')" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
@@ -1272,8 +1273,7 @@
         <div id="page-settings-accounts" class="page-content hidden space-y-4">
             <div class="flex items-center justify-between gap-3 px-1">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" onclick="switchPage('settings')" aria-label="Kembali ke Pengaturan" class="w-9 h-9 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-500 flex items-center justify-center"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
-                    <div class="min-w-0"><h1 class="user-page-title">Akun Keuangan</h1><p class="user-page-description">Kelola seluruh akun yang digunakan di ARAH.</p></div>
+                    <div class="min-w-0"><h1 class="user-page-title">Akun Keuangan</h1><p class="user-page-description">Semua rekening dan dompetmu.</p></div>
                 </div>
                 <div class="shrink-0 flex items-center gap-2">
                     <button type="button" onclick="openSettingsModal('account')" class="bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2 px-3 rounded-xl text-[11px] transition-all flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Tambah Akun</span><span class="sm:hidden">Tambah</span></button>
@@ -1281,15 +1281,14 @@
             </div>
             <div
                 id="setupAccountsCardList"
-                class="space-y-0"
+                class="space-y-5"
             ></div>
         </div>
 
         <div id="page-settings-categories" class="page-content hidden space-y-4">
             <div class="flex items-center justify-between gap-3 px-1">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" onclick="switchPage('settings')" aria-label="Kembali ke Pengaturan" class="w-9 h-9 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-500 flex items-center justify-center"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
-                    <div class="min-w-0"><h1 class="user-page-title">Kategori Transaksi</h1><p class="user-page-description">Kelola kategori uang masuk, keluar, dan netral.</p></div>
+                    <div class="min-w-0"><h1 class="user-page-title">Kategori Transaksi</h1><p class="user-page-description">Atur kelompok transaksimu.</p></div>
                 </div>
                 <div class="shrink-0 flex items-center gap-2">
                     <button type="button" onclick="openSettingsModal('category')" class="bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2 px-3 rounded-xl text-[11px] transition-all flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Tambah Kategori</span><span class="sm:hidden">Tambah</span></button>
@@ -1297,7 +1296,7 @@
             </div>
             <div
                 id="setupCategoriesCardList"
-                class="space-y-0"
+                class="space-y-5"
             ></div>
         </div>
     </main>
@@ -1613,7 +1612,7 @@
                     </div>
                     <div class="space-y-1">
                         <label class="text-[10px] font-bold text-slate-400 uppercase">Saldo Acuan</label>
-                        <input type="number" id="setup-acc-balance" placeholder="0" required class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
+                        <input type="text" inputmode="decimal" id="setup-acc-balance" placeholder="0" oninput="formatSignedAmountInput(this)" required class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
                     </div>
                 </div>
 
@@ -3027,30 +3026,30 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0"></script>
-    <script src="js/services/config.js?v=20261209-tidy3"></script>
-    <script src="js/services/auth.js?v=20261209-tidy3"></script>
-    <script src="js/services/vault.js?v=20261209-tidy3"></script>
-    <script src="js/services/data.js?v=20261209-tidy3"></script>
-    <script src="js/services/activity.js?v=20261209-tidy3"></script>
+    <script src="js/services/config.js?v=20261209-ui1"></script>
+    <script src="js/services/auth.js?v=20261209-ui1"></script>
+    <script src="js/services/vault.js?v=20261209-ui1"></script>
+    <script src="js/services/data.js?v=20261209-ui1"></script>
+    <script src="js/services/activity.js?v=20261209-ui1"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261209-tidy3"></script>
-    <script src="js/app/core/utils.js?v=20261209-tidy3"></script>
-    <script src="js/app/core/data.js?v=20261209-tidy3"></script>
-    <script src="js/app/core/ui.js?v=20261209-tidy3"></script>
-    <script src="js/app/features/messages.js?v=20261209-tidy3"></script>
-    <script src="js/app/features/license.js?v=20261209-tidy3"></script>
-    <script src="js/app/pages/dashboard.js?v=20261209-tidy3"></script>
-    <script src="js/app/pages/transactions.js?v=20261209-tidy3"></script>
-    <script src="js/app/loans/core.js?v=20261209-tidy3"></script>
-    <script src="js/app/loans/form.js?v=20261209-tidy3"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261209-tidy3"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261209-tidy3"></script>
-    <script src="js/app/loans/detail.js?v=20261209-tidy3"></script>
-    <script src="js/app/pages/reports.js?v=20261209-tidy3"></script>
-    <script src="js/app/pages/settings.js?v=20261209-tidy3"></script>
-    <script src="js/app/features/transaction-form.js?v=20261209-tidy3"></script>
-    <script src="js/app/core/sync.js?v=20261209-tidy3"></script>
-    <script src="js/app/features/csv-import.js?v=20261209-tidy3"></script>
-    <script src="js/app/app-shell.js?v=20261209-tidy3"></script>
+    <script src="js/app/core/state.js?v=20261209-ui1"></script>
+    <script src="js/app/core/utils.js?v=20261209-ui1"></script>
+    <script src="js/app/core/data.js?v=20261209-ui1"></script>
+    <script src="js/app/core/ui.js?v=20261209-ui1"></script>
+    <script src="js/app/features/messages.js?v=20261209-ui1"></script>
+    <script src="js/app/features/license.js?v=20261209-ui1"></script>
+    <script src="js/app/pages/dashboard.js?v=20261209-ui1"></script>
+    <script src="js/app/pages/transactions.js?v=20261209-ui1"></script>
+    <script src="js/app/loans/core.js?v=20261209-ui1"></script>
+    <script src="js/app/loans/form.js?v=20261209-ui1"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261209-ui1"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261209-ui1"></script>
+    <script src="js/app/loans/detail.js?v=20261209-ui1"></script>
+    <script src="js/app/pages/reports.js?v=20261209-ui1"></script>
+    <script src="js/app/pages/settings.js?v=20261209-ui1"></script>
+    <script src="js/app/features/transaction-form.js?v=20261209-ui1"></script>
+    <script src="js/app/core/sync.js?v=20261209-ui1"></script>
+    <script src="js/app/features/csv-import.js?v=20261209-ui1"></script>
+    <script src="js/app/app-shell.js?v=20261209-ui1"></script>
 </body>
 </html>
