@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261210-pwa5">
+    <link rel="stylesheet" href="css/styles.css?v=20261210-pwa6">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261210-pwa5">
+    <link rel="stylesheet" href="css/app.css?v=20261210-pwa6">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -2399,7 +2399,42 @@
             </button>
         </div>
         <div class="p-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            <ol data-install-guide="ios" class="space-y-3"><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">1</span><span class="pt-0.5">Buka ARAH di <b>Safari</b>.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">2</span><span class="pt-0.5">Ketuk tombol <b>Bagikan</b> <i data-lucide="share" class="inline w-3.5 h-3.5 -mt-0.5"></i> di bawah layar.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">3</span><span class="pt-0.5">Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">4</span><span class="pt-0.5">Buka ARAH dari ikon barunya di Layar Utama.</span></li></ol>
+            <div data-install-guide="ios" class="space-y-4">
+                <div class="rounded-2xl bg-slate-100 dark:bg-slate-900 px-3 py-3" aria-hidden="true">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 shrink-0 rounded-full bg-white dark:bg-slate-800 text-slate-400 flex items-center justify-center"><i data-lucide="chevron-left" class="w-4 h-4"></i></span>
+                        <span class="flex-1 min-w-0 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center gap-2 pl-1 pr-3">
+                            <span class="w-7 h-7 shrink-0 rounded-full ring-2 ring-sky-500 text-sky-500 flex items-center justify-center"><i data-lucide="menu" class="w-4 h-4"></i></span>
+                            <span class="flex-1 truncate text-[11px] text-slate-400">arah.hanifalkhairi.com</span>
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-slate-400"></i>
+                        </span>
+                        <span class="w-8 h-8 shrink-0 rounded-full bg-white dark:bg-slate-800 text-slate-400 flex items-center justify-center"><i data-lucide="copy" class="w-4 h-4"></i></span>
+                    </div>
+                    <p class="mt-2 text-center text-[10px] font-semibold text-slate-500 dark:text-slate-400">Bilah bawah Safari</p>
+                </div>
+                <ol class="space-y-3">
+                <li class="flex items-center gap-3">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">1</span>
+                    <span class="flex-1">Ketuk tombol <b>menu</b> di bilah bawah Safari.</span>
+                    <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center" aria-hidden="true"><i data-lucide="menu" class="w-4 h-4"></i></span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">2</span>
+                    <span class="flex-1">Ketuk <b>Bagikan</b>.</span>
+                    <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center" aria-hidden="true"><i data-lucide="share" class="w-4 h-4"></i></span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">3</span>
+                    <span class="flex-1">Ketuk <b>Tambah ke Layar Utama</b>.</span>
+                    <span class="w-8 h-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200 flex items-center justify-center" aria-hidden="true"><i data-lucide="square-plus" class="w-4 h-4"></i></span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">4</span>
+                    <span class="flex-1">Ketuk <b>Tambah</b> di pojok kanan atas, lalu buka ARAH dari ikonnya.</span>
+                    
+                </li>
+                </ol>
+            </div>
             <ol data-install-guide="other" class="hidden space-y-3"><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">1</span><span class="pt-0.5">Buka ARAH di <b>Chrome</b>.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">2</span><span class="pt-0.5">Ketuk menu <b>titik tiga</b> <i data-lucide="ellipsis-vertical" class="inline w-3.5 h-3.5 -mt-0.5"></i> di pojok kanan atas.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">3</span><span class="pt-0.5">Pilih <b>Instal</b>, lalu ketuk <b>Instal</b> sekali lagi.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">4</span><span class="pt-0.5">Buka ARAH dari ikon barunya.</span></li></ol>
         </div>
         <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800">
@@ -3072,31 +3107,31 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261210-pwa5"></script>
-    <script src="js/services/auth.js?v=20261210-pwa5"></script>
-    <script src="js/services/vault.js?v=20261210-pwa5"></script>
-    <script src="js/services/data.js?v=20261210-pwa5"></script>
-    <script src="js/services/activity.js?v=20261210-pwa5"></script>
+    <script src="js/services/config.js?v=20261210-pwa6"></script>
+    <script src="js/services/auth.js?v=20261210-pwa6"></script>
+    <script src="js/services/vault.js?v=20261210-pwa6"></script>
+    <script src="js/services/data.js?v=20261210-pwa6"></script>
+    <script src="js/services/activity.js?v=20261210-pwa6"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261210-pwa5"></script>
-    <script src="js/app/core/utils.js?v=20261210-pwa5"></script>
-    <script src="js/app/core/data.js?v=20261210-pwa5"></script>
-    <script src="js/app/core/ui.js?v=20261210-pwa5"></script>
-    <script src="js/app/features/messages.js?v=20261210-pwa5"></script>
-    <script src="js/app/features/license.js?v=20261210-pwa5"></script>
-    <script src="js/app/pages/dashboard.js?v=20261210-pwa5"></script>
-    <script src="js/app/pages/transactions.js?v=20261210-pwa5"></script>
-    <script src="js/app/loans/core.js?v=20261210-pwa5"></script>
-    <script src="js/app/loans/form.js?v=20261210-pwa5"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261210-pwa5"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261210-pwa5"></script>
-    <script src="js/app/loans/detail.js?v=20261210-pwa5"></script>
-    <script src="js/app/pages/reports.js?v=20261210-pwa5"></script>
-    <script src="js/app/pages/settings.js?v=20261210-pwa5"></script>
-    <script src="js/app/features/transaction-form.js?v=20261210-pwa5"></script>
-    <script src="js/app/core/sync.js?v=20261210-pwa5"></script>
-    <script src="js/app/features/csv-import.js?v=20261210-pwa5"></script>
-    <script src="js/app/features/install.js?v=20261210-pwa5"></script>
-    <script src="js/app/app-shell.js?v=20261210-pwa5"></script>
+    <script src="js/app/core/state.js?v=20261210-pwa6"></script>
+    <script src="js/app/core/utils.js?v=20261210-pwa6"></script>
+    <script src="js/app/core/data.js?v=20261210-pwa6"></script>
+    <script src="js/app/core/ui.js?v=20261210-pwa6"></script>
+    <script src="js/app/features/messages.js?v=20261210-pwa6"></script>
+    <script src="js/app/features/license.js?v=20261210-pwa6"></script>
+    <script src="js/app/pages/dashboard.js?v=20261210-pwa6"></script>
+    <script src="js/app/pages/transactions.js?v=20261210-pwa6"></script>
+    <script src="js/app/loans/core.js?v=20261210-pwa6"></script>
+    <script src="js/app/loans/form.js?v=20261210-pwa6"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261210-pwa6"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261210-pwa6"></script>
+    <script src="js/app/loans/detail.js?v=20261210-pwa6"></script>
+    <script src="js/app/pages/reports.js?v=20261210-pwa6"></script>
+    <script src="js/app/pages/settings.js?v=20261210-pwa6"></script>
+    <script src="js/app/features/transaction-form.js?v=20261210-pwa6"></script>
+    <script src="js/app/core/sync.js?v=20261210-pwa6"></script>
+    <script src="js/app/features/csv-import.js?v=20261210-pwa6"></script>
+    <script src="js/app/features/install.js?v=20261210-pwa6"></script>
+    <script src="js/app/app-shell.js?v=20261210-pwa6"></script>
 </body>
 </html>
