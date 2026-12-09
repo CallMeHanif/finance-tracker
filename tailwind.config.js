@@ -1,7 +1,18 @@
 module.exports = {
     darkMode: 'class',
 
-    content: ['./*.html', './js/**/*.js'],
+    content: [
+        './index.html',
+        './admin.html',
+        './recover.html',
+        './app.js',
+        './supabase-auth.js',
+        './privacy-vault.js',
+        './supabase-data.js',
+        './activity.js',
+        './admin.js',
+        './recover.js'
+    ],
 
     theme: {
         extend: {
@@ -13,11 +24,11 @@ module.exports = {
                     500: '#0056a3',
                     600: '#004485',
                     700: '#003366',
-                    900: '#001a33',
-                },
-            },
-        },
+                    900: '#001a33'
+                }
+            }
+        }
     },
 
-    plugins: [],
+    plugins: []
 };

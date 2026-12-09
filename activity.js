@@ -17,15 +17,17 @@
             if (!user?.id) return;
 
             currentUserId = user.id;
-            const { error: upsertError } = await client.from('user_activity').upsert(
-                {
-                    user_id: user.id,
-                    last_seen_at: new Date().toISOString(),
-                    current_path: window.location.pathname || '/',
-                    user_agent: String(navigator.userAgent || '').slice(0, 500),
-                },
-                { onConflict: 'user_id' }
-            );
+            const { error: upsertError } = await client
+                .from('user_activity')
+                .upsert(
+                    {
+                        user_id: user.id,
+                        last_seen_at: new Date().toISOString(),
+                        current_path: window.location.pathname || '/',
+                        user_agent: String(navigator.userAgent || '').slice(0, 500)
+                    },
+                    { onConflict: 'user_id' }
+                );
 
             if (upsertError) throw upsertError;
         } catch (error) {

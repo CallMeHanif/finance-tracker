@@ -1,4 +1,0 @@
-# Keep LF line endings everywhere (matches .prettierrc.json)
-* text=auto eol=lf
-*.png binary
-*.webp binary

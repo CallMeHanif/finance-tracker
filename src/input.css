@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-    input[type='month'] {
+    input[type="month"] {
         display: block;
         width: 100%;
         min-width: 0;
@@ -12,7 +12,7 @@
         cursor: pointer;
     }
 
-    input[type='month']::-webkit-date-and-time-value {
+    input[type="month"]::-webkit-date-and-time-value {
         min-width: 0;
         text-align: left;
     }
@@ -44,6 +44,7 @@
         min-width: 0;
         max-width: 100%;
     }
+
 
     .arah-date-shell {
         position: relative;

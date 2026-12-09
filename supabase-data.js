@@ -23,20 +23,17 @@
 
     function normalizeWorkspace(data) {
         const source = data && typeof data === 'object' ? data : {};
-        const categories =
-            source.userCategories && typeof source.userCategories === 'object'
-                ? source.userCategories
-                : {};
+        const categories = source.userCategories && typeof source.userCategories === 'object' ? source.userCategories : {};
         return {
             status: 'success',
             userAccounts: Array.isArray(source.userAccounts) ? source.userAccounts : [],
             userCategories: {
                 income: Array.isArray(categories.income) ? categories.income : [],
                 expense: Array.isArray(categories.expense) ? categories.expense : [],
-                neutral: Array.isArray(categories.neutral) ? categories.neutral : [],
+                neutral: Array.isArray(categories.neutral) ? categories.neutral : []
             },
             transactions: Array.isArray(source.transactions) ? source.transactions : [],
-            userLoans: Array.isArray(source.userLoans) ? source.userLoans : [],
+            userLoans: Array.isArray(source.userLoans) ? source.userLoans : []
         };
     }
 
@@ -45,18 +42,10 @@
             .replace(/supabase/gi, 'ARAH')
             .trim();
         const lower = message.toLowerCase();
-        if (
-            lower.includes('vault_profiles') ||
-            lower.includes('vault_items') ||
-            lower.includes('schema cache')
-        )
-            return 'Penyimpanan privat ARAH belum siap digunakan.';
-        if (lower.includes('operationerror') || lower.includes('decrypt'))
-            return 'Data terenkripsi tidak dapat dibuka. Coba masuk ulang atau gunakan Bantuan Admin.';
-        if (lower.includes('jwt') || lower.includes('session'))
-            return 'Sesi ARAH sudah tidak valid. Silakan masuk kembali.';
-        if (lower.includes('failed to fetch') || lower.includes('network'))
-            return 'Koneksi data terputus. Periksa internet lalu coba lagi.';
+        if (lower.includes('vault_profiles') || lower.includes('vault_items') || lower.includes('schema cache')) return 'Penyimpanan privat ARAH belum siap digunakan.';
+        if (lower.includes('operationerror') || lower.includes('decrypt')) return 'Data terenkripsi tidak dapat dibuka. Coba masuk ulang atau gunakan Bantuan Admin.';
+        if (lower.includes('jwt') || lower.includes('session')) return 'Sesi ARAH sudah tidak valid. Silakan masuk kembali.';
+        if (lower.includes('failed to fetch') || lower.includes('network')) return 'Koneksi data terputus. Periksa internet lalu coba lagi.';
         return message || 'Terjadi masalah saat mengakses data ARAH.';
     }
 
@@ -82,9 +71,7 @@
         while (true) {
             const { data, error } = await client
                 .from('vault_items')
-                .select(
-                    'id,user_id,item_id,bucket_token,month_token,key_version,iv,ciphertext,updated_at'
-                )
+                .select('id,user_id,item_id,bucket_token,month_token,key_version,iv,ciphertext,updated_at')
                 .eq('user_id', userId)
                 .order('id', { ascending: true })
                 .range(from, from + pageSize - 1);
@@ -103,7 +90,7 @@
             userAccounts: [],
             userCategories: { income: [], expense: [], neutral: [] },
             transactions: [],
-            userLoans: [],
+            userLoans: []
         };
     }
 
@@ -133,7 +120,7 @@
             nextIndex.set(item.row.item_id, {
                 signature: item.signature,
                 bucketToken: item.row.bucket_token,
-                monthToken: item.row.month_token || null,
+                monthToken: item.row.month_token || null
             });
             if (payload.kind === 'account') accounts.push(payload);
             if (payload.kind === 'category') categories.push(payload);
@@ -148,8 +135,7 @@
 
         workspace.userAccounts = accounts.map(item => item.data);
         categories.forEach(item => {
-            if (workspace.userCategories[item.categoryType])
-                workspace.userCategories[item.categoryType].push(item.data);
+            if (workspace.userCategories[item.categoryType]) workspace.userCategories[item.categoryType].push(item.data);
         });
         workspace.transactions = transactions.map(item => item.data);
         workspace.userLoans = loans.map(item => item.data);
@@ -166,7 +152,7 @@
             kind,
             order,
             data,
-            ...(extra.categoryType ? { categoryType: extra.categoryType } : {}),
+            ...(extra.categoryType ? { categoryType: extra.categoryType } : {})
         };
         const signature = await vault.digest(JSON.stringify(payload));
         return { itemId, bucketToken, monthToken, payload, signature };
@@ -176,18 +162,13 @@
         const source = normalizeWorkspace(workspace);
         const pending = [];
         source.userAccounts.forEach((account, index) => {
-            const stableKey = String(account?.name || '')
-                .trim()
-                .toLocaleLowerCase('id-ID');
+            const stableKey = String(account?.name || '').trim().toLocaleLowerCase('id-ID');
             if (stableKey) pending.push(makeItem('account', stableKey, index, account));
         });
         ['income', 'expense', 'neutral'].forEach(categoryType => {
             source.userCategories[categoryType].forEach((name, index) => {
-                const stableKey = `${categoryType}:${String(name || '')
-                    .trim()
-                    .toLocaleLowerCase('id-ID')}`;
-                if (String(name || '').trim())
-                    pending.push(makeItem('category', stableKey, index, name, { categoryType }));
+                const stableKey = `${categoryType}:${String(name || '').trim().toLocaleLowerCase('id-ID')}`;
+                if (String(name || '').trim()) pending.push(makeItem('category', stableKey, index, name, { categoryType }));
             });
         });
         source.userLoans.forEach((loan, index) => {
@@ -198,8 +179,7 @@
             const stableKey = String(transaction?.id || '').trim();
             const date = String(transaction?.date || '');
             const month = /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : 'unknown';
-            if (stableKey)
-                pending.push(makeItem('transaction', stableKey, index, transaction, { month }));
+            if (stableKey) pending.push(makeItem('transaction', stableKey, index, transaction, { month }));
         });
         return Promise.all(pending);
     }
@@ -217,12 +197,10 @@
                     key_version: encrypted.keyVersion,
                     iv: encrypted.iv,
                     ciphertext: encrypted.ciphertext,
-                    updated_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
                 };
             });
-            const { error } = await client
-                .from('vault_items')
-                .upsert(rows, { onConflict: 'user_id,item_id' });
+            const { error } = await client.from('vault_items').upsert(rows, { onConflict: 'user_id,item_id' });
             if (error) throw error;
         }
     }
@@ -230,11 +208,7 @@
     async function deleteRemovedItems(userId, itemIds) {
         for (let offset = 0; offset < itemIds.length; offset += writeBatchSize) {
             const batch = itemIds.slice(offset, offset + writeBatchSize);
-            const { error } = await client
-                .from('vault_items')
-                .delete()
-                .eq('user_id', userId)
-                .in('item_id', batch);
+            const { error } = await client.from('vault_items').delete().eq('user_id', userId).in('item_id', batch);
             if (error) throw error;
         }
     }
@@ -244,9 +218,7 @@
         const normalized = normalizeWorkspace(workspace);
         const items = await flattenWorkspace(normalized);
         const localById = new Map(items.map(item => [item.itemId, item]));
-        const changed = items.filter(
-            item => remoteIndex.get(item.itemId)?.signature !== item.signature
-        );
+        const changed = items.filter(item => remoteIndex.get(item.itemId)?.signature !== item.signature);
         const removed = Array.from(remoteIndex.keys()).filter(itemId => !localById.has(itemId));
         if (changed.length) await upsertChangedItems(user.id, changed);
         if (removed.length) await deleteRemovedItems(user.id, removed);
@@ -254,7 +226,7 @@
             remoteIndex.set(item.itemId, {
                 signature: item.signature,
                 bucketToken: item.bucketToken,
-                monthToken: item.monthToken,
+                monthToken: item.monthToken
             });
         });
         removed.forEach(itemId => remoteIndex.delete(itemId));
@@ -274,18 +246,20 @@
         if (realtimeChannel && currentUserId === user.id) return realtimeChannel;
         await unsubscribeRealtime();
         currentUserId = user.id;
-        realtimeChannel = client.channel(`arah-private-${user.id}`).on(
-            'postgres_changes',
-            {
-                event: '*',
-                schema: 'public',
-                table: 'vault_items',
-                filter: `user_id=eq.${user.id}`,
-            },
-            payload => {
-                if (typeof onChange === 'function') onChange({ payload });
-            }
-        );
+        realtimeChannel = client
+            .channel(`arah-private-${user.id}`)
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'vault_items',
+                    filter: `user_id=eq.${user.id}`
+                },
+                payload => {
+                    if (typeof onChange === 'function') onChange({ payload });
+                }
+            );
         realtimeChannel.subscribe();
         return realtimeChannel;
     }
@@ -295,6 +269,6 @@
         saveWorkspace,
         subscribeRealtime,
         unsubscribeRealtime,
-        friendlyDataError,
+        friendlyDataError
     });
 })();
