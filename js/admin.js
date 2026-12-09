@@ -1217,6 +1217,85 @@
         });
     }
 
+    async function invokePush(action, payload = {}) {
+        const { data, error } = await client.functions.invoke('push-send', {
+            body: { action, ...payload },
+        });
+
+        if (error) {
+            let serverPayload = null;
+            try {
+                if (error?.context?.json) serverPayload = await error.context.json();
+            } catch (_) {}
+            throw new Error(
+                serverPayload?.error || error.message || 'Layanan notifikasi tidak dapat dihubungi.'
+            );
+        }
+
+        if (!data?.ok) throw new Error(data?.error || 'Layanan notifikasi menolak permintaan.');
+        return data;
+    }
+
+    async function openSendPushTestModal() {
+        if (!isSuperadmin()) return;
+        const { data: userData } = await client.auth.getUser();
+        const ownEmail = userData?.user?.email || '';
+
+        openModal(
+            'Kirim Notifikasi Tes',
+            'Notifikasi masuk ke semua HP milik user ini yang pengingatnya menyala.',
+            `
+            <form id="adminPushTestForm" class="space-y-4">
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email user</label>
+                    <input id="adminPushTestEmail" type="email" maxlength="320" required class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs focus:outline-none focus:border-blueSystem-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Judul</label>
+                    <input id="adminPushTestTitle" type="text" maxlength="80" value="ARAH" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs focus:outline-none focus:border-blueSystem-500">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Isi notifikasi</label>
+                    <textarea id="adminPushTestMessage" maxlength="240" rows="3" required class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs leading-relaxed focus:outline-none focus:border-blueSystem-500">Sudah catat keuanganmu hari ini?</textarea>
+                </div>
+                <button id="adminPushTestSubmit" type="submit" class="w-full rounded-xl bg-blueSystem-500 py-2.5 text-xs font-bold text-white">Kirim Tes</button>
+            </form>
+        `
+        );
+
+        const emailInput = $('adminPushTestEmail');
+        if (emailInput) emailInput.value = ownEmail;
+
+        $('adminPushTestForm')?.addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = $('adminPushTestSubmit');
+            if (button) {
+                button.disabled = true;
+                button.textContent = 'Mengirim...';
+            }
+
+            try {
+                const result = await invokePush('send-test', {
+                    email: $('adminPushTestEmail')?.value?.trim() || '',
+                    title: $('adminPushTestTitle')?.value?.trim() || '',
+                    message: $('adminPushTestMessage')?.value?.trim() || '',
+                });
+                closeModal();
+                const summary = result.devices
+                    ? `Terkirim ke ${result.sent} dari ${result.devices} perangkat.` +
+                      (result.removed ? ` ${result.removed} perangkat lama dihapus.` : '')
+                    : 'User ini belum menyalakan notifikasi di HP mana pun.';
+                openResultModal('Notifikasi Tes', summary, result.sent ? 'success' : 'error');
+            } catch (error) {
+                if (button) {
+                    button.disabled = false;
+                    button.textContent = 'Kirim Tes';
+                }
+                openResultModal('Notifikasi Gagal Dikirim', error.message, 'error');
+            }
+        });
+    }
+
     function openDeleteAnnouncementModal(messageId) {
         if (!isSuperadmin()) return;
         const item = state.announcements.find(message => message.id === messageId);
@@ -1377,6 +1456,7 @@
     $('adminTicketFilter')?.addEventListener('change', renderTickets);
     $('adminAddManager')?.addEventListener('click', openAddAdminModal);
     $('adminCreateMessage')?.addEventListener('click', openCreateAnnouncementModal);
+    $('adminSendPushTest')?.addEventListener('click', openSendPushTestModal);
     $('adminTheme')?.addEventListener('click', toggleTheme);
     $('adminLoginTheme')?.addEventListener('click', toggleTheme);
     $('adminLogout')?.addEventListener('click', async () => {

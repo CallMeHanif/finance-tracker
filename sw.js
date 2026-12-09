@@ -66,3 +66,37 @@ self.addEventListener('fetch', event => {
             })
     );
 });
+
+// Reminders and announcements sent by the push-send edge function.
+self.addEventListener('push', event => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+
+    const title = data.title || 'ARAH';
+    event.waitUntil(
+        self.registration.showNotification(title, {
+            body: data.body || '',
+            icon: './assets/icons/icon-192.png',
+            tag: data.tag || 'arah',
+            data: { url: new URL(data.url || './', self.registration.scope).href },
+        })
+    );
+});
+
+// Open ARAH (or bring the open window forward) when a notification is tapped.
+self.addEventListener('notificationclick', event => {
+    event.notification.close();
+    const target = event.notification.data?.url || self.registration.scope;
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windows => {
+            const open = windows.find(client => client.url.startsWith(self.registration.scope));
+            if (open) return open.focus();
+            return self.clients.openWindow(target);
+        })
+    );
+});

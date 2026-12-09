@@ -333,6 +333,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
     await loadFeatureFlags();
     await loadUserMessages();
+    window.arahNotificationsReady?.();
 
     initializeUserMessageCenter();
 

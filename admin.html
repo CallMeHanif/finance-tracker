@@ -14,7 +14,7 @@
             }
         } catch (_) {}
     </script>
-    <link rel="stylesheet" href="css/styles.css?v=20261210-pwa8">
+    <link rel="stylesheet" href="css/styles.css?v=20261210-notif1">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
@@ -758,6 +758,16 @@
                     </div>
                     <div id="adminAnnouncements" class="divide-y divide-slate-100 dark:divide-slate-900"></div>
                 </section>
+
+                <section class="admin-neon-panel bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                    <div class="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-sm">Notifikasi HP</h2>
+                            <p class="mt-1 text-[11px] text-slate-400">Kirim notifikasi tes ke satu user untuk melihat tampilannya di HP.</p>
+                        </div>
+                        <button id="adminSendPushTest" type="button" class="rounded-xl bg-blueSystem-500 hover:bg-blueSystem-600 text-white px-3 py-2 text-[11px] font-bold">Kirim Tes</button>
+                    </div>
+                </section>
             </section>
 
             <!-- Help Desk -->
@@ -804,7 +814,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261210-pwa8"></script>
-    <script src="js/admin.js?v=20261210-pwa8"></script>
+    <script src="js/services/config.js?v=20261210-notif1"></script>
+    <script src="js/admin.js?v=20261210-notif1"></script>
 </body>
 </html>

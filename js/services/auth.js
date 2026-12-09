@@ -419,6 +419,9 @@
     async function signOut() {
         let signOutError = null;
 
+        // Stop this device's reminders before the session ends (needs the session for the delete).
+        await window.arahNotificationsOnSignOut?.();
+
         try {
             const { error } = await client.auth.signOut({
                 scope: 'local',

@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261210-pwa8">
+    <link rel="stylesheet" href="css/styles.css?v=20261210-notif1">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261210-pwa8">
+    <link rel="stylesheet" href="css/app.css?v=20261210-notif1">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -1228,6 +1228,17 @@
                         <span class="w-9 h-9 shrink-0 rounded-xl bg-violet-50 dark:bg-violet-900/20 text-violet-500 flex items-center justify-center"><i data-lucide="tags" class="w-4 h-4"></i></span>
                         <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Kategori Transaksi</span><span class="mt-0.5 block text-[11px] text-slate-400">Atur kategori uang masuk, keluar, dan netral.</span></span>
                         <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="notificationSection" class="hidden space-y-3">
+                <p class="px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Notifikasi</p>
+                <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+                    <button type="button" onclick="toggleNotifications()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
+                        <span class="w-9 h-9 shrink-0 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-500 flex items-center justify-center"><i data-lucide="bell" class="w-4 h-4"></i></span>
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Pengingat Harian</span><span id="notificationEntryText" class="mt-0.5 block text-[11px] text-slate-400">Pengingat jam 9 malam untuk mencatat keuangan.</span></span>
+                        <span id="notificationSwitch" role="switch" aria-checked="false" aria-label="Pengingat harian" class="arah-switch"><span class="arah-switch-knob"></span></span>
                     </button>
                 </div>
             </div>
@@ -2445,6 +2456,60 @@
 </div>
 
 <div
+    id="notificationModal"
+    onclick="handleNotificationBackdrop(event)"
+    class="hidden fixed inset-0 z-[120] bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+>
+    <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="bell" class="w-4 h-4 text-amber-500"></i>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white">Pengingat Harian</h4>
+            </div>
+            <button type="button" onclick="closeNotificationModal()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900" aria-label="Tutup">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <div data-notification-view="explain" class="hidden">
+            <div class="p-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 space-y-2">
+                <p>Kalau kamu belum membuka ARAH sampai <b>jam 9 malam</b>, ARAH akan mengirim pengingat singkat untuk mencatat keuanganmu hari itu, kadang diselingi kutipan penyemangat.</p>
+                <p>Setelah ini HP akan meminta izin. Pilih <b>Izinkan</b> supaya pengingatnya bisa masuk.</p>
+            </div>
+            <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <button type="button" onclick="enableNotifications()" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Lanjutkan</button>
+                <button type="button" onclick="closeNotificationModal()" class="w-full bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 font-semibold py-2.5 rounded-xl text-xs transition-all">Nanti saja</button>
+            </div>
+        </div>
+        <div data-notification-view="install" class="hidden">
+            <div class="p-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                <p>Di iPhone, notifikasi hanya bisa dinyalakan kalau ARAH dibuka dari ikonnya di <b>Layar Utama</b>. Pasang dulu lewat menu <b>Pasang ARAH di HP</b>, buka ARAH dari ikonnya, lalu nyalakan pengingat di sini.</p>
+            </div>
+            <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeNotificationModal()" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Mengerti</button>
+            </div>
+        </div>
+        <div data-notification-view="denied-ios" class="hidden">
+            <div class="p-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 space-y-3">
+                <p>Izin notifikasi untuk ARAH sedang diblokir. Nyalakan lagi dari pengaturan iPhone:</p>
+                <ol class="space-y-3"><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">1</span><span class="pt-0.5">Buka <b>Pengaturan</b> iPhone.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">2</span><span class="pt-0.5">Ketuk <b>Notifikasi</b>, lalu pilih <b>ARAH</b>.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">3</span><span class="pt-0.5">Nyalakan <b>Izinkan Notifikasi</b>, lalu kembali ke ARAH.</span></li></ol>
+            </div>
+            <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeNotificationModal()" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Mengerti</button>
+            </div>
+        </div>
+        <div data-notification-view="denied-android" class="hidden">
+            <div class="p-5 text-xs leading-relaxed text-slate-600 dark:text-slate-300 space-y-3">
+                <p>Izin notifikasi untuk ARAH sedang diblokir. Nyalakan lagi dari pengaturan:</p>
+                <ol class="space-y-3"><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">1</span><span class="pt-0.5">Tekan lama ikon <b>ARAH</b>, lalu ketuk <b>Info aplikasi</b>. Kalau lewat Chrome: ketuk ikon di samping alamat situs.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">2</span><span class="pt-0.5">Ketuk <b>Notifikasi</b> lalu pilih <b>Izinkan</b>.</span></li><li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-blueSystem-50 dark:bg-blueSystem-900/30 text-blueSystem-500 text-[11px] font-bold flex items-center justify-center">3</span><span class="pt-0.5">Kembali ke ARAH dan nyalakan pengingat.</span></li></ol>
+            </div>
+            <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="closeNotificationModal()" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Mengerti</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div
     id="loanNoticeModal"
     onclick="handleLoanNoticeBackdrop(event)"
     class="hidden fixed inset-0 z-[120] bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -3107,31 +3172,32 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261210-pwa8"></script>
-    <script src="js/services/auth.js?v=20261210-pwa8"></script>
-    <script src="js/services/vault.js?v=20261210-pwa8"></script>
-    <script src="js/services/data.js?v=20261210-pwa8"></script>
-    <script src="js/services/activity.js?v=20261210-pwa8"></script>
+    <script src="js/services/config.js?v=20261210-notif1"></script>
+    <script src="js/services/auth.js?v=20261210-notif1"></script>
+    <script src="js/services/vault.js?v=20261210-notif1"></script>
+    <script src="js/services/data.js?v=20261210-notif1"></script>
+    <script src="js/services/activity.js?v=20261210-notif1"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261210-pwa8"></script>
-    <script src="js/app/core/utils.js?v=20261210-pwa8"></script>
-    <script src="js/app/core/data.js?v=20261210-pwa8"></script>
-    <script src="js/app/core/ui.js?v=20261210-pwa8"></script>
-    <script src="js/app/features/messages.js?v=20261210-pwa8"></script>
-    <script src="js/app/features/license.js?v=20261210-pwa8"></script>
-    <script src="js/app/pages/dashboard.js?v=20261210-pwa8"></script>
-    <script src="js/app/pages/transactions.js?v=20261210-pwa8"></script>
-    <script src="js/app/loans/core.js?v=20261210-pwa8"></script>
-    <script src="js/app/loans/form.js?v=20261210-pwa8"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261210-pwa8"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261210-pwa8"></script>
-    <script src="js/app/loans/detail.js?v=20261210-pwa8"></script>
-    <script src="js/app/pages/reports.js?v=20261210-pwa8"></script>
-    <script src="js/app/pages/settings.js?v=20261210-pwa8"></script>
-    <script src="js/app/features/transaction-form.js?v=20261210-pwa8"></script>
-    <script src="js/app/core/sync.js?v=20261210-pwa8"></script>
-    <script src="js/app/features/csv-import.js?v=20261210-pwa8"></script>
-    <script src="js/app/features/install.js?v=20261210-pwa8"></script>
-    <script src="js/app/app-shell.js?v=20261210-pwa8"></script>
+    <script src="js/app/core/state.js?v=20261210-notif1"></script>
+    <script src="js/app/core/utils.js?v=20261210-notif1"></script>
+    <script src="js/app/core/data.js?v=20261210-notif1"></script>
+    <script src="js/app/core/ui.js?v=20261210-notif1"></script>
+    <script src="js/app/features/messages.js?v=20261210-notif1"></script>
+    <script src="js/app/features/license.js?v=20261210-notif1"></script>
+    <script src="js/app/pages/dashboard.js?v=20261210-notif1"></script>
+    <script src="js/app/pages/transactions.js?v=20261210-notif1"></script>
+    <script src="js/app/loans/core.js?v=20261210-notif1"></script>
+    <script src="js/app/loans/form.js?v=20261210-notif1"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261210-notif1"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261210-notif1"></script>
+    <script src="js/app/loans/detail.js?v=20261210-notif1"></script>
+    <script src="js/app/pages/reports.js?v=20261210-notif1"></script>
+    <script src="js/app/pages/settings.js?v=20261210-notif1"></script>
+    <script src="js/app/features/transaction-form.js?v=20261210-notif1"></script>
+    <script src="js/app/core/sync.js?v=20261210-notif1"></script>
+    <script src="js/app/features/csv-import.js?v=20261210-notif1"></script>
+    <script src="js/app/features/install.js?v=20261210-notif1"></script>
+    <script src="js/app/features/notifications.js?v=20261210-notif1"></script>
+    <script src="js/app/app-shell.js?v=20261210-notif1"></script>
 </body>
 </html>

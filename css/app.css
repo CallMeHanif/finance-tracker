@@ -802,3 +802,34 @@ html.dark .license-gate-card {
         transition: none !important;
     }
 }
+
+/* iOS-style switch, driven by aria-checked. */
+.arah-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.625rem;
+    border-radius: 9999px;
+    background: #cbd5e1;
+    transition: background-color 0.2s ease;
+}
+.dark .arah-switch {
+    background: #334155;
+}
+.arah-switch[aria-checked='true'] {
+    background: #0056a3;
+}
+.arah-switch-knob {
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    transition: transform 0.2s ease;
+}
+.arah-switch[aria-checked='true'] .arah-switch-knob {
+    transform: translateX(1.125rem);
+}
