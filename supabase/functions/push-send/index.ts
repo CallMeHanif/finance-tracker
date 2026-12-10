@@ -59,6 +59,8 @@ async function fetchAllRows(makeQuery: () => any) {
 }
 
 // Today's message, the same for everyone, rotating one step per WIB day.
+const DAILY_TITLE = 'Pengingat Harian';
+
 function todaysDailyMessage() {
     const wibDay = Math.floor((Date.now() + 7 * 60 * 60 * 1000) / 86_400_000);
     return DAILY_MESSAGES[wibDay % DAILY_MESSAGES.length];
@@ -154,7 +156,7 @@ Deno.serve(async req => {
             const result = await sendToDevices(
                 admin,
                 targets,
-                { title: '', body: message, url: './', tag: 'arah-daily' },
+                { title: DAILY_TITLE, body: message, url: './', tag: 'arah-daily' },
                 60 * 60 * 3
             );
             console.log('pengingat harian:', JSON.stringify(result));
@@ -210,7 +212,7 @@ Deno.serve(async req => {
 
             const message = todaysDailyMessage();
             const result = await sendToUsers(admin, [target.id], {
-                title: '',
+                title: DAILY_TITLE,
                 body: message,
                 url: './',
                 tag: 'arah-daily',

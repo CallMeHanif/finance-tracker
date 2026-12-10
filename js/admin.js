@@ -1184,14 +1184,21 @@
                     <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Isi Update</label>
                     <textarea id="adminAnnouncementMessage" maxlength="3000" rows="6" required placeholder="Tulis informasi update untuk user..." class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs leading-relaxed focus:outline-none focus:border-blueSystem-500"></textarea>
                 </div>
-                <label class="flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <input id="adminAnnouncementPush" type="checkbox" checked class="mt-0.5">
-                    <span>Kirim juga sebagai notifikasi HP (isinya judul update ini).</span>
-                </label>
-                <button id="adminAnnouncementSubmit" type="submit" class="w-full rounded-xl bg-blueSystem-500 py-2.5 text-xs font-bold text-white">Kirim Update</button>
+                <div class="flex items-center gap-2">
+                    <button id="adminAnnouncementPush" type="button" aria-pressed="true" aria-label="Kirim juga sebagai notifikasi HP" title="Kirim juga sebagai notifikasi HP" class="shrink-0 w-11 h-11 rounded-xl border flex items-center justify-center transition-colors border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-300 dark:text-slate-600 aria-pressed:border-amber-300 aria-pressed:bg-amber-50 aria-pressed:text-amber-500 dark:aria-pressed:border-amber-700 dark:aria-pressed:bg-amber-950/40 dark:aria-pressed:text-amber-400">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </button>
+                    <button id="adminAnnouncementSubmit" type="submit" class="flex-1 rounded-xl bg-blueSystem-500 py-2.5 text-xs font-bold text-white">Kirim Update</button>
+                </div>
             </form>
         `
         );
+
+        const pushToggle = $('adminAnnouncementPush');
+        pushToggle?.addEventListener('click', () => {
+            const on = pushToggle.getAttribute('aria-pressed') !== 'true';
+            pushToggle.setAttribute('aria-pressed', String(on));
+        });
 
         $('adminAnnouncementForm')?.addEventListener('submit', async event => {
             event.preventDefault();
@@ -1203,7 +1210,7 @@
             }
 
             const announcementTitle = $('adminAnnouncementTitle')?.value?.trim() || '';
-            const alsoPush = Boolean($('adminAnnouncementPush')?.checked);
+            const alsoPush = $('adminAnnouncementPush')?.getAttribute('aria-pressed') === 'true';
 
             try {
                 await invoke('create-announcement', {
@@ -1372,69 +1379,6 @@
         });
     }
 
-    async function openBroadcastModal() {
-        if (!isSuperadmin()) return;
-
-        let reach = 'Menghitung penerima...';
-        try {
-            const stats = await invokePush('stats');
-            reach = `Akan terkirim ke ${stats.devices} perangkat milik ${stats.users} user.`;
-        } catch (_) {
-            reach = 'Jumlah penerima belum bisa dihitung.';
-        }
-
-        openModal(
-            'Broadcast Notifikasi',
-            reach,
-            `
-            <form id="adminBroadcastForm" class="space-y-4">
-                <div>
-                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Judul (boleh dikosongkan)</label>
-                    <input id="adminBroadcastTitle" type="text" maxlength="80" class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs focus:outline-none focus:border-blueSystem-500">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Isi notifikasi</label>
-                    <textarea id="adminBroadcastMessage" maxlength="240" rows="3" required class="w-full resize-none rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2.5 text-xs leading-relaxed focus:outline-none focus:border-blueSystem-500"></textarea>
-                </div>
-                <label class="flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <input id="adminBroadcastConfirm" type="checkbox" required class="mt-0.5">
-                    <span>Saya paham notifikasi ini langsung masuk ke HP semua user dan tidak bisa ditarik kembali.</span>
-                </label>
-                <button id="adminBroadcastSubmit" type="submit" class="w-full rounded-xl bg-blueSystem-500 py-2.5 text-xs font-bold text-white">Kirim ke Semua</button>
-            </form>
-        `
-        );
-
-        $('adminBroadcastForm')?.addEventListener('submit', async event => {
-            event.preventDefault();
-            const button = $('adminBroadcastSubmit');
-            if (button) {
-                button.disabled = true;
-                button.textContent = 'Mengirim...';
-            }
-
-            try {
-                const result = await invokePush('broadcast', {
-                    title: $('adminBroadcastTitle')?.value?.trim() || '',
-                    message: $('adminBroadcastMessage')?.value?.trim() || '',
-                });
-                closeModal();
-                openResultModal(
-                    'Broadcast Terkirim',
-                    `Terkirim ke ${result.sent} dari ${result.devices} perangkat.` +
-                        (result.removed ? ` ${result.removed} perangkat lama dihapus.` : ''),
-                    result.sent || !result.devices ? 'success' : 'error'
-                );
-            } catch (error) {
-                if (button) {
-                    button.disabled = false;
-                    button.textContent = 'Kirim ke Semua';
-                }
-                openResultModal('Broadcast Gagal', error.message, 'error');
-            }
-        });
-    }
-
     function openDeleteAnnouncementModal(messageId) {
         if (!isSuperadmin()) return;
         const item = state.announcements.find(message => message.id === messageId);
@@ -1597,7 +1541,6 @@
     $('adminCreateMessage')?.addEventListener('click', openCreateAnnouncementModal);
     $('adminSendPushTest')?.addEventListener('click', openSendPushTestModal);
     $('adminSendDailyTest')?.addEventListener('click', openSendDailyTestModal);
-    $('adminSendBroadcast')?.addEventListener('click', openBroadcastModal);
     $('adminTheme')?.addEventListener('click', toggleTheme);
     $('adminLoginTheme')?.addEventListener('click', toggleTheme);
     $('adminLogout')?.addEventListener('click', async () => {
