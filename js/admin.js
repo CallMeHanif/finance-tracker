@@ -385,6 +385,8 @@
             update: 'UPDATE',
             info: 'INFORMASI',
             maintenance: 'MAINTENANCE',
+            greeting: 'UCAPAN',
+            reminder: 'PENGINGAT',
         };
         return labels[String(kind || '')] || 'UPDATE';
     }
@@ -1174,6 +1176,8 @@
                         <option value="update">Update</option>
                         <option value="info">Informasi</option>
                         <option value="maintenance">Maintenance</option>
+                        <option value="greeting">Ucapan</option>
+                        <option value="reminder">Pengingat</option>
                     </select>
                 </div>
                 <div>

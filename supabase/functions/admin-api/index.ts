@@ -359,7 +359,7 @@ Deno.serve(async req => {
             const title = String(body?.title || '').trim();
             const message = String(body?.message || '').trim();
 
-            if (!['update', 'info', 'maintenance'].includes(kind)) {
+            if (!['update', 'info', 'maintenance', 'greeting', 'reminder'].includes(kind)) {
                 return json({ ok: false, error: 'Jenis pesan tidak valid.' }, 400);
             }
             if (!title || title.length > 120) {

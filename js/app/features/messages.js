@@ -22,6 +22,8 @@ function userMessageKindLabel(kind) {
         update: 'UPDATE',
         info: 'INFORMASI',
         maintenance: 'MAINTENANCE',
+        greeting: 'UCAPAN',
+        reminder: 'PENGINGAT',
     };
     return labels[String(kind || '')] || 'UPDATE';
 }
