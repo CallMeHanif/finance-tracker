@@ -1,6 +1,6 @@
 // Sends ARAH web push notifications.
-// Callers: the Admin panel (test to one user) and the pg_cron job at 21:00 WIB (action "daily",
-// authenticated with the x-cron-secret header checked against Supabase Vault).
+// Callers: the Admin panel (tests, broadcast to everyone, Update announcements) and the
+// pg_cron job at 21:00 WIB, authenticated with the x-cron-secret header checked against Vault.
 // Secrets needed: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
@@ -44,6 +44,17 @@ async function findUserByEmail(admin: any, email: string) {
         if (match) return match;
         if (users.length < 1000) return null;
         page += 1;
+    }
+}
+
+// Supabase returns at most 1000 rows per request, so read big lists page by page.
+async function fetchAllRows(makeQuery: () => any) {
+    const rows: any[] = [];
+    for (let from = 0; ; from += 1000) {
+        const { data, error } = await makeQuery().range(from, from + 999);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < 1000) return rows;
     }
 }
 
@@ -137,13 +148,12 @@ Deno.serve(async req => {
             });
             if (allowed !== true) return json({ ok: false, error: 'Tidak diizinkan.' }, 403);
 
-            const { data: targets, error: targetError } = await admin.rpc('push_daily_targets');
-            if (targetError) throw targetError;
+            const targets = await fetchAllRows(() => admin.rpc('push_daily_targets').order('id'));
             const message = todaysDailyMessage();
             // A 21:00 reminder arriving the next morning would be odd, so it expires after 3 hours.
             const result = await sendToDevices(
                 admin,
-                targets || [],
+                targets,
                 { title: '', body: message, url: './', tag: 'arah-daily' },
                 60 * 60 * 3
             );
@@ -212,6 +222,46 @@ Deno.serve(async req => {
                 metadata: { message, ...result },
             });
             return json({ ok: true, message, ...result });
+        }
+
+        // How many devices/users a broadcast would reach.
+        if (action === 'stats') {
+            const subs = await fetchAllRows(() =>
+                admin.from('push_subscriptions').select('user_id').order('id')
+            );
+            const users = new Set(subs.map((sub: any) => sub.user_id)).size;
+            return json({ ok: true, devices: subs.length, users });
+        }
+
+        // Sends one message to every device that turned on notifications. Superadmin only.
+        if (action === 'broadcast') {
+            if (String(caller.app_metadata?.role || '') !== 'superadmin') {
+                return json(
+                    { ok: false, error: 'Hanya Superadmin yang bisa mengirim ke semua user.' },
+                    403
+                );
+            }
+            const title = cleanText(body?.title, 80);
+            const message = cleanText(body?.message, 240);
+            const source = body?.source === 'update' ? 'update' : 'manual';
+            if (!message) return json({ ok: false, error: 'Isi notifikasi wajib diisi.' }, 400);
+
+            const subs = await fetchAllRows(() =>
+                admin.from('push_subscriptions').select('id, endpoint, p256dh, auth').order('id')
+            );
+
+            const result = await sendToDevices(admin, subs, {
+                title,
+                body: message,
+                url: './',
+                tag: source === 'update' ? 'arah-update' : 'arah-broadcast',
+            });
+            await admin.from('admin_audit_logs').insert({
+                admin_user_id: caller.id,
+                action: 'push-broadcast',
+                metadata: { source, title, message, ...result },
+            });
+            return json({ ok: true, ...result });
         }
 
         return json({ ok: false, error: 'Aksi tidak dikenal.' }, 400);
