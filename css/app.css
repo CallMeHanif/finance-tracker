@@ -1079,26 +1079,16 @@ html.dark .auth-meter i.is-on {
         padding: 3rem;
         overflow: hidden;
         color: #ffffff;
-        background: linear-gradient(160deg, #0a63b5 0%, #0056a3 45%, #003366 100%);
-    }
-    .auth-side::after {
-        content: '';
-        position: absolute;
-        right: -180px;
-        bottom: -180px;
-        width: 520px;
-        height: 520px;
-        border-radius: 50%;
-        border: 1px dashed rgba(255, 255, 255, 0.18);
+        background: linear-gradient(160deg, #004b8d 0%, #003f78 50%, #002f5c 100%);
     }
     .auth-side-doodles span {
         color: #ffffff;
     }
     .auth-side-curl {
         position: absolute;
-        right: 70px;
-        top: 300px;
-        width: 220px;
+        right: 6%;
+        top: 44%;
+        width: 200px;
         color: #ffffff;
         opacity: 0.35;
     }
@@ -1146,6 +1136,24 @@ html.dark .auth-meter i.is-on {
     }
     .auth-doodles {
         display: none;
+    }
+    .auth-main {
+        padding: 1.5rem 2rem;
+    }
+    #authGate .auth-box > .mb-7 {
+        margin-bottom: 1.25rem;
+    }
+    #authGate .user-auth-card {
+        padding: 1.25rem 1.5rem;
+    }
+    #authGate #authTabs {
+        margin-bottom: 1rem;
+    }
+    #authRegisterForm > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.75rem;
+    }
+    #authGate .auth-trust {
+        margin-top: 0.6rem;
     }
 }
 @media (prefers-reduced-motion: reduce) {
