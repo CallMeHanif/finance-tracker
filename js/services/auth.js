@@ -432,6 +432,10 @@
         if (emailText) emailText.textContent = verifyEmail;
         const codeInput = getElement('authVerifyCode');
         if (codeInput) codeInput.value = '';
+        document.querySelectorAll('#authVerifyForm .otp-box').forEach(box => {
+            box.textContent = '';
+            box.className = 'otp-box';
+        });
         showMode('verify');
         window.lucide?.createIcons?.();
         window.setTimeout(() => codeInput?.focus(), 50);
@@ -645,10 +649,30 @@
         const verifyForm = getElement('authVerifyForm');
         const verifyCodeInput = getElement('authVerifyCode');
 
+        // Six boxes drawn over one real input, so paste and the phone's code autofill keep working.
+        const renderCodeBoxes = () => {
+            const value = verifyCodeInput?.value || '';
+            const focused = document.activeElement === verifyCodeInput;
+            document.querySelectorAll('#authVerifyForm .otp-box').forEach((box, index) => {
+                box.textContent = value[index] || '';
+                box.classList.toggle('is-filled', index < value.length);
+                box.classList.toggle('is-active', focused && index === Math.min(value.length, 5));
+            });
+        };
+        const keepCaretAtEnd = () => {
+            const end = verifyCodeInput.value.length;
+            verifyCodeInput.setSelectionRange(end, end);
+        };
+
         verifyCodeInput?.addEventListener('input', () => {
             verifyCodeInput.value = verifyCodeInput.value.replace(/\D/g, '').slice(0, 6);
+            renderCodeBoxes();
             if (verifyCodeInput.value.length === 6) verifyForm?.requestSubmit();
         });
+        ['focus', 'blur'].forEach(type => verifyCodeInput?.addEventListener(type, renderCodeBoxes));
+        ['click', 'keyup', 'select'].forEach(type =>
+            verifyCodeInput?.addEventListener(type, keepCaretAtEnd)
+        );
 
         verifyForm?.addEventListener('submit', async event => {
             event.preventDefault();
@@ -663,6 +687,7 @@
                 if (verifyCodeInput) {
                     verifyCodeInput.value = '';
                     verifyCodeInput.focus();
+                    renderCodeBoxes();
                 }
             } finally {
                 setButtonBusy(button, false, 'Memeriksa...', 'Verifikasi & Masuk');
