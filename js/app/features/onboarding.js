@@ -169,16 +169,17 @@ const TUTORIAL_STEPS = [
     },
 ];
 
-// Feature icons around the logo on the first screen: icon, colour, x, y, size (px from the centre).
+// Feature icons on the first screen: icon, colour, x, y, size (px from the centre). Three sit inside the ring, the
+// rest are scattered outside it so the middle stays calm.
 const OB_CHIPS = [
-    ['tags', '#8b5cf6', 11, -79, 28],
-    ['arrow-left-right', '#f59e0b', 58, -46, 32],
-    ['chart-pie', '#10b981', 81, 11, 28],
-    ['bell-ring', '#f43f5e', 49, 58, 32],
-    ['hand-coins', '#14b8a6', -11, 81, 28],
-    ['shield-check', '#6366f1', -58, 46, 30],
-    ['wallet', '#0ea5e9', -79, -14, 34],
-    ['smartphone', '#64748b', -47, -60, 26],
+    ['tags', '#8b5cf6', -22, -70, 26],
+    ['chart-pie', '#10b981', 62, 40, 24],
+    ['wallet', '#0ea5e9', -50, 50, 30],
+    ['arrow-left-right', '#f59e0b', 138, -62, 30],
+    ['bell-ring', '#f43f5e', -136, 34, 28],
+    ['hand-coins', '#14b8a6', 118, 96, 26],
+    ['shield-check', '#6366f1', -112, -104, 24],
+    ['smartphone', '#64748b', 104, -118, 22],
 ];
 
 const ob = {
