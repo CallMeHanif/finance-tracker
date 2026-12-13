@@ -169,17 +169,18 @@ const TUTORIAL_STEPS = [
     },
 ];
 
-// Feature icons on the first screen: icon, colour, x, y, size (px from the centre). Three sit inside the ring, the
-// rest are scattered outside it so the middle stays calm.
+// Feature icons on the first screen, on two orbits so every icon keeps the same distance from the logo, the cyan
+// ring and the title: icon, colour, angle (degrees, clockwise from the right), radius, size (px).
+// The inner orbit sits between the logo and the ring; the outer one only uses the diagonals, where there is room.
 const OB_CHIPS = [
-    ['tags', '#8b5cf6', -22, -70, 26],
-    ['chart-pie', '#10b981', 62, 40, 24],
-    ['wallet', '#0ea5e9', -50, 50, 30],
-    ['arrow-left-right', '#f59e0b', 138, -62, 30],
-    ['bell-ring', '#f43f5e', -136, 34, 28],
-    ['hand-coins', '#14b8a6', 118, 96, 26],
-    ['shield-check', '#6366f1', -112, -104, 24],
-    ['smartphone', '#64748b', 104, -118, 22],
+    ['tags', '#8b5cf6', -90, 74, 28],
+    ['chart-pie', '#10b981', 0, 74, 26],
+    ['arrow-left-right', '#f59e0b', 90, 74, 28],
+    ['wallet', '#0ea5e9', 180, 74, 26],
+    ['bell-ring', '#f43f5e', -132, 150, 24],
+    ['smartphone', '#64748b', -46, 144, 22],
+    ['hand-coins', '#14b8a6', 42, 150, 24],
+    ['shield-check', '#6366f1', 136, 144, 22],
 ];
 
 const ob = {
@@ -275,10 +276,17 @@ function obRingHtml() {
     return `<div class="ob-halo"></div><div class="ob-ring">${dots}</div>`;
 }
 function obChipsHtml() {
-    return OB_CHIPS.map(
-        ([icon, color, x, y, size], index) =>
-            `<span class="ob-chip" style="--x:${x}px;--y:${y}px;--z:${size}px;--c:${color};--d:${(0.85 + index * 0.09).toFixed(2)}s;--f:${(3.4 + (index % 3) * 0.7).toFixed(1)}s"><span><i data-lucide="${icon}"></i></span></span>`
-    ).join('');
+    const orbit = outer =>
+        OB_CHIPS.filter(([, , , radius]) => radius > 108 === outer)
+            .map(([icon, color, angle, radius, size]) => {
+                const index = OB_CHIPS.findIndex(chip => chip[0] === icon);
+                const rad = (angle * Math.PI) / 180;
+                const x = Math.round(Math.cos(rad) * radius);
+                const y = Math.round(Math.sin(rad) * radius);
+                return `<span class="ob-chip" style="--x:${x}px;--y:${y}px;--z:${size}px;--c:${color};--d:${(0.85 + index * 0.09).toFixed(2)}s;--f:${(3.4 + (index % 3) * 0.7).toFixed(1)}s"><span class="ob-chip-up"><span><i data-lucide="${icon}"></i></span></span></span>`;
+            })
+            .join('');
+    return `<div class="ob-orbit is-in">${orbit(false)}</div><div class="ob-orbit is-out">${orbit(true)}</div>`;
 }
 function obProgressHtml() {
     return ob.steps
@@ -295,7 +303,7 @@ function obProgressHtml() {
 function obWelcomeHtml() {
     return `        <div class="ob-content">
             <div class="ob-rotator" aria-live="polite"><span>Selamat datang di ARAH</span><span>Butuh panduan?</span></div>
-            <div class="ob-stage">${obRingHtml()}${obChipsHtml()}<div class="ob-logo"><img src="./assets/icons/icon-192.png" alt="ARAH"></div></div>
+            <div class="ob-stage is-welcome">${obRingHtml()}${obChipsHtml()}<div class="ob-logo"><img src="./assets/icons/icon-192.png" alt="ARAH"></div></div>
             <div class="ob-actions">
                 <button type="button" class="ob-btn" onclick="obAccept()">Ya</button>
                 <button type="button" class="ob-link" onclick="obDecline()">Nanti saja</button>

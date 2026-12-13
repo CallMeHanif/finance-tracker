@@ -244,6 +244,10 @@
     height: 250px;
     margin: 0.4rem auto 0.6rem;
 }
+/* the outer icons reach 125px above and below the centre: keep a clear gap to the title and the buttons */
+.ob-stage.is-welcome {
+    margin: 1.4rem auto 1.2rem;
+}
 .ob-halo {
     position: absolute;
     inset: 22%;
@@ -353,6 +357,39 @@
         transform: scale(0.3);
     }
 }
+.ob-orbit {
+    position: absolute;
+    inset: 0;
+    animation: ob-sway 18s ease-in-out infinite;
+}
+.ob-orbit.is-out {
+    animation-direction: reverse;
+}
+.ob-orbit .ob-chip-up {
+    animation: ob-sway-back 18s ease-in-out infinite;
+}
+.ob-orbit.is-out .ob-chip-up {
+    opacity: 0.72;
+    animation-direction: reverse;
+}
+@keyframes ob-sway {
+    0%,
+    100% {
+        transform: rotate(-6deg);
+    }
+    50% {
+        transform: rotate(6deg);
+    }
+}
+@keyframes ob-sway-back {
+    0%,
+    100% {
+        transform: rotate(6deg);
+    }
+    50% {
+        transform: rotate(-6deg);
+    }
+}
 .ob-chip {
     position: absolute;
     left: calc(50% + var(--x));
@@ -363,7 +400,12 @@
     animation: ob-pop 0.65s var(--ob-spring) both;
     animation-delay: var(--d);
 }
-.ob-chip > span {
+.ob-chip-up {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.ob-chip-up > span {
     width: 100%;
     height: 100%;
     display: flex;
@@ -377,7 +419,7 @@
     animation: ob-float var(--f) ease-in-out infinite;
     animation-delay: var(--d);
 }
-.dark .ob-chip > span {
+.dark .ob-chip-up > span {
     background: linear-gradient(150deg, #0f172a, #020617);
     border-color: #1e293b;
 }
@@ -740,6 +782,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .ob-orbit,
+    .ob-orbit .ob-chip-up {
+        animation: none;
+    }
     .ob-spot,
     .ob-tip {
         transition: none;
