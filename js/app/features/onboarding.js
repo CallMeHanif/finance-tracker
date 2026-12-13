@@ -84,7 +84,7 @@ const TUTORIAL_STEPS = [
         required: true,
         icon: 'tags',
         title: 'Atur kategori',
-        text: `Kategori mengelompokkan setiap transaksi. Jika kamu bingung, kamu bisa pakai 11 kategori rekomendasi dari Hanif.`,
+        text: `Kategori mengelompokkan setiap transaksi.\nJika kamu bingung, kamu bisa pakai 11 kategori rekomendasi dari Hanif.`,
         action: 'Buat kategori sendiri',
         go() {
             switchPage('settings');
@@ -379,7 +379,7 @@ function obStepHtml() {
             <div class="ob-stage ">${obRingHtml()}<div class="ob-icon ${finished ? 'is-done' : ''}"><i data-lucide="${finished ? 'check' : step.icon}"></i></div></div>
             <p class="ob-eyebrow">Langkah ${ob.index + 1} dari ${ob.steps.length}</p>
             <h2 class="ob-title">${obEscape(step.title)}</h2>
-            <p class="ob-text">${finished ? 'Langkah ini sudah selesai.' : obEscape(step.text)}</p>
+            <p class="ob-text">${finished ? 'Langkah ini sudah selesai.' : obEscape(step.text).replace(/\n/g, '<br>')}</p>
             ${isCategory && !finished ? obCategoryExtraHtml() : ''}
             <div class="ob-actions">${actions}</div>
         </div>`;
@@ -398,8 +398,7 @@ function obFinishHtml() {
             <h2 class="ob-title">Panduannya Selesai!</h2>
             <p class="ob-text">Catat setiap transaksi, dan lihat kemana ARAH uangmu.</p>
             ${iosNote}
-            <p class="ob-text !text-xs !text-slate-400">Jika kamu masih bingung, kamu bisa buka tutorial berikut ya!</p>
-            ${obVideoHtml('Video tutorial ARAH', 'Lihat cara pakai ARAH dari awal di YouTube.')}
+            ${obVideoHtml('Video tutorial ARAH', 'Jika kamu masih bingung, kamu bisa buka tutorial berikut ya!')}
             <div class="ob-actions"><button type="button" class="ob-btn" onclick="obClose('finished')">Mulai pakai ARAH</button></div>
         </div>`;
 }
