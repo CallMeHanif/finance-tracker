@@ -386,6 +386,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     });
 
     hideLoader();
+    window.arahOnboardingReady?.();
 
     await initializeRealtime();
     initializeRefreshFallback();
