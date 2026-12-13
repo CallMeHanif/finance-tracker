@@ -319,7 +319,10 @@ function obVideoHtml(label, sub) {
 }
 
 function obCategoryExtraHtml() {
-    return obVideoHtml('Video tutorial ARAH', 'Lihat cara pakai ARAH dari awal di YouTube.');
+    return obVideoHtml(
+        'Video tutorial ARAH',
+        'Jika kamu masih bingung, kamu bisa buka tutorial berikut ya!'
+    );
 }
 
 function obCategoryConfirmHtml() {
