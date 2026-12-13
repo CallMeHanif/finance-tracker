@@ -241,7 +241,8 @@ function openSettingsModal(type) {
         const initialDateInput = document.getElementById('setup-acc-initial-date');
 
         if (initialDateInput) {
-            setDateControlValue(initialDateInput, '');
+            // New accounts start from today; the date can be changed.
+            setDateControlValue(initialDateInput, new Date().toLocaleDateString('en-CA'));
         }
 
         document.getElementById('setupAccountModal').classList.remove('hidden');
@@ -289,6 +290,12 @@ function saveAccount(e) {
 
     if (!name) {
         alert('Nama akun wajib diisi.');
+        return;
+    }
+
+    // Older accounts may have no date (their balance counts every transaction); new ones need one.
+    if (!editId && !initialDate) {
+        alert('Tanggal saldo acuan wajib diisi.');
         return;
     }
 

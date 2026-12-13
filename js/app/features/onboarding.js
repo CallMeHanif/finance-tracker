@@ -56,7 +56,7 @@ const TUTORIAL_STEPS = [
         required: true,
         icon: 'wallet',
         title: 'Tambah akun keuangan',
-        text: 'Akun adalah tempat uangmu disimpan: rekening bank, e-wallet seperti GoPay atau DANA, atau uang tunai. Isi saldo yang ada sekarang supaya ARAH bisa menghitung sisa uangmu.',
+        text: 'Akun adalah tempat uangmu disimpan: rekening bank, e-wallet seperti GoPay atau DANA, atau uang tunai.',
         action: 'Tambah akun',
         doneText: 'Akun keuangan tersimpan',
         go() {
@@ -70,7 +70,7 @@ const TUTORIAL_STEPS = [
         required: true,
         icon: 'tags',
         title: 'Atur kategori',
-        text: 'Kategori mengelompokkan setiap transaksi, supaya di Laporan kamu tahu uangmu datang dari mana dan habis ke mana.',
+        text: `Kategori mengelompokkan setiap transaksi. Jika kamu bingung, berikut 11 kategori rekomendasi dari Hanif: Gaji, Keuntungan, Hadiah, Otomotif, Makan, Langganan, Kebutuhan, Hiburan, Hutang, Piutang, dan Lainnya. Bisa kamu ganti atau hapus jika mau.`,
         action: 'Buat kategori sendiri',
         doneText: 'Kategori siap dipakai',
         go() {
@@ -88,7 +88,7 @@ const TUTORIAL_STEPS = [
         required: true,
         icon: 'arrow-left-right',
         title: 'Catat transaksi pertama',
-        text: 'Catat uang masuk atau keluar hari ini: pilih akun, kategori, lalu isi jumlahnya. Ke depannya cukup ketuk tombol + setiap ada transaksi.',
+        text: 'Catat uang masuk atau keluar hari ini: pilih akun, kategori, lalu isi jumlahnya.',
         action: 'Catat transaksi',
         doneText: 'Transaksi pertama tercatat',
         go() {
@@ -106,6 +106,9 @@ const TUTORIAL_STEPS = [
         doneText: 'Kamu sudah tahu letak Laporan',
         go() {
             switchPage('reports');
+            ob.state.reportsSeen = true;
+            ob.holdUntil = Date.now() + 2500;
+            obSave();
         },
         done: () => Boolean(ob.state.reportsSeen),
     },
@@ -146,14 +149,14 @@ const TUTORIAL_STEPS = [
 
 // Feature icons around the logo on the first screen: icon, colour, x, y, size (px from the centre).
 const OB_CHIPS = [
-    ['tags', '#8b5cf6', 40, -109, 34],
-    ['arrow-left-right', '#f59e0b', 94, -44, 40],
-    ['chart-pie', '#10b981', 109, 40, 34],
-    ['bell-ring', '#f43f5e', 44, 94, 38],
-    ['hand-coins', '#14b8a6', -40, 109, 34],
-    ['shield-check', '#6366f1', -94, 44, 36],
-    ['wallet', '#0ea5e9', -109, -40, 42],
-    ['smartphone', '#64748b', -44, -94, 30],
+    ['tags', '#8b5cf6', 11, -79, 28],
+    ['arrow-left-right', '#f59e0b', 58, -46, 32],
+    ['chart-pie', '#10b981', 81, 11, 28],
+    ['bell-ring', '#f43f5e', 49, 58, 32],
+    ['hand-coins', '#14b8a6', -11, 81, 28],
+    ['shield-check', '#6366f1', -58, 46, 30],
+    ['wallet', '#0ea5e9', -79, -14, 34],
+    ['smartphone', '#64748b', -47, -60, 26],
 ];
 
 const ob = {
@@ -164,7 +167,8 @@ const ob = {
     minimized: false,
     justDone: '',
     timer: null,
-    reportsSince: 0,
+    holdUntil: 0,
+    confirmCategories: false,
     cssReady: null,
 };
 
@@ -243,7 +247,7 @@ function obRingHtml() {
         const color = `rgb(${Math.round(34 * wave)},${Math.round(86 + 125 * wave)},${Math.round(163 + 75 * wave)})`;
         dots += `<span class="ob-dot" style="--i:${i}"><i style="--c:${color};--s:${(0.55 + 0.5 * wave).toFixed(2)};--o:${(0.45 + 0.55 * wave).toFixed(2)}"></i></span>`;
     }
-    return `<div class="ob-halo"></div><div class="ob-orbit"></div><div class="ob-ring">${dots}</div>`;
+    return `<div class="ob-halo"></div><div class="ob-ring">${dots}</div>`;
 }
 function obChipsHtml() {
     return OB_CHIPS.map(
@@ -261,15 +265,12 @@ function obProgressHtml() {
         })
         .join('');
 }
-const OB_MIN_BUTTON = `<button type="button" class="ob-min-btn" onclick="obMinimize()" aria-label="Kecilkan tutorial"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>`;
 
 // ---------- views ----------
 function obWelcomeHtml() {
-    return `${OB_MIN_BUTTON}
-        <div class="ob-content">
+    return `        <div class="ob-content">
             <div class="ob-rotator" aria-live="polite"><span>Selamat datang di ARAH</span><span>Butuh panduan?</span></div>
             <div class="ob-stage">${obRingHtml()}${obChipsHtml()}<div class="ob-logo"><img src="./assets/icons/icon-192.png" alt="ARAH"></div></div>
-            <p class="ob-text">Kami pandu kamu menyiapkan ARAH langkah demi langkah, sambil langsung mencobanya. Cukup sekitar 3 menit.</p>
             <div class="ob-actions">
                 <button type="button" class="ob-btn" onclick="obAccept()">Ya</button>
                 <button type="button" class="ob-link" onclick="obDecline()">Nanti saja</button>
@@ -285,15 +286,41 @@ function obVideoHtml(label, sub) {
 }
 
 function obCategoryExtraHtml() {
-    const types = Object.entries(OB_TYPE_LABEL)
-        .map(([type, [label, color, about]]) => {
-            const tags = RECOMMENDED_CATEGORIES[type]
-                .map(([name]) => `<span class="ob-tag">${obEscape(name)}</span>`)
+    return obVideoHtml('Video tutorial ARAH', 'Lihat cara pakai ARAH dari awal di YouTube.');
+}
+
+function obCategoryConfirmHtml() {
+    const missing = obMissingRecommended();
+    const groups = Object.entries(RECOMMENDED_CATEGORIES)
+        .map(([type, items]) => {
+            const [label, color] = OB_TYPE_LABEL[type];
+            const rows = items
+                .filter(([name]) => missing.some(([, missingName]) => missingName === name))
+                .map(
+                    ([name, note]) =>
+                        `<li><b>${obEscape(name)}</b><span>${obEscape(note)}</span></li>`
+                )
                 .join('');
-            return `<div class="ob-type"><span class="ob-type-dot" style="background:${color}"></span><div><b>${label}</b>: ${about}<div class="ob-tags">${tags}</div></div></div>`;
+            return rows
+                ? `<p class="ob-group"><span style="background:${color}"></span>${label}</p><ul class="ob-list">${rows}</ul>`
+                : '';
         })
         .join('');
-    return `<div class="ob-types">${types}</div>${obVideoHtml('Video tutorial ARAH', 'Lihat cara pakai ARAH dari awal di YouTube.')}`;
+    return `<div class="ob-content">
+            <p class="ob-eyebrow">Kategori rekomendasi</p>
+            <h2 class="ob-title">Tambahkan ${missing.length} kategori ini?</h2>
+            <p class="ob-text">Kategori <b>Netral</b> tidak dihitung sebagai uang masuk atau keluar. Semuanya bisa kamu ganti atau hapus nanti di Pengaturan.</p>
+            <div class="ob-confirm-list">${groups}</div>
+            <div class="ob-actions">
+                <button type="button" class="ob-btn" onclick="obApplyRecommended()">Tambahkan ${missing.length} kategori</button>
+                <button type="button" class="ob-link" onclick="obShowCategoryConfirm(false)">Kembali</button>
+            </div>
+        </div>`;
+}
+
+function obShowCategoryConfirm(show) {
+    ob.confirmCategories = show;
+    obRender();
 }
 
 function obStepHtml() {
@@ -307,7 +334,7 @@ function obStepHtml() {
         actions = `<button type="button" class="ob-btn" onclick="obNext()">Lanjut</button>`;
     } else if (isCategory) {
         const missing = obMissingRecommended().length;
-        actions = `${missing ? `<button type="button" class="ob-btn" onclick="obApplyRecommended()">Pakai ${missing} kategori rekomendasi</button>` : ''}
+        actions = `${missing ? `<button type="button" class="ob-btn" onclick="obShowCategoryConfirm(true)">Pakai ${missing} kategori rekomendasi</button>` : ''}
             <button type="button" class="${missing ? 'ob-link' : 'ob-btn'}" onclick="obRunStep()">${obEscape(step.action)}</button>`;
     } else if (step.confirm && ob.state[`${step.id}Opened`]) {
         actions = `<button type="button" class="ob-btn" onclick="obConfirmStep()">${obEscape(step.confirm)}</button>
@@ -316,9 +343,8 @@ function obStepHtml() {
         actions = `<button type="button" class="ob-btn" onclick="obRunStep()">${obEscape(step.action)}</button>`;
     }
 
-    return `${OB_MIN_BUTTON}
-        <div class="ob-content">
-            <div class="ob-stage ${isCategory ? 'is-small' : ''}">${obRingHtml()}<div class="ob-icon ${finished ? 'is-done' : ''}"><i data-lucide="${finished ? 'check' : step.icon}"></i></div></div>
+    return `        <div class="ob-content">
+            <div class="ob-stage ">${obRingHtml()}<div class="ob-icon ${finished ? 'is-done' : ''}"><i data-lucide="${finished ? 'check' : step.icon}"></i></div></div>
             ${note}
             <p class="ob-eyebrow">Langkah ${ob.index + 1} dari ${ob.steps.length}</p>
             <h2 class="ob-title">${obEscape(step.title)}</h2>
@@ -338,8 +364,8 @@ function obFinishHtml() {
                 <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ob-finish-track" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="ob-finish-bar" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round"/></svg>
                 <div class="ob-finish-check"><i data-lucide="check"></i></div>
             </div>
-            <h2 class="ob-title">ARAH sudah siap untuk digunakan!</h2>
-            <p class="ob-text">Catat setiap transaksi, lalu lihat Laporan di akhir bulan untuk tahu ke mana uangmu pergi.</p>
+            <h2 class="ob-title">ARAH SUDAH SIAP UNTUK DIGUNAKAN!</h2>
+            <p class="ob-text">Catat setiap transaksi, cek Laporan tiap bulan.</p>
             ${iosNote}
             <div class="ob-actions"><button type="button" class="ob-btn" onclick="obClose('finished')">Mulai pakai ARAH</button></div>
         </div>`;
@@ -371,6 +397,10 @@ function obEnsureDom() {
         overlay.setAttribute('aria-modal', 'true');
         overlay.setAttribute('aria-label', 'Tutorial ARAH');
         overlay.innerHTML = `<div class="ob-wrap"><div class="ob-progress" id="obProgress"></div><div class="ob-card" id="obCard"></div></div>`;
+        // A tap outside the card shrinks the tutorial into the pill.
+        overlay.addEventListener('click', event => {
+            if (ob.view !== 'finish' && !event.target.closest('.ob-card')) obMinimize();
+        });
         document.body.appendChild(overlay);
 
         const pill = document.createElement('button');
@@ -389,7 +419,7 @@ function obRender() {
     const progress = document.getElementById('obProgress');
     progress.innerHTML = ob.view === 'welcome' ? '' : obProgressHtml();
     progress.classList.toggle('hidden', ob.view === 'welcome');
-    let card = obStepHtml;
+    let card = ob.confirmCategories ? obCategoryConfirmHtml : obStepHtml;
     if (ob.view === 'welcome') card = obWelcomeHtml;
     if (ob.view === 'finish') card = obFinishHtml;
     document.getElementById('obCard').innerHTML = card();
@@ -405,7 +435,6 @@ function obExpand() {
     overlay.classList.remove('is-min');
     document.getElementById('obPill')?.classList.remove('is-on');
     ob.minimized = false;
-    obSyncTips();
 }
 
 function obMinimize() {
@@ -434,7 +463,6 @@ function obClose(status) {
         overlay?.remove();
         document.getElementById('obPill')?.remove();
     }, 560);
-    obHideTips();
 }
 
 // ---------- flow ----------
@@ -478,7 +506,6 @@ function obRunStep() {
         ob.state[`${step.id}Opened`] = true;
         obSave();
     }
-    if (step.id === 'reports') ob.reportsSince = 0;
     obMinimize();
     setTimeout(() => step.go(), 120);
 }
@@ -491,6 +518,7 @@ function obConfirmStep() {
 }
 
 function obNext(doneText = '') {
+    ob.confirmCategories = false;
     ob.justDone = doneText;
     ob.index += 1;
     if (ob.index >= ob.steps.length) {
@@ -504,7 +532,6 @@ function obNext(doneText = '') {
 function obFinish() {
     clearInterval(ob.timer);
     ob.timer = null;
-    obHideTips();
     ob.view = 'finish';
     ob.state.status = 'finished';
     obSave();
@@ -517,16 +544,8 @@ function obTick() {
     const step = ob.steps[ob.index];
     if (!step) return;
 
-    // Laporan counts as seen after a short look at the page.
-    if (step.id === 'reports' && activePage === 'reports') {
-        ob.reportsSince ||= Date.now();
-        if (Date.now() - ob.reportsSince > 2500 && !ob.state.reportsSeen) {
-            ob.state.reportsSeen = true;
-            obSave();
-        }
-    }
-
-    obSyncTips();
+    // After "Buka laporan", let the user look at the page for a moment before the next step.
+    if (ob.holdUntil && Date.now() < ob.holdUntil) return;
 
     if (!ob.minimized || !obDone(step)) return;
     // Done: come back once the user has closed the form they were filling in.
@@ -553,56 +572,6 @@ function obApplyRecommended() {
     missing.forEach(([type, name]) => userCategories[type].push(name));
     if (missing.length) commitDataChange();
     obNext(`${missing.length} kategori ditambahkan`);
-}
-
-function obFillCategory(type, name) {
-    const nameInput = document.getElementById('setup-cat-name');
-    const typeInput = document.getElementById('setup-cat-type');
-    if (nameInput) nameInput.value = name;
-    if (typeInput) typeInput.value = type;
-    nameInput?.focus();
-}
-
-function obSyncTips() {
-    const modal = document.getElementById('setupCategoryModal');
-    const show =
-        ob.view === 'step' &&
-        ob.steps[ob.index]?.id === 'category' &&
-        modal &&
-        !modal.classList.contains('hidden');
-    if (!show) {
-        obHideTips();
-        return;
-    }
-    if (document.getElementById('obTips')) return;
-
-    modal.classList.add('ob-push-down');
-    const groups = Object.entries(RECOMMENDED_CATEGORIES)
-        .map(([type, items]) => {
-            const [label, color] = OB_TYPE_LABEL[type];
-            const rows = items
-                .map(
-                    ([name, note]) =>
-                        `<button type="button" class="ob-tip" onclick="obFillCategory('${type}', '${obEscape(name)}')"><b>${obEscape(name)}</b>${obEscape(note)}</button>`
-                )
-                .join('');
-            return `<p class="mt-3 mb-1 px-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400"><span class="w-2 h-2 rounded-full" style="background:${color}"></span>${label}</p>${rows}`;
-        })
-        .join('');
-    const tips = document.createElement('aside');
-    tips.id = 'obTips';
-    tips.className = 'ob-tips';
-    tips.innerHTML = `<p class="px-2 text-sm font-bold text-slate-900 dark:text-white">Contoh kategori</p>
-        <p class="px-2 mt-0.5 text-[11px] leading-relaxed text-slate-400">Ketuk salah satu untuk mengisi form. Kategori <b>Netral</b> tidak dihitung sebagai uang masuk atau keluar.</p>
-        ${groups}
-        ${obVideoHtml('Tonton video tutorial ARAH', '')}`;
-    document.body.appendChild(tips);
-    window.lucide?.createIcons?.();
-}
-
-function obHideTips() {
-    document.getElementById('obTips')?.remove();
-    document.getElementById('setupCategoryModal')?.classList.remove('ob-push-down');
 }
 
 // ---------- finish ----------
