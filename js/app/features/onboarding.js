@@ -10,7 +10,6 @@
 //   action     label of the button that starts the step
 //   go()       takes the user to the right place (page + form)
 //   done()     true once the user has really done it (checked every second)
-//   doneText   short line shown when the step is finished
 //   required   the user must have done it; users who have done all required steps are never asked again
 //   available  optional; false leaves the step out (for example on a computer)
 //   confirm    optional; a step the app cannot check gets an "I did it" button with this label after go()
@@ -58,7 +57,6 @@ const TUTORIAL_STEPS = [
         title: 'Tambah akun keuangan',
         text: 'Akun adalah tempat uangmu disimpan: rekening bank, e-wallet seperti GoPay atau DANA, atau uang tunai.',
         action: 'Tambah akun',
-        doneText: 'Akun keuangan tersimpan',
         go() {
             switchPage('settings-accounts');
             openSettingsModal('account');
@@ -70,9 +68,8 @@ const TUTORIAL_STEPS = [
         required: true,
         icon: 'tags',
         title: 'Atur kategori',
-        text: `Kategori mengelompokkan setiap transaksi. Jika kamu bingung, berikut 11 kategori rekomendasi dari Hanif: Gaji, Keuntungan, Hadiah, Otomotif, Makan, Langganan, Kebutuhan, Hiburan, Hutang, Piutang, dan Lainnya. Bisa kamu ganti atau hapus jika mau.`,
+        text: `Kategori mengelompokkan setiap transaksi. Jika kamu bingung, kamu bisa pakai 11 kategori rekomendasi dari Hanif.`,
         action: 'Buat kategori sendiri',
-        doneText: 'Kategori siap dipakai',
         go() {
             switchPage('settings-categories');
             openSettingsModal('category');
@@ -90,27 +87,11 @@ const TUTORIAL_STEPS = [
         title: 'Catat transaksi pertama',
         text: 'Catat uang masuk atau keluar hari ini: pilih akun, kategori, lalu isi jumlahnya.',
         action: 'Catat transaksi',
-        doneText: 'Transaksi pertama tercatat',
         go() {
             switchPage('dashboard');
             openTransactionModal();
         },
         done: () => transactions.length > 0,
-    },
-    {
-        id: 'reports',
-        icon: 'chart-pie',
-        title: 'Lihat laporan',
-        text: 'Di Laporan kamu bisa melihat ke mana saja uangmu pergi setiap bulan, per kategori dan per akun.',
-        action: 'Buka laporan',
-        doneText: 'Kamu sudah tahu letak Laporan',
-        go() {
-            switchPage('reports');
-            ob.state.reportsSeen = true;
-            ob.holdUntil = Date.now() + 2500;
-            obSave();
-        },
-        done: () => Boolean(ob.state.reportsSeen),
     },
     {
         id: 'install',
@@ -119,7 +100,6 @@ const TUTORIAL_STEPS = [
         text: 'Dengan begitu ARAH bisa dibuka seperti aplikasi biasa, langsung dari ikon di HP-mu.',
         action: 'Lihat caranya',
         confirm: 'Sudah terpasang',
-        doneText: 'ARAH terpasang di HP',
         available: () => obIsMobile(),
         go() {
             openInstallApp();
@@ -132,7 +112,6 @@ const TUTORIAL_STEPS = [
         title: 'Nyalakan pengingat harian',
         text: 'Setiap malam ARAH mengingatkanmu untuk mencatat, supaya tidak ada transaksi yang terlewat.',
         action: 'Nyalakan pengingat',
-        doneText: 'Pengingat harian menyala',
         available: () =>
             obIsMobile() &&
             typeof isPushSupported === 'function' &&
@@ -165,9 +144,7 @@ const ob = {
     index: 0,
     view: '',
     minimized: false,
-    justDone: '',
     timer: null,
-    holdUntil: 0,
     confirmCategories: false,
     cssReady: null,
 };
@@ -327,14 +304,13 @@ function obStepHtml() {
     const step = ob.steps[ob.index];
     const finished = obDone(step);
     const isCategory = step.id === 'category';
-    const note = ob.justDone ? `<p class="ob-done-note">✓ ${obEscape(ob.justDone)}</p>` : '';
 
     let actions;
     if (finished) {
         actions = `<button type="button" class="ob-btn" onclick="obNext()">Lanjut</button>`;
     } else if (isCategory) {
         const missing = obMissingRecommended().length;
-        actions = `${missing ? `<button type="button" class="ob-btn" onclick="obShowCategoryConfirm(true)">Pakai ${missing} kategori rekomendasi</button>` : ''}
+        actions = `${missing ? `<button type="button" class="ob-btn" onclick="obShowCategoryConfirm(true)">Lihat kategori rekomendasi</button>` : ''}
             <button type="button" class="${missing ? 'ob-link' : 'ob-btn'}" onclick="obRunStep()">${obEscape(step.action)}</button>`;
     } else if (step.confirm && ob.state[`${step.id}Opened`]) {
         actions = `<button type="button" class="ob-btn" onclick="obConfirmStep()">${obEscape(step.confirm)}</button>
@@ -345,7 +321,6 @@ function obStepHtml() {
 
     return `        <div class="ob-content">
             <div class="ob-stage ">${obRingHtml()}<div class="ob-icon ${finished ? 'is-done' : ''}"><i data-lucide="${finished ? 'check' : step.icon}"></i></div></div>
-            ${note}
             <p class="ob-eyebrow">Langkah ${ob.index + 1} dari ${ob.steps.length}</p>
             <h2 class="ob-title">${obEscape(step.title)}</h2>
             <p class="ob-text">${finished ? 'Langkah ini sudah selesai.' : obEscape(step.text)}</p>
@@ -399,7 +374,9 @@ function obEnsureDom() {
         overlay.innerHTML = `<div class="ob-wrap"><div class="ob-progress" id="obProgress"></div><div class="ob-card" id="obCard"></div></div>`;
         // A tap outside the card shrinks the tutorial into the pill.
         overlay.addEventListener('click', event => {
-            if (ob.view !== 'finish' && !event.target.closest('.ob-card')) obMinimize();
+            // A button that re-renders the card is no longer in the page when its click gets here.
+            if (!event.target.isConnected || event.target.closest('.ob-card')) return;
+            if (ob.view !== 'finish') obMinimize();
         });
         document.body.appendChild(overlay);
 
@@ -484,9 +461,7 @@ function obDecline() {
 async function obStart({ replay = false }) {
     await obLoadCss();
     ob.steps = obAvailableSteps();
-    if (replay) ob.state.reportsSeen = false;
     ob.index = replay ? 0 : ob.steps.findIndex(step => !obDone(step));
-    ob.justDone = '';
     ob.state.status = 'active';
     obSave();
     if (ob.index === -1) {
@@ -514,12 +489,11 @@ function obConfirmStep() {
     const step = ob.steps[ob.index];
     ob.state[`${step.id}Confirmed`] = true;
     obSave();
-    obNext(step.doneText);
+    obNext();
 }
 
-function obNext(doneText = '') {
+function obNext() {
     ob.confirmCategories = false;
-    ob.justDone = doneText;
     ob.index += 1;
     if (ob.index >= ob.steps.length) {
         obFinish();
@@ -544,13 +518,10 @@ function obTick() {
     const step = ob.steps[ob.index];
     if (!step) return;
 
-    // After "Buka laporan", let the user look at the page for a moment before the next step.
-    if (ob.holdUntil && Date.now() < ob.holdUntil) return;
-
     if (!ob.minimized || !obDone(step)) return;
     // Done: come back once the user has closed the form they were filling in.
     if (obBlockingModalOpen()) return;
-    obNext(step.doneText);
+    obNext();
 }
 
 // ---------- categories ----------
@@ -571,7 +542,7 @@ function obApplyRecommended() {
     const missing = obMissingRecommended();
     missing.forEach(([type, name]) => userCategories[type].push(name));
     if (missing.length) commitDataChange();
-    obNext(`${missing.length} kategori ditambahkan`);
+    obNext();
 }
 
 // ---------- finish ----------
@@ -632,7 +603,6 @@ function obDecideOnLoad() {
         reminder &&
         !obDone(reminder)
     ) {
-        ob.state.reportsSeen = true;
         obStart({});
     }
 }

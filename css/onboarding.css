@@ -43,13 +43,14 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    transform-origin: 50% 0;
+    /* on a phone the pill sits above the + button, so the card shrinks down into it */
+    transform-origin: 50% 100%;
     transition:
         transform 0.55s var(--ob-ease),
         opacity 0.4s ease;
 }
 .ob-overlay.is-min .ob-wrap {
-    transform: translateY(-38vh) scale(0.25);
+    transform: translateY(34vh) scale(0.25);
     opacity: 0;
 }
 @media (min-width: 768px) {
@@ -197,22 +198,6 @@
 }
 .dark .ob-text {
     color: #94a3b8;
-}
-.ob-done-note {
-    margin: 0 auto 0.6rem;
-    width: max-content;
-    max-width: 100%;
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #047857;
-    background: #ecfdf5;
-    animation: ob-in 0.5s var(--ob-spring) both;
-}
-.dark .ob-done-note {
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.12);
 }
 
 /* buttons */
