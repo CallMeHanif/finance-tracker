@@ -138,8 +138,15 @@ body.user-polish {
 .user-polish #authGate input:focus,
 .user-polish #authGate select:focus,
 .user-polish #authGate textarea:focus {
-    border-color: rgba(14, 165, 233, 0.65) !important;
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.08);
+    border-color: #0056a3 !important;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(0, 86, 163, 0.12);
+}
+html.dark.user-polish #authGate input:focus,
+html.dark .user-polish #authGate input:focus {
+    border-color: #3b82f6 !important;
+    background-color: #0f172a;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18);
 }
 
 .user-polish header nav button.bg-white,
@@ -893,4 +900,256 @@ html.dark .license-gate-card {
 }
 .otp-input::selection {
     background: transparent;
+}
+
+/* ---------- login & register ---------- */
+.auth-main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: calc(4.5rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom));
+}
+.auth-main::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -140px;
+    width: 520px;
+    height: 420px;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(0, 86, 163, 0.16), rgba(0, 86, 163, 0));
+    pointer-events: none;
+}
+html.dark .auth-main::before {
+    background: radial-gradient(closest-side, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0));
+}
+.auth-box {
+    position: relative;
+    z-index: 1;
+    margin: auto;
+}
+.auth-doodles,
+.auth-side-doodles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.auth-doodles span,
+.auth-side-doodles span {
+    position: absolute;
+    opacity: var(--o);
+    transform: rotate(var(--r));
+}
+.auth-doodles span {
+    color: #0056a3;
+}
+html.dark .auth-doodles span {
+    color: #93c5fd;
+}
+.auth-doodles svg,
+.auth-side-doodles span svg {
+    width: var(--z);
+    height: var(--z);
+    stroke-width: 1.5;
+}
+
+/* sliding Masuk/Daftar indicator */
+.auth-tab-pill {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    width: calc(50% - 0.375rem);
+    border-radius: 0.5rem;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.dark .auth-tab-pill {
+    background: #1e293b;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+#authTabs[data-mode='register'] .auth-tab-pill {
+    transform: translateX(calc(100% + 0.25rem));
+}
+#authTabs button {
+    position: relative;
+    z-index: 1;
+}
+#authTabs .auth-tab-selected,
+html.dark #authTabs .auth-tab-selected {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+}
+html.dark #authTabs .auth-tab-selected {
+    color: #ffffff !important;
+}
+
+.auth-input-icon {
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.5rem;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+.auth-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-image: linear-gradient(180deg, #0a63b5, #0056a3);
+    box-shadow: 0 12px 24px -12px rgba(0, 86, 163, 0.9);
+}
+.auth-primary:not(:disabled)::after {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    transition: transform 0.2s ease;
+}
+.auth-primary:hover::after {
+    transform: translateX(3px);
+}
+
+.auth-meter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin-top: 0.5rem;
+}
+.auth-meter i {
+    height: 4px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    transition: background-color 0.25s ease;
+}
+html.dark .auth-meter i {
+    background: #1e293b;
+}
+.auth-meter i.is-on,
+html.dark .auth-meter i.is-on {
+    background: var(--meter, #10b981);
+}
+.auth-meter-hint {
+    margin-top: 0.3rem;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--meter, #10b981);
+}
+
+.auth-trust {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 11px;
+    color: #94a3b8;
+}
+.auth-trust svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    color: #10b981;
+}
+
+/* desktop: brand panel on the left */
+.auth-side {
+    display: none;
+}
+@media (min-width: 1024px) {
+    .auth-side {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 50%;
+        max-width: 640px;
+        padding: 3rem;
+        overflow: hidden;
+        color: #ffffff;
+        background: linear-gradient(160deg, #0a63b5 0%, #0056a3 45%, #003366 100%);
+    }
+    .auth-side::after {
+        content: '';
+        position: absolute;
+        right: -180px;
+        bottom: -180px;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 255, 255, 0.18);
+    }
+    .auth-side-doodles span {
+        color: #ffffff;
+    }
+    .auth-side-curl {
+        position: absolute;
+        right: 70px;
+        top: 300px;
+        width: 220px;
+        color: #ffffff;
+        opacity: 0.35;
+    }
+    .auth-side-content,
+    .auth-side-foot {
+        position: relative;
+        z-index: 1;
+    }
+    .auth-side h2 {
+        margin-top: 2.5rem;
+        font-size: 2.1rem;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+    .auth-side ul {
+        margin-top: 1.4rem;
+        display: grid;
+        gap: 0.75rem;
+    }
+    .auth-side li {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.88);
+    }
+    .auth-side li span {
+        width: 1.9rem;
+        height: 1.9rem;
+        flex-shrink: 0;
+        border-radius: 0.65rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.14);
+    }
+    .auth-side li svg {
+        width: 0.95rem;
+        height: 0.95rem;
+    }
+    .auth-side-foot {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.6);
+    }
+    .auth-doodles {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-tab-pill {
+        transition: none;
+    }
 }

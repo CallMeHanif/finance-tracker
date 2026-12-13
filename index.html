@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261213-tutor15">
+    <link rel="stylesheet" href="css/styles.css?v=20261213-login1">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261213-tutor15">
+    <link rel="stylesheet" href="css/app.css?v=20261213-login1">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -48,12 +48,26 @@
     </div>
 
 
-    <div id="authGate" class="fixed inset-0 z-[400] bg-slate-50 dark:bg-[#0b1220] flex items-center justify-center p-4">
-        <button type="button" onclick="toggleDarkMode()" class="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors" aria-label="Ubah tema">
+    <div id="authGate" class="auth-gate fixed inset-0 z-[400] bg-slate-50 dark:bg-[#0b1220] flex">
+        <aside class="auth-side">
+            <div class="auth-side-doodles" aria-hidden="true"><span style="left:62%;top:58%;--z:46px;--r:-12deg;--o:0.22"><i data-lucide="wallet"></i></span><span style="left:78%;top:40%;--z:34px;--r:10deg;--o:0.18"><i data-lucide="circle-dollar-sign"></i></span><span style="left:70%;top:78%;--z:40px;--r:8deg;--o:0.2"><i data-lucide="receipt-text"></i></span><span style="left:86%;top:64%;--z:48px;--r:-6deg;--o:0.22"><i data-lucide="landmark"></i></span><span style="left:52%;top:86%;--z:36px;--r:14deg;--o:0.16"><i data-lucide="pie-chart"></i></span><span style="left:90%;top:86%;--z:30px;--r:-10deg;--o:0.15"><i data-lucide="calendar-days"></i></span><span style="left:90%;top:46%;--z:32px;--r:6deg;--o:0.14"><i data-lucide="hand-coins"></i></span><span style="left:84%;top:22%;--z:24px;--r:0deg;--o:0.22"><i data-lucide="sparkles"></i></span><span style="left:44%;top:64%;--z:26px;--r:-14deg;--o:0.12"><i data-lucide="tags"></i></span><span style="left:72%;top:58%;--z:30px;--r:18deg;--o:0.14"><i data-lucide="credit-card"></i></span><svg class="auth-side-curl" viewBox="0 0 220 120" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 7"><path d="M6 100 C 50 10, 120 130, 160 50 S 210 20, 214 8"/></svg></div>
+            <div class="auth-side-content">
+                <h2>Semua uangmu,<br>dalam satu arah.</h2>
+                <ul>
+                    <li><span><i data-lucide="receipt-text"></i></span>Catat rapi semua transaksi di satu aplikasi</li>
+                    <li><span><i data-lucide="smartphone"></i></span>Satu akun untuk HP dan laptop</li>
+                    <li><span><i data-lucide="pie-chart"></i></span>Lihat kemana arah uangmu</li>
+                </ul>
+            </div>
+            <p class="auth-side-foot">&copy; ARAH by Hanif Alkhairi</p>
+        </aside>
+        <div class="auth-main">
+        <div class="auth-doodles" aria-hidden="true"><span style="left:8%;top:9%;--z:30px;--r:-14deg;--o:0.16"><i data-lucide="wallet"></i></span><span style="left:80%;top:15%;--z:24px;--r:12deg;--o:0.14"><i data-lucide="pie-chart"></i></span><span style="left:14%;top:24%;--z:22px;--r:10deg;--o:0.12"><i data-lucide="receipt-text"></i></span><span style="left:72%;top:6%;--z:22px;--r:-8deg;--o:0.1"><i data-lucide="landmark"></i></span><span style="left:86%;top:30%;--z:26px;--r:-10deg;--o:0.12"><i data-lucide="hand-coins"></i></span><span style="left:4%;top:46%;--z:22px;--r:8deg;--o:0.1"><i data-lucide="circle-dollar-sign"></i></span><span style="left:8%;top:86%;--z:28px;--r:12deg;--o:0.14"><i data-lucide="credit-card"></i></span><span style="left:82%;top:82%;--z:24px;--r:-12deg;--o:0.13"><i data-lucide="tags"></i></span><span style="left:46%;top:93%;--z:22px;--r:6deg;--o:0.1"><i data-lucide="calendar-days"></i></span><span style="left:88%;top:58%;--z:22px;--r:0deg;--o:0.1"><i data-lucide="trending-up"></i></span></div>
+        <button type="button" onclick="toggleDarkMode()" class="absolute z-[2] right-4 top-[calc(1rem+env(safe-area-inset-top))] w-10 h-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors" aria-label="Ubah tema">
             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
         </button>
-        <div class="w-full max-w-sm">
+        <div class="auth-box w-full max-w-sm">
             <div class="mb-7 text-center">
                 <img src="./assets/wordmark-bl.png" alt="ARAH" class="mx-auto block dark:hidden h-8 w-auto object-contain">
                 <img src="./assets/wordmark-wh.png" alt="ARAH" class="mx-auto hidden dark:block h-8 w-auto object-contain">
@@ -61,7 +75,8 @@
             </div>
 
             <div class="user-auth-card bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
-                <div id="authTabs" class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl mb-5">
+                <div id="authTabs" data-mode="login" class="relative grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl mb-5">
+                    <span class="auth-tab-pill" aria-hidden="true"></span>
                     <button id="authTabLogin" type="button" onclick="ARAHAuth.showMode('login')" class="px-3 py-2 rounded-lg text-xs font-semibold transition-all">Masuk</button>
                     <button id="authTabRegister" type="button" onclick="ARAHAuth.showMode('register')" class="px-3 py-2 rounded-lg text-xs font-semibold transition-all">Daftar</button>
                 </div>
@@ -71,7 +86,10 @@
                 <form id="authLoginForm" class="space-y-4">
                     <div>
                         <label for="authLoginEmail" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email</label>
-                        <input id="authLoginEmail" type="email" autocomplete="email" required placeholder="nama@email.com" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        <div class="relative">
+                            <i data-lucide="mail" class="auth-input-icon"></i>
+                            <input id="authLoginEmail" type="email" autocomplete="email" required placeholder="nama@email.com" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        </div>
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -79,37 +97,48 @@
                             <button type="button" onclick="ARAHAuth.showMode('forgot')" class="text-[10px] font-semibold text-blueSystem-500 hover:text-blueSystem-600">Lupa password?</button>
                         </div>
                         <div class="relative">
-                            <input id="authLoginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-11 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                            <i data-lucide="lock" class="auth-input-icon"></i>
+                            <input id="authLoginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan password" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-11 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
                             <button type="button" onclick="togglePasswordVisibility('authLoginPassword', this)" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Tampilkan password"><svg data-auth-eye-open xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696C3.8 7.41 7.9 4.5 12 4.5s8.2 2.91 9.938 7.152a1 1 0 0 1 0 .696C20.2 16.59 16.1 19.5 12 19.5S3.8 16.59 2.062 12.348Z"/><circle cx="12" cy="12" r="3"/></svg><svg data-auth-eye-off class="hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M6.713 6.713C4.907 7.937 3.5 9.735 2.756 11.78a.6.6 0 0 0 0 .44C4.18 16.139 7.79 19 12 19c1.079 0 2.123-.188 3.094-.534"/><path d="M10.73 5.08A9.8 9.8 0 0 1 12 5c4.21 0 7.82 2.861 9.244 6.78a.6.6 0 0 1 0 .44 10.1 10.1 0 0 1-2.098 3.423"/><path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"/></svg></button>
                         </div>
                     </div>
-                    <button id="authLoginButton" type="submit" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white py-2.5 rounded-xl text-xs font-bold transition-all">Masuk</button>
+                    <button id="authLoginButton" type="submit" class="auth-primary w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white py-3 rounded-xl text-xs font-bold transition-all">Masuk</button>
                 </form>
 
                 <form id="authRegisterForm" class="hidden space-y-4">
                     <div>
                         <label for="authRegisterName" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Nama</label>
-                        <input id="authRegisterName" type="text" autocomplete="name" required placeholder="Nama kamu" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        <div class="relative">
+                            <i data-lucide="user" class="auth-input-icon"></i>
+                            <input id="authRegisterName" type="text" autocomplete="name" required placeholder="Nama kamu" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        </div>
                     </div>
                     <div>
                         <label for="authRegisterEmail" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email</label>
-                        <input id="authRegisterEmail" type="email" autocomplete="email" required placeholder="nama@email.com" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        <div class="relative">
+                            <i data-lucide="mail" class="auth-input-icon"></i>
+                            <input id="authRegisterEmail" type="email" autocomplete="email" required placeholder="nama@email.com" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        </div>
                     </div>
                     <div>
                         <label for="authRegisterPassword" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Password</label>
                         <div class="relative">
-                            <input id="authRegisterPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-11 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                            <i data-lucide="lock" class="auth-input-icon"></i>
+                            <input id="authRegisterPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Minimal 8 karakter" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-11 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
                             <button type="button" onclick="togglePasswordVisibility('authRegisterPassword', this)" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Tampilkan password"><svg data-auth-eye-open xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696C3.8 7.41 7.9 4.5 12 4.5s8.2 2.91 9.938 7.152a1 1 0 0 1 0 .696C20.2 16.59 16.1 19.5 12 19.5S3.8 16.59 2.062 12.348Z"/><circle cx="12" cy="12" r="3"/></svg><svg data-auth-eye-off class="hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M6.713 6.713C4.907 7.937 3.5 9.735 2.756 11.78a.6.6 0 0 0 0 .44C4.18 16.139 7.79 19 12 19c1.079 0 2.123-.188 3.094-.534"/><path d="M10.73 5.08A9.8 9.8 0 0 1 12 5c4.21 0 7.82 2.861 9.244 6.78a.6.6 0 0 1 0 .44 10.1 10.1 0 0 1-2.098 3.423"/><path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"/></svg></button>
                         </div>
+                        <div id="authPasswordMeter" class="auth-meter hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                        <p id="authPasswordHint" class="auth-meter-hint hidden" aria-live="polite"></p>
                     </div>
                     <div>
                         <label for="authRegisterPasswordConfirm" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Konfirmasi Password</label>
                         <div class="relative">
-                            <input id="authRegisterPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Ulangi password" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-3 pr-11 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                            <i data-lucide="lock" class="auth-input-icon"></i>
+                            <input id="authRegisterPasswordConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Ulangi password" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-11 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
                             <button type="button" onclick="togglePasswordVisibility('authRegisterPasswordConfirm', this)" class="absolute inset-y-0 right-0 w-11 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Tampilkan password"><svg data-auth-eye-open xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696C3.8 7.41 7.9 4.5 12 4.5s8.2 2.91 9.938 7.152a1 1 0 0 1 0 .696C20.2 16.59 16.1 19.5 12 19.5S3.8 16.59 2.062 12.348Z"/><circle cx="12" cy="12" r="3"/></svg><svg data-auth-eye-off class="hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M6.713 6.713C4.907 7.937 3.5 9.735 2.756 11.78a.6.6 0 0 0 0 .44C4.18 16.139 7.79 19 12 19c1.079 0 2.123-.188 3.094-.534"/><path d="M10.73 5.08A9.8 9.8 0 0 1 12 5c4.21 0 7.82 2.861 9.244 6.78a.6.6 0 0 1 0 .44 10.1 10.1 0 0 1-2.098 3.423"/><path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"/></svg></button>
                         </div>
                     </div>
-                    <button id="authRegisterButton" type="submit" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white py-2.5 rounded-xl text-xs font-bold transition-all">Buat Akun</button>
+                    <button id="authRegisterButton" type="submit" class="auth-primary w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white py-3 rounded-xl text-xs font-bold transition-all">Buat Akun</button>
                     <p class="text-center text-[10px] leading-relaxed text-slate-400">Gunakan email aktif untuk verifikasi akun dan pemulihan password.</p>
                 </form>
 
@@ -120,7 +149,10 @@
                     </div>
                     <div>
                         <label for="authForgotEmail" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Email</label>
-                        <input id="authForgotEmail" type="email" autocomplete="email" required placeholder="nama@email.com" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        <div class="relative">
+                            <i data-lucide="mail" class="auth-input-icon"></i>
+                            <input id="authForgotEmail" type="email" autocomplete="email" required placeholder="nama@email.com" class="auth-compact-placeholder w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:border-blueSystem-500">
+                        </div>
                     </div>
                     <button id="authForgotButton" type="submit" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white py-2.5 rounded-xl text-xs font-bold transition-all">Kirim Link Reset</button>
                     <button type="button" onclick="ARAHAuth.showMode('login')" class="w-full py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Kembali ke Masuk</button>
@@ -144,8 +176,11 @@
                         <button id="authVerifyResend" type="button" class="py-1 text-blueSystem-500 dark:text-blue-300 hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"><span id="authVerifyResendLabel">Kirim ulang</span></button>
                     </div>
                 </form>
+
+                <p class="auth-trust"><i data-lucide="shield-check"></i>Data kamu terenkripsi</p>
             </div>
 </div>
+        </div>
     </div>
 
 
@@ -3210,33 +3245,33 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261213-tutor15"></script>
-    <script src="js/services/auth.js?v=20261213-tutor15"></script>
-    <script src="js/services/vault.js?v=20261213-tutor15"></script>
-    <script src="js/services/data.js?v=20261213-tutor15"></script>
-    <script src="js/services/activity.js?v=20261213-tutor15"></script>
+    <script src="js/services/config.js?v=20261213-login1"></script>
+    <script src="js/services/auth.js?v=20261213-login1"></script>
+    <script src="js/services/vault.js?v=20261213-login1"></script>
+    <script src="js/services/data.js?v=20261213-login1"></script>
+    <script src="js/services/activity.js?v=20261213-login1"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261213-tutor15"></script>
-    <script src="js/app/core/utils.js?v=20261213-tutor15"></script>
-    <script src="js/app/core/data.js?v=20261213-tutor15"></script>
-    <script src="js/app/core/ui.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/messages.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/license.js?v=20261213-tutor15"></script>
-    <script src="js/app/pages/dashboard.js?v=20261213-tutor15"></script>
-    <script src="js/app/pages/transactions.js?v=20261213-tutor15"></script>
-    <script src="js/app/loans/core.js?v=20261213-tutor15"></script>
-    <script src="js/app/loans/form.js?v=20261213-tutor15"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261213-tutor15"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261213-tutor15"></script>
-    <script src="js/app/loans/detail.js?v=20261213-tutor15"></script>
-    <script src="js/app/pages/reports.js?v=20261213-tutor15"></script>
-    <script src="js/app/pages/settings.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/transaction-form.js?v=20261213-tutor15"></script>
-    <script src="js/app/core/sync.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/csv-import.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/install.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/notifications.js?v=20261213-tutor15"></script>
-    <script src="js/app/features/onboarding.js?v=20261213-tutor15"></script>
-    <script src="js/app/app-shell.js?v=20261213-tutor15"></script>
+    <script src="js/app/core/state.js?v=20261213-login1"></script>
+    <script src="js/app/core/utils.js?v=20261213-login1"></script>
+    <script src="js/app/core/data.js?v=20261213-login1"></script>
+    <script src="js/app/core/ui.js?v=20261213-login1"></script>
+    <script src="js/app/features/messages.js?v=20261213-login1"></script>
+    <script src="js/app/features/license.js?v=20261213-login1"></script>
+    <script src="js/app/pages/dashboard.js?v=20261213-login1"></script>
+    <script src="js/app/pages/transactions.js?v=20261213-login1"></script>
+    <script src="js/app/loans/core.js?v=20261213-login1"></script>
+    <script src="js/app/loans/form.js?v=20261213-login1"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261213-login1"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261213-login1"></script>
+    <script src="js/app/loans/detail.js?v=20261213-login1"></script>
+    <script src="js/app/pages/reports.js?v=20261213-login1"></script>
+    <script src="js/app/pages/settings.js?v=20261213-login1"></script>
+    <script src="js/app/features/transaction-form.js?v=20261213-login1"></script>
+    <script src="js/app/core/sync.js?v=20261213-login1"></script>
+    <script src="js/app/features/csv-import.js?v=20261213-login1"></script>
+    <script src="js/app/features/install.js?v=20261213-login1"></script>
+    <script src="js/app/features/notifications.js?v=20261213-login1"></script>
+    <script src="js/app/features/onboarding.js?v=20261213-login1"></script>
+    <script src="js/app/app-shell.js?v=20261213-login1"></script>
 </body>
 </html>

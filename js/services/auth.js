@@ -249,6 +249,8 @@
     function showGate() {
         const gate = getElement('authGate');
         if (gate) gate.classList.remove('hidden');
+        // The app draws its icons after sign-in; the sign-in screen needs its own.
+        window.lucide?.createIcons?.();
     }
 
     function hideGate() {
@@ -283,6 +285,9 @@
         forgotForm?.classList.toggle('hidden', currentMode !== 'forgot');
         getElement('authVerifyForm')?.classList.toggle('hidden', currentMode !== 'verify');
         tabs?.classList.toggle('hidden', currentMode === 'forgot' || currentMode === 'verify');
+        if (tabs && (currentMode === 'login' || currentMode === 'register')) {
+            tabs.dataset.mode = currentMode;
+        }
 
         const activeClasses = ['auth-tab-selected'];
         const inactiveClasses = ['auth-tab-idle'];
@@ -644,6 +649,36 @@
             } finally {
                 setButtonBusy(button, false, 'Membuat akun...', 'Buat Akun');
             }
+        });
+
+        // Password strength while signing up: four bars and one short word.
+        const passwordInput = getElement('authRegisterPassword');
+        const passwordMeter = getElement('authPasswordMeter');
+        const passwordHint = getElement('authPasswordHint');
+        passwordInput?.addEventListener('input', () => {
+            const value = passwordInput.value;
+            let score = 0;
+            if (value.length >= 8) score += 1;
+            if (value.length >= 12) score += 1;
+            if (/[a-z]/.test(value) && /[A-Z0-9]/.test(value)) score += 1;
+            if (/[^A-Za-z0-9]/.test(value)) score += 1;
+            const [label, color] =
+                value.length < 8
+                    ? ['Minimal 8 karakter', '#f43f5e']
+                    : score <= 1
+                      ? ['Masih lemah', '#f59e0b']
+                      : score <= 3
+                        ? ['Cukup kuat', '#10b981']
+                        : ['Kuat', '#10b981'];
+            const bars = value.length < 8 ? 1 : score;
+            passwordMeter?.classList.toggle('hidden', !value);
+            passwordHint?.classList.toggle('hidden', !value);
+            passwordMeter?.style.setProperty('--meter', color);
+            passwordHint?.style.setProperty('--meter', color);
+            passwordMeter?.querySelectorAll('i').forEach((bar, index) => {
+                bar.classList.toggle('is-on', index < bars);
+            });
+            if (passwordHint) passwordHint.textContent = label;
         });
 
         const verifyForm = getElement('authVerifyForm');
