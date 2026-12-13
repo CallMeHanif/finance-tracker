@@ -339,9 +339,11 @@ function obFinishHtml() {
                 <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ob-finish-track" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="ob-finish-bar" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round"/></svg>
                 <div class="ob-finish-check"><i data-lucide="check"></i></div>
             </div>
-            <h2 class="ob-title">ARAH SUDAH SIAP UNTUK DIGUNAKAN!</h2>
-            <p class="ob-text">Catat setiap transaksi, cek Laporan tiap bulan.</p>
+            <h2 class="ob-title">Panduannya Selesai!</h2>
+            <p class="ob-text">Catat setiap transaksi, dan lihat kemana ARAH uangmu.</p>
             ${iosNote}
+            <p class="ob-text !text-xs !text-slate-400">Jika kamu masih bingung, kamu bisa buka tutorial berikut ya!</p>
+            ${obVideoHtml('Video tutorial ARAH', 'Lihat cara pakai ARAH dari awal di YouTube.')}
             <div class="ob-actions"><button type="button" class="ob-btn" onclick="obClose('finished')">Mulai pakai ARAH</button></div>
         </div>`;
 }
