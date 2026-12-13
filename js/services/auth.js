@@ -157,7 +157,15 @@
         }
 
         if (message.includes('email not confirmed')) {
-            return 'Email belum dikonfirmasi. Buka email verifikasi dari ARAH terlebih dahulu.';
+            return 'Email belum diverifikasi. Masukkan kode 6 angka yang dikirim ke emailmu.';
+        }
+
+        if (
+            message.includes('token has expired') ||
+            message.includes('otp') ||
+            message.includes('invalid token')
+        ) {
+            return 'Kode salah atau sudah kedaluwarsa. Periksa lagi, atau ketuk Kirim ulang.';
         }
 
         if (message.includes('user already registered')) {
@@ -261,7 +269,7 @@
     }
 
     function showMode(mode) {
-        currentMode = ['login', 'register', 'forgot'].includes(mode) ? mode : 'login';
+        currentMode = ['login', 'register', 'forgot', 'verify'].includes(mode) ? mode : 'login';
 
         const loginForm = getElement('authLoginForm');
         const registerForm = getElement('authRegisterForm');
@@ -273,7 +281,8 @@
         loginForm?.classList.toggle('hidden', currentMode !== 'login');
         registerForm?.classList.toggle('hidden', currentMode !== 'register');
         forgotForm?.classList.toggle('hidden', currentMode !== 'forgot');
-        tabs?.classList.toggle('hidden', currentMode === 'forgot');
+        getElement('authVerifyForm')?.classList.toggle('hidden', currentMode !== 'verify');
+        tabs?.classList.toggle('hidden', currentMode === 'forgot' || currentMode === 'verify');
 
         const activeClasses = ['auth-tab-selected'];
         const inactiveClasses = ['auth-tab-idle'];
@@ -379,6 +388,92 @@
         resolveVaultPasswordWaiters(cleanPassword);
         resolveAuthenticated(data.session);
         return data.session;
+    }
+
+    // ---- email verification with a 6-digit code ----
+    // The code comes from Supabase in the "Confirm signup" email ({{ .Token }}). The password stays in memory only,
+    // so the user is signed in (and the vault unlocked) right after the code is accepted.
+    let verifyEmail = '';
+    let verifyPassword = '';
+    let resendTimer = null;
+    let resendAvailableAt = 0;
+    const RESEND_COOLDOWN = 60;
+
+    function updateResendButton() {
+        const button = getElement('authVerifyResend');
+        const label = getElement('authVerifyResendLabel');
+        const left = Math.ceil((resendAvailableAt - Date.now()) / 1000);
+        if (button) button.disabled = left > 0;
+        if (label) label.textContent = left > 0 ? `Kirim ulang (${left})` : 'Kirim ulang';
+        if (left <= 0 && resendTimer) {
+            clearInterval(resendTimer);
+            resendTimer = null;
+        }
+    }
+
+    function startResendCooldown() {
+        resendAvailableAt = Date.now() + RESEND_COOLDOWN * 1000;
+        clearInterval(resendTimer);
+        resendTimer = setInterval(updateResendButton, 1000);
+        updateResendButton();
+    }
+
+    async function resendVerificationCode() {
+        if (!verifyEmail || Date.now() < resendAvailableAt) return;
+        const { error } = await client.auth.resend({ type: 'signup', email: verifyEmail });
+        if (error) throw error;
+        startResendCooldown();
+    }
+
+    async function startEmailVerification(email, password, { sendCode = false } = {}) {
+        verifyEmail = String(email || '').trim();
+        verifyPassword = String(password || '');
+        const emailText = getElement('authVerifyEmailText');
+        if (emailText) emailText.textContent = verifyEmail;
+        const codeInput = getElement('authVerifyCode');
+        if (codeInput) codeInput.value = '';
+        showMode('verify');
+        window.lucide?.createIcons?.();
+        window.setTimeout(() => codeInput?.focus(), 50);
+
+        if (sendCode) {
+            try {
+                await resendVerificationCode();
+                showMessage('Kode baru sudah dikirim ke emailmu.', 'success');
+            } catch (error) {
+                showMessage(friendlyAuthError(error));
+            }
+        } else {
+            startResendCooldown();
+            showMessage('');
+        }
+    }
+
+    async function verifyEmailCode(code) {
+        const token = String(code || '').replace(/\D/g, '');
+        if (token.length !== 6) throw new Error('Masukkan 6 angka dari email.');
+
+        let result = await client.auth.verifyOtp({ email: verifyEmail, token, type: 'email' });
+        if (result.error) {
+            // Older Supabase versions only accept the signup type for this code.
+            const retry = await client.auth.verifyOtp({
+                email: verifyEmail,
+                token,
+                type: 'signup',
+            });
+            if (!retry.error) result = retry;
+        }
+        if (result.error) throw result.error;
+
+        const session = result.data?.session;
+        if (!session) throw new Error('Kode diterima. Silakan masuk dengan email dan password-mu.');
+
+        pendingVaultPassword = verifyPassword;
+        verifyPassword = '';
+        clearInterval(resendTimer);
+        resolveVaultPasswordWaiters(pendingVaultPassword);
+        resolveAuthenticated(session);
+        return session;
     }
 
     async function signUp(name, email, password) {
@@ -492,6 +587,18 @@
                     getElement('authLoginPassword')?.value
                 );
             } catch (error) {
+                if (
+                    String(error?.message || '')
+                        .toLowerCase()
+                        .includes('email not confirmed')
+                ) {
+                    await startEmailVerification(
+                        getElement('authLoginEmail')?.value,
+                        getElement('authLoginPassword')?.value,
+                        { sendCode: true }
+                    );
+                    return;
+                }
                 console.error('Login ARAH gagal:', error);
                 showMessage(friendlyAuthError(error));
             } finally {
@@ -525,19 +632,51 @@
                 const result = await signUp(name, email, password);
 
                 if (result.requiresEmailConfirmation) {
-                    showMode('login');
-                    const loginEmail = getElement('authLoginEmail');
-                    if (loginEmail) loginEmail.value = email.trim();
-                    showMessage(
-                        'Akun berhasil dibuat. Cek email verifikasi dari ARAH, klik tautannya, lalu masuk menggunakan email dan password tadi.',
-                        'success'
-                    );
+                    await startEmailVerification(email, password);
                 }
             } catch (error) {
                 console.error('Pendaftaran ARAH gagal:', error);
                 showMessage(friendlyAuthError(error));
             } finally {
                 setButtonBusy(button, false, 'Membuat akun...', 'Buat Akun');
+            }
+        });
+
+        const verifyForm = getElement('authVerifyForm');
+        const verifyCodeInput = getElement('authVerifyCode');
+
+        verifyCodeInput?.addEventListener('input', () => {
+            verifyCodeInput.value = verifyCodeInput.value.replace(/\D/g, '').slice(0, 6);
+            if (verifyCodeInput.value.length === 6) verifyForm?.requestSubmit();
+        });
+
+        verifyForm?.addEventListener('submit', async event => {
+            event.preventDefault();
+            showMessage('');
+            const button = getElement('authVerifyButton');
+            setButtonBusy(button, true, 'Memeriksa...', 'Verifikasi & Masuk');
+            try {
+                await verifyEmailCode(verifyCodeInput?.value);
+            } catch (error) {
+                console.error('Verifikasi kode ARAH gagal:', error);
+                showMessage(friendlyAuthError(error));
+                if (verifyCodeInput) {
+                    verifyCodeInput.value = '';
+                    verifyCodeInput.focus();
+                }
+            } finally {
+                setButtonBusy(button, false, 'Memeriksa...', 'Verifikasi & Masuk');
+            }
+        });
+
+        getElement('authVerifyResend')?.addEventListener('click', async () => {
+            showMessage('');
+            try {
+                await resendVerificationCode();
+                showMessage('Kode baru sudah dikirim. Cek email dan folder Spam.', 'success');
+            } catch (error) {
+                console.error('Kirim ulang kode ARAH gagal:', error);
+                showMessage(friendlyAuthError(error));
             }
         });
 
