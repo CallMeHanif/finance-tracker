@@ -634,7 +634,119 @@
     }
 }
 
+/* coach marks: the screen dims except the control to tap; the blurred shadow gives the hole a soft edge */
+.ob-coach {
+    position: fixed;
+    inset: 0;
+    z-index: 115;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+.ob-coach.is-on {
+    opacity: 1;
+}
+.ob-spot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 16px;
+    box-shadow: 0 0 36px 200vmax rgba(2, 6, 23, 0.76);
+    transition:
+        transform 0.55s var(--ob-ease),
+        width 0.55s var(--ob-ease),
+        height 0.55s var(--ob-ease),
+        border-radius 0.55s var(--ob-ease);
+}
+.ob-spot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid rgba(56, 189, 248, 0.85);
+    box-shadow: 0 0 22px rgba(0, 86, 163, 0.7);
+    animation: ob-spot-pulse 1.9s ease-out infinite;
+}
+@keyframes ob-spot-pulse {
+    0% {
+        opacity: 0.95;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.14);
+    }
+}
+.ob-tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: min(310px, calc(100vw - 32px));
+    pointer-events: auto;
+    text-align: center;
+    color: #ffffff;
+    transition: transform 0.55s var(--ob-ease);
+}
+.ob-tip.is-new > * {
+    animation: ob-in 0.55s var(--ob-ease) both;
+}
+.ob-tip.is-new > * + * {
+    animation-delay: 0.08s;
+}
+.ob-tip-count {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+}
+.ob-tip-count:empty {
+    display: none;
+}
+.ob-tip-text {
+    margin-top: 0.35rem;
+    font-size: 15px;
+    line-height: 1.55;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.86);
+}
+.ob-tip-text b {
+    font-weight: 800;
+    color: #ffffff;
+}
+.ob-tip-back {
+    margin-top: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.ob-coach.is-nudge .ob-tip-text {
+    animation: ob-nudge 0.45s ease;
+}
+@keyframes ob-nudge {
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .ob-spot,
+    .ob-tip {
+        transition: none;
+    }
+    .ob-spot::after {
+        animation: none;
+    }
     .ob-overlay *,
     .ob-wrap,
     .ob-pill {

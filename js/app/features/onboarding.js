@@ -9,6 +9,9 @@
 //   text       one or two sentences: what it is and why
 //   action     label of the button that starts the step
 //   go()       takes the user to the right place (page + form)
+//   coach      optional; instead of opening the form for the user, dim the screen and point at each control they
+//              should tap in turn: [{ target, text(el), done() }]. target is a selector (or a list; the first one
+//              on screen is used), done() is true once that tap has happened
 //   done()     true once the user has really done it (checked every second)
 //   required   the user must have done it; users who have done all required steps are never asked again
 //   available  optional; false leaves the step out (for example on a computer)
@@ -58,9 +61,22 @@ const TUTORIAL_STEPS = [
         text: 'Akun adalah tempat uangmu disimpan: rekening bank, e-wallet seperti GoPay atau DANA, atau uang tunai.',
         action: 'Tambah akun',
         go() {
-            switchPage('settings-accounts');
-            openSettingsModal('account');
+            switchPage('settings');
         },
+        coach: [
+            {
+                target: `#page-settings button[onclick="switchPage('settings-accounts')"]`,
+                text: () =>
+                    `${obTap()} <b>Akun Keuangan</b>. Di sini kamu menyimpan semua tempat uangmu: rekening, e-wallet, dan uang tunai.`,
+                done: () => activePage === 'settings-accounts',
+            },
+            {
+                target: `#page-settings-accounts button[onclick="openSettingsModal('account')"]`,
+                text: () =>
+                    `${obTap()} tombol <b>Tambah</b>, lalu isi nama akun, saldo yang ada sekarang, dan tanggalnya.`,
+                done: () => obBlockingModalOpen(),
+            },
+        ],
         done: () => userAccounts.length > 0,
     },
     {
@@ -71,9 +87,22 @@ const TUTORIAL_STEPS = [
         text: `Kategori mengelompokkan setiap transaksi. Jika kamu bingung, kamu bisa pakai 11 kategori rekomendasi dari Hanif.`,
         action: 'Buat kategori sendiri',
         go() {
-            switchPage('settings-categories');
-            openSettingsModal('category');
+            switchPage('settings');
         },
+        coach: [
+            {
+                target: `#page-settings button[onclick="switchPage('settings-categories')"]`,
+                text: () =>
+                    `${obTap()} <b>Kategori Transaksi</b>. Di sini kamu mengatur kelompok uang masuk, uang keluar, dan netral.`,
+                done: () => activePage === 'settings-categories',
+            },
+            {
+                target: `#page-settings-categories button[onclick="openSettingsModal('category')"]`,
+                text: () =>
+                    `${obTap()} tombol <b>Tambah</b>, lalu tulis nama kategori dan pilih jenisnya.`,
+                done: () => obBlockingModalOpen(),
+            },
+        ],
         done: () =>
             userCategories.income.length +
                 userCategories.expense.length +
@@ -88,9 +117,23 @@ const TUTORIAL_STEPS = [
         text: 'Catat uang masuk atau keluar hari ini: pilih akun, kategori, lalu isi jumlahnya.',
         action: 'Catat transaksi',
         go() {
-            switchPage('dashboard');
-            openTransactionModal();
+            // Phones have the + button in the bottom bar on every page; computers use the Transaksi page.
+            if (obWide()) switchPage('transactions');
         },
+        coach: [
+            {
+                target: [
+                    '#inlineAddTransactionBtn',
+                    '#bottomMobileNav button[onclick="openTransactionModal()"]',
+                    'main button[onclick="openTransactionModal()"]',
+                ],
+                text: el =>
+                    el?.closest('#bottomMobileNav')
+                        ? `${obTap()} tombol <b>+</b> setiap ada uang masuk atau keluar. Coba catat satu transaksi hari ini.`
+                        : `${obTap()} <b>Tambah Transaksi</b> setiap ada uang masuk atau keluar. Coba catat satu transaksi hari ini.`,
+                done: () => obBlockingModalOpen(),
+            },
+        ],
         done: () => transactions.length > 0,
     },
     {
@@ -147,12 +190,16 @@ const ob = {
     timer: null,
     confirmCategories: false,
     cssReady: null,
+    coach: null,
+    coachUsed: false,
 };
 
 // ---------- helpers ----------
 const obIsMobile = () =>
     (typeof isIosDevice === 'function' && isIosDevice()) ||
     (typeof isAndroidDevice === 'function' && isAndroidDevice());
+const obWide = () => window.matchMedia('(min-width: 768px)').matches;
+const obTap = () => (obWide() ? 'Klik' : 'Ketuk');
 const obStandalone = () => typeof isInstalledApp === 'function' && isInstalledApp();
 
 function obKey() {
@@ -408,6 +455,8 @@ function obRender() {
 }
 
 function obExpand() {
+    obCoachStop();
+    ob.coachUsed = false;
     const overlay = obRender();
     overlay.classList.remove('is-gone');
     void overlay.offsetWidth; // start the transition from the minimized state
@@ -416,18 +465,19 @@ function obExpand() {
     ob.minimized = false;
 }
 
-function obMinimize() {
+function obMinimize({ pill = true } = {}) {
     const overlay = document.getElementById('obOverlay');
     if (!overlay) return;
     ob.minimized = true;
     overlay.classList.add('is-min');
-    document.getElementById('obPill')?.classList.add('is-on');
+    if (pill) document.getElementById('obPill')?.classList.add('is-on');
     setTimeout(() => {
         if (ob.minimized) overlay.classList.add('is-gone');
     }, 560);
 }
 
 function obClose(status) {
+    obCoachStop();
     clearInterval(ob.timer);
     ob.timer = null;
     ob.view = '';
@@ -483,8 +533,11 @@ function obRunStep() {
         ob.state[`${step.id}Opened`] = true;
         obSave();
     }
-    obMinimize();
-    setTimeout(() => step.go(), 120);
+    obMinimize({ pill: !step.coach });
+    setTimeout(() => {
+        step.go();
+        if (step.coach) setTimeout(() => obCoachStart(step), 380);
+    }, 120);
 }
 
 function obConfirmStep() {
@@ -520,10 +573,142 @@ function obTick() {
     const step = ob.steps[ob.index];
     if (!step) return;
 
+    // The user closed the form without saving: point at the button again.
+    if (
+        ob.minimized &&
+        step.coach &&
+        ob.coachUsed &&
+        !ob.coach &&
+        !obDone(step) &&
+        !obBlockingModalOpen()
+    ) {
+        obCoachStart(step);
+        return;
+    }
+
     if (!ob.minimized || !obDone(step)) return;
     // Done: come back once the user has closed the form they were filling in.
     if (obBlockingModalOpen()) return;
     obNext();
+}
+
+// ---------- coach marks: dim everything except the control the user should tap ----------
+function obVisible(element) {
+    if (!element) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+}
+function obFindTarget(target) {
+    for (const selector of [].concat(target)) {
+        const element = [...document.querySelectorAll(selector)].find(obVisible);
+        if (element) return element;
+    }
+    return null;
+}
+
+function obCoachStart(step) {
+    obCoachStop();
+    ob.coachUsed = true;
+    const layer = document.createElement('div');
+    layer.className = 'ob-coach';
+    layer.innerHTML = `<div class="ob-spot"></div>
+        <div class="ob-tip" role="status" aria-live="polite">
+            <p class="ob-tip-count"></p>
+            <p class="ob-tip-text"></p>
+            <button type="button" class="ob-tip-back">Kembali ke panduan</button>
+        </div>`;
+    layer.querySelector('.ob-tip-back').onclick = () => obExpand();
+    document.body.appendChild(layer);
+    document.getElementById('obPill')?.classList.remove('is-on');
+
+    ob.coach = { step, layer, index: -1, el: null, timer: setInterval(obCoachTick, 250) };
+    document.addEventListener('click', obCoachGuard, true);
+    document.addEventListener('scroll', obCoachPlace, true);
+    window.addEventListener('resize', obCoachPlace);
+    obCoachTick();
+    requestAnimationFrame(() => layer.classList.add('is-on'));
+}
+
+function obCoachStop() {
+    const coach = ob.coach;
+    if (!coach) return;
+    ob.coach = null;
+    clearInterval(coach.timer);
+    document.removeEventListener('click', obCoachGuard, true);
+    document.removeEventListener('scroll', obCoachPlace, true);
+    window.removeEventListener('resize', obCoachPlace);
+    coach.layer.classList.remove('is-on');
+    setTimeout(() => coach.layer.remove(), 450);
+    if (ob.minimized) document.getElementById('obPill')?.classList.add('is-on');
+}
+
+function obCoachTick() {
+    const coach = ob.coach;
+    if (!coach) return;
+    const items = coach.step.coach;
+    const index = items.findIndex(item => !item.done());
+    if (index === -1) {
+        obCoachStop();
+        return;
+    }
+    if (index !== coach.index || !coach.el?.isConnected || !obVisible(coach.el)) {
+        const element = obFindTarget(items[index].target);
+        if (!element) return; // the page is still drawing; try again on the next tick
+        const changed = index !== coach.index;
+        coach.index = index;
+        coach.el = element;
+        if (changed) {
+            const tip = coach.layer.querySelector('.ob-tip');
+            tip.querySelector('.ob-tip-count').textContent =
+                items.length > 1 ? `${index + 1} dari ${items.length}` : '';
+            tip.querySelector('.ob-tip-text').innerHTML = items[index].text(element);
+            tip.classList.remove('is-new');
+            void tip.offsetWidth;
+            tip.classList.add('is-new');
+            element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+    }
+    obCoachPlace();
+}
+
+function obCoachPlace() {
+    const coach = ob.coach;
+    if (!coach?.el) return;
+    const rect = coach.el.getBoundingClientRect();
+    const pad = 10;
+    const spot = coach.layer.querySelector('.ob-spot');
+    const radius = parseFloat(getComputedStyle(coach.el).borderTopLeftRadius) || 12;
+    spot.style.width = `${rect.width + pad * 2}px`;
+    spot.style.height = `${rect.height + pad * 2}px`;
+    spot.style.borderRadius = `${Math.min(radius + pad, (rect.height + pad * 2) / 2)}px`;
+    spot.style.transform = `translate(${rect.left - pad}px, ${rect.top - pad}px)`;
+
+    // The text sits in the dark part, on whichever side of the button has more room.
+    const tip = coach.layer.querySelector('.ob-tip');
+    const gap = 26;
+    const below = rect.top + rect.height / 2 < window.innerHeight / 2;
+    const x = Math.min(
+        Math.max(rect.left + rect.width / 2 - tip.offsetWidth / 2, 16),
+        window.innerWidth - tip.offsetWidth - 16
+    );
+    const y = below ? rect.bottom + pad + gap : rect.top - pad - gap - tip.offsetHeight;
+    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+
+// Only the highlighted control (and the text box) can be tapped while the screen is dimmed.
+function obCoachGuard(event) {
+    const coach = ob.coach;
+    if (!coach) return;
+    if (event.target.closest?.('.ob-tip')) return;
+    if (coach.el?.contains(event.target)) {
+        setTimeout(obCoachTick, 60);
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    coach.layer.classList.remove('is-nudge');
+    void coach.layer.offsetWidth;
+    coach.layer.classList.add('is-nudge');
 }
 
 // ---------- categories ----------
