@@ -139,8 +139,10 @@ body.user-polish {
 .user-polish #authGate select:focus,
 .user-polish #authGate textarea:focus {
     border-color: #0056a3 !important;
-    background-color: #ffffff;
     box-shadow: 0 0 0 4px rgba(0, 86, 163, 0.12);
+}
+.user-polish #authGate input:focus {
+    background-color: #ffffff;
 }
 html.dark.user-polish #authGate input:focus,
 html.dark .user-polish #authGate input:focus {
