@@ -1,4 +1,4 @@
-// Langganan: what the user pays every month or year. Only expenses in the category "Langganan"
+// Langganan: what the user pays every month, year or other fixed period. Only expenses in the category "Langganan"
 // count. Payments with the same name belong to one subscription, and its status follows them, so
 // it is never stored. A saved record only holds what the user added or changed by hand.
 let subscriptions = [];
@@ -16,8 +16,6 @@ const SUB_MONTHS =
     'januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|' +
     'jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des';
 const SUB_NAME_TAIL = new RegExp(`\\s+(?:(?:${SUB_MONTHS})(?:\\s+(?:20)?\\d{2})?|20\\d{2})$`, 'i');
-// A payment this many days before a renewal still counts for that renewal.
-const SUB_EARLY_DAYS = { monthly: 7, yearly: 30 };
 // ---------- names, dates and payments ----------
 // "Bayar listrik Desember 2026" and "bayar listrik" are the same subscription.
 function subNameKey(name) {
@@ -40,10 +38,33 @@ function subDaysBetween(from, to) {
     return Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
 }
 
+// A cycle is 'monthly', 'yearly', or a number of days or months such as '90d' and '3m'.
+function subCycleParts(cycle) {
+    if (cycle === 'yearly') return { count: 12, unit: 'm' };
+    const match = /^(\d+)([dm])$/.exec(cycle);
+    return match ? { count: Number(match[1]), unit: match[2] } : { count: 1, unit: 'm' };
+}
+
+function normalizeSubCycle(cycle) {
+    if (cycle === 'yearly' || cycle === '12m') return 'yearly';
+    return /^[1-9]\d{0,2}[dm]$/.test(cycle) && cycle !== '1m' ? cycle : 'monthly';
+}
+
+function subCycleDays(cycle) {
+    const { count, unit } = subCycleParts(cycle);
+    return unit === 'd' ? count : (count * 365) / 12;
+}
+
+function subCycleKind(cycle) {
+    return cycle === 'monthly' || cycle === 'yearly' ? cycle : 'other';
+}
+
 // The renewal date count periods after start; the 31st becomes the last day of a shorter month.
 function subAddPeriods(start, count, cycle) {
+    const step = subCycleParts(cycle);
+    if (step.unit === 'd') return subAddDays(start, count * step.count);
     const [year, month, day] = start.split('-').map(Number);
-    const index = year * 12 + (month - 1) + count * (cycle === 'yearly' ? 12 : 1);
+    const index = year * 12 + (month - 1) + count * step.count;
     const lastDay = new Date(Date.UTC(Math.floor(index / 12), (index % 12) + 1, 0)).getUTCDate();
     return [
         Math.floor(index / 12),
@@ -74,21 +95,59 @@ function subPaymentsByName() {
     return groups;
 }
 
-function subStatus(subscription, payments) {
-    const { cycle, date } = subscription;
-    const today = getToday();
-    const last = payments[0]?.date || '';
-    const covered = last ? subAddDays(last, SUB_EARLY_DAYS[cycle]) : '';
+// A payment buys one full period, so the next renewal is one period after the last payment. When
+// that lands near the usual renewal day, the usual day is kept: paying a bit early or late does
+// not move it.
+function subDueAfterPayment(last, date, cycle) {
+    const next = subAddPeriods(last, 1, cycle);
+    const days = subCycleDays(cycle);
+    const near = Math.min(days / 2, cycle === 'monthly' ? 16 : 25);
+    const guess = Math.round(subDaysBetween(date, next) / days);
+    const usual = [guess - 1, guess, guess + 1]
+        .map(count => subAddPeriods(date, count, cycle))
+        .sort((a, b) => Math.abs(subDaysBetween(a, next)) - Math.abs(subDaysBetween(b, next)))[0];
+    return usual > last && Math.abs(subDaysBetween(usual, next)) <= near ? usual : next;
+}
 
+// The user picked the renewal date: only a payment made shortly before it, or later, moves it.
+function subDueFromChosenDate(last, date, cycle) {
+    const covered = last && subAddDays(last, Math.min(30, Math.floor(subCycleDays(cycle) / 4)));
     let periods = 0;
     while (covered && subAddPeriods(date, periods, cycle) <= covered) periods += 1;
-    const due = subAddPeriods(date, periods, cycle);
+    return subAddPeriods(date, periods, cycle);
+}
+
+function subStatus({ cycle, date, dateChosen }, payments) {
+    const today = getToday();
+    const last = payments[0]?.date || '';
+    const due =
+        last && !dateChosen
+            ? subDueAfterPayment(last, date, cycle)
+            : subDueFromChosenDate(last, date, cycle);
 
     const month = today.slice(0, 7);
     const unpaid = due.slice(0, 7) <= month;
-    const paid = !unpaid && Boolean(covered) && covered >= subAddPeriods(due, -1, cycle);
+    const paid = !unpaid && Boolean(last);
     const paidThisMonth = !unpaid && last.startsWith(month);
     return { due, unpaid, paid, paidThisMonth, days: subDaysBetween(today, due) };
+}
+
+// Yearly after two payments about a year apart. Other cycles need the same gap twice, because a
+// single long gap can also be a skipped month.
+function subGuessCycle(payments) {
+    const [last, second, third] = payments.map(payment => payment.date);
+    const gap = second ? subDaysBetween(second, last) : 0;
+    if (gap >= 300) return 'yearly';
+    const gapBefore = third ? subDaysBetween(third, second) : 0;
+    if (gap < 45 || gapBefore < 45 || Math.abs(gap - gapBefore) > 5) return 'monthly';
+    const months = Math.round((gap * 12) / 365);
+    const sameDay = subAddPeriods(second, 1, `${months}m`) === last;
+    return normalizeSubCycle(gap === gapBefore && !sameDay ? `${gap}d` : `${months}m`);
+}
+
+// Not paid for two periods in a row: the user has most likely stopped it.
+function subLooksStopped(last, cycle) {
+    return subAddPeriods(last, 2, cycle) < getToday();
 }
 
 function subIsSubscriptionCategory(category) {
@@ -100,16 +159,13 @@ function subIsSubscriptionCategory(category) {
 function subFromCategory(groups) {
     const saved = new Set(subscriptions.map(item => subNameKey(item.name)));
     const savedIds = new Set(subscriptions.map(item => item.id));
-    const today = getToday();
     const found = [];
 
     groups.forEach((payments, key) => {
         if (!key || saved.has(key) || excludedSubscriptionNames.includes(key)) return;
-        const [last, previous] = payments;
-        const cycle =
-            previous && subDaysBetween(previous.date, last.date) >= 300 ? 'yearly' : 'monthly';
-        // Not paid for two periods in a row: the user has most likely stopped it.
-        const stopped = subAddPeriods(last.date, 2, cycle) < today;
+        const last = payments[0];
+        const cycle = subGuessCycle(payments);
+        const stopped = subLooksStopped(last.date, cycle);
         let id = `auto:${key}`;
         while (savedIds.has(id)) id += '+';
         found.push({
@@ -140,7 +196,8 @@ function subWithStatus() {
 // The part of a listed subscription that is saved.
 function subRecord(item) {
     const { kind, id, name, amount, cycle, date, account, category, status } = item;
-    return { kind, id, name, amount, cycle, date, account, category, status };
+    const dateChosen = Boolean(item.dateChosen);
+    return { kind, id, name, amount, cycle, date, dateChosen, account, category, status };
 }
 
 // ---------- loading and saving ----------
@@ -151,8 +208,9 @@ function normalizeSubscription(record) {
         id: normalizeText(record?.id),
         name: normalizeText(record?.name),
         amount: Math.max(0, normalizeMoney(record?.amount)),
-        cycle: record?.cycle === 'yearly' ? 'yearly' : 'monthly',
+        cycle: normalizeSubCycle(record?.cycle),
         date,
+        dateChosen: record?.dateChosen === true,
         account: normalizeText(record?.account),
         category: normalizeText(record?.category),
         status: record?.status === 'stopped' ? 'stopped' : 'active',
@@ -261,7 +319,10 @@ function subHeroMoney(amount) {
 }
 
 function subCycleText(item) {
-    return item.cycle === 'yearly' ? 'Tahunan' : 'Bulanan';
+    if (item.cycle === 'yearly') return 'Tahunan';
+    if (item.cycle === 'monthly') return 'Bulanan';
+    const { count, unit } = subCycleParts(item.cycle);
+    return `Per ${count} ${unit === 'd' ? 'Hari' : 'Bulan'}`;
 }
 
 function subStatusText(item) {
@@ -379,11 +440,13 @@ function renderSubscriptionTable() {
     const statusOf = item =>
         item.status === 'stopped' ? 'stopped' : item.paid ? 'paid' : 'unpaid';
     const list = subWithStatus()
-        .filter(item => !subscriptionCycleFilter || item.cycle === subscriptionCycleFilter)
+        .filter(
+            item => !subscriptionCycleFilter || subCycleKind(item.cycle) === subscriptionCycleFilter
+        )
         .filter(item => !subscriptionStatusFilter || statusOf(item) === subscriptionStatusFilter)
         .sort((a, b) => (a.status === 'stopped') - (b.status === 'stopped'));
 
-    // Monthly and yearly amounts do not add up, so the total needs a chosen cycle.
+    // Amounts only add up within one cycle, so the total needs monthly or yearly to be chosen.
     const total = list
         .filter(item => item.status === 'active' || subscriptionStatusFilter === 'stopped')
         .reduce((sum, item) => sum + item.amount, 0);
@@ -393,7 +456,7 @@ function renderSubscriptionTable() {
           list.map(subTableRowHtml).join('') +
           `<div class="px-4 py-3 flex items-center justify-between gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 <span>${list.length} langganan</span>
-                <span>${subscriptionCycleFilter ? `Total ${formatRupiah(total, true)} / ${unit}` : ''}</span>
+                <span>${['monthly', 'yearly'].includes(subscriptionCycleFilter) ? `Total ${formatRupiah(total, true)} / ${unit}` : ''}</span>
            </div>`
         : '<p class="px-4 py-8 text-center text-xs text-slate-400">Tidak ada langganan yang sesuai.</p>';
 }
@@ -484,6 +547,11 @@ function renderSubscriptionsPage() {
     const sum = list => list.reduce((total, item) => total + item.amount, 0);
     const monthlyList = active.filter(item => item.cycle === 'monthly');
     const yearlyList = active.filter(item => item.cycle === 'yearly');
+    const otherList = active.filter(item => subCycleKind(item.cycle) === 'other');
+    const perYear = active.reduce((total, item) => {
+        const { count, unit } = subCycleParts(item.cycle);
+        return total + (item.amount * (unit === 'd' ? 365 : 12)) / count;
+    }, 0);
     const unpaidList = active.filter(item => item.unpaid);
     const monthly = sum(monthlyList);
     const yearly = sum(yearlyList);
@@ -509,7 +577,8 @@ function renderSubscriptionsPage() {
             <dl>
                 <div><dt>Bulanan</dt><dd>${subHeroMoney(monthly)}</dd><dt>${count(monthlyList)}</dt></div>
                 <div><dt>Tahunan</dt><dd>${subHeroMoney(yearly)}</dd><dt>${count(yearlyList)}</dt></div>
-                <div><dt>Total per tahun</dt><dd>${subHeroMoney(monthly * 12 + yearly)}</dd><dt>${count(active)}</dt></div>
+                ${otherList.length ? `<div><dt>Lainnya</dt><dd>${subHeroMoney(sum(otherList))}</dd><dt>${count(otherList)}</dt></div>` : ''}
+                <div><dt>Total per tahun</dt><dd>${subHeroMoney(Math.round(perYear))}</dd><dt>${count(active)}</dt></div>
             </dl>
         </div>
         ${
@@ -533,6 +602,7 @@ function renderSubscriptionsPage() {
                         ['', 'Semua Siklus'],
                         ['monthly', 'Bulanan'],
                         ['yearly', 'Tahunan'],
+                        ['other', 'Lainnya'],
                     ],
                     subscriptionCycleFilter
                 ) +
@@ -586,7 +656,7 @@ function renderSubscriptionDetail() {
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="switchPage('subscriptions')" aria-label="Kembali" class="-ml-2 p-2 text-slate-400 hover:text-blueSystem-500"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
                 <div class="min-w-0">
-                    <h1 class="user-page-title truncate">${escapeHtml(item.name)}</h1>
+                    <h1 class="user-page-title truncate pb-1 -mb-1">${escapeHtml(item.name)}</h1>
                     <p class="user-page-description">Langganan ${subCycleText(item).toLowerCase()}</p>
                 </div>
             </div>
@@ -597,9 +667,11 @@ function renderSubscriptionDetail() {
         </div>
         <div class="min-w-0 lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24">
             <div class="sub-hero">
-                <p>${item.cycle === 'yearly' ? 'Per tahun' : 'Per bulan'}</p>
-                <strong>${subHeroMoney(item.amount)}</strong>
-                <span class="sub-hero-status">${subStatusText(item)}</span>
+                <p>${{ monthly: 'Per bulan', yearly: 'Per tahun' }[item.cycle] || subCycleText(item).replace(/(Hari|Bulan)$/, unit => unit.toLowerCase())}</p>
+                <div class="sub-hero-row">
+                    <strong>${subHeroMoney(item.amount)}</strong>
+                    <span class="sub-hero-status">${subStatusText(item)}</span>
+                </div>
             </div>
             <dl class="sub-facts">
                 ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
@@ -682,9 +754,37 @@ function fillSubscriptionSelect(id, values, selected) {
 
 function setSubscriptionCycle(cycle) {
     subscriptionFormCycle = cycle;
+    const kind = subCycleKind(cycle);
     document
         .querySelectorAll('#subscriptionForm [data-cycle]')
-        .forEach(button => button.setAttribute('aria-pressed', button.dataset.cycle === cycle));
+        .forEach(button => button.setAttribute('aria-pressed', button.dataset.cycle === kind));
+    document.getElementById('subscriptionCustomCycle').classList.toggle('hidden', kind !== 'other');
+    if (kind === 'other') {
+        const { count, unit } = subCycleParts(cycle);
+        document.getElementById('subscription-cycle-count').value = count;
+        document.getElementById('subscription-cycle-unit').value = unit;
+    }
+    followSubscriptionCycle();
+}
+
+function changeCustomCycle() {
+    const count = document.getElementById('subscription-cycle-count').value;
+    const unit = document.getElementById('subscription-cycle-unit').value;
+    // Kept as typed, so "1 bulan" does not jump to Bulanan while the user is still typing.
+    subscriptionFormCycle = `${Number(count)}${unit}`;
+    if (/^[1-9]\d{0,2}[dm]$/.test(subscriptionFormCycle)) followSubscriptionCycle();
+}
+
+// Another cycle means another renewal date, unless the user picked the date.
+function followSubscriptionCycle() {
+    const id = document.getElementById('subscription-edit-id').value;
+    const item = id ? subWithStatus().find(entry => entry.id === id) : null;
+    const field = document.getElementById('subscription-date');
+    if (!item?.payments.length || normalizeDateValue(field.value) !== subscriptionFormDate) return;
+    const cycle = normalizeSubCycle(subscriptionFormCycle);
+    subscriptionFormDate =
+        cycle === item.cycle ? item.due : subAddPeriods(item.payments[0].date, 1, cycle);
+    setDateControlValue('subscription-date', subscriptionFormDate);
 }
 
 function openSubscriptionForm(id = '') {
@@ -759,8 +859,24 @@ async function saveSubscriptionForm(event) {
         return;
     }
 
-    const keepsDate =
-        existing && date === subscriptionFormDate && existing.cycle === subscriptionFormCycle;
+    if (!/^([1-9]\d{0,2}[dm]|monthly|yearly)$/.test(subscriptionFormCycle)) {
+        alert('Isi siklus dengan angka 1 sampai 999.');
+        return;
+    }
+
+    const cycle = normalizeSubCycle(subscriptionFormCycle);
+    const last = existing?.payments[0]?.date;
+    const sameDate = Boolean(existing) && date === subscriptionFormDate;
+    const sameCycle = existing?.cycle === cycle;
+    let renewal = { date, dateChosen: true };
+    if (sameDate && sameCycle) renewal = { date: existing.date, dateChosen: existing.dateChosen };
+    else if (sameDate && last) renewal = { date: last, dateChosen: false };
+
+    // "Sudah Berhenti" was only a guess here, made with the old cycle.
+    const guessed = existing && !subscriptions.some(item => item.id === id);
+    let status = existing ? existing.status : 'active';
+    if (guessed) status = subLooksStopped(last, cycle) ? 'stopped' : 'active';
+
     const button = document.getElementById('subscriptionSaveButton');
     button.disabled = true;
     const saved = await putSubscription({
@@ -768,11 +884,12 @@ async function saveSubscriptionForm(event) {
         id: existing ? existing.id : createTransactionId(),
         name,
         amount,
-        cycle: subscriptionFormCycle,
-        date: keepsDate ? existing.date : date,
+        cycle,
+        ...renewal,
+        dateChosen: Boolean(renewal.dateChosen),
         account: document.getElementById('subscription-account').value,
         category: ensureSubscriptionCategory(),
-        status: existing ? existing.status : 'active',
+        status,
     });
     button.disabled = false;
     if (saved) closeSubscriptionForm();
