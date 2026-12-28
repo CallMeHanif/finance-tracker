@@ -12,7 +12,7 @@ let subscriptionFormDate = '';
 const SUB_MONTHS =
     'januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|' +
     'jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des';
-const SUB_NAME_TAIL = new RegExp(`\\s+(?:(?:${SUB_MONTHS})(?:\\s+(?:20)?\\d{2})?|20\\d{2})$`);
+const SUB_NAME_TAIL = new RegExp(`\\s+(?:(?:${SUB_MONTHS})(?:\\s+(?:20)?\\d{2})?|20\\d{2})$`, 'i');
 // A payment this many days before a renewal still counts for that renewal.
 const SUB_EARLY_DAYS = { monthly: 7, yearly: 30 };
 const SUB_COLORS = ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e', '#6366f1', '#14b8a6'];
@@ -22,6 +22,12 @@ const SUB_COLORS = ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e', '#636
 function subNameKey(name) {
     const key = normalizeText(name).toLocaleLowerCase('id-ID').replace(/\s+/g, ' ');
     return key.replace(SUB_NAME_TAIL, '').trim() || key;
+}
+
+// The same name without the month, for new subscriptions and suggestions.
+function subCleanName(name) {
+    const text = normalizeText(name);
+    return text.replace(SUB_NAME_TAIL, '').trim() || text;
 }
 
 function subAddDays(date, days) {
@@ -306,7 +312,7 @@ function renderSubscriptionsPage() {
             <div class="sub-suggestion-main">
                 ${subIconHtml(suggestion.payment.name)}
                 <span class="sub-row-text">
-                    <b>${escapeHtml(suggestion.payment.name)} sepertinya langganan</b>
+                    <b>${escapeHtml(subCleanName(suggestion.payment.name))} sepertinya langganan</b>
                     <small>${subMoney(Number(suggestion.payment.credit))} per ${suggestion.cycle === 'yearly' ? 'tahun' : 'bulan'}</small>
                 </span>
             </div>
@@ -406,7 +412,7 @@ function addSuggestedSubscription() {
     void putSubscription({
         kind: 'subscription',
         id: createTransactionId(),
-        name: payment.name,
+        name: subCleanName(payment.name),
         amount: Number(payment.credit),
         cycle,
         // Starts at the payment itself, so removing that transaction makes it unpaid again.
@@ -584,7 +590,7 @@ function renderSubscriptionPicks() {
     box.querySelector('div').innerHTML = picks
         .map(
             item =>
-                `<button type="button" class="sub-chip" onclick="pickSubscriptionTransaction('${escapeHtml(encodeActionValue(item.id))}')">${escapeHtml(item.name)}</button>`
+                `<button type="button" class="sub-chip" onclick="pickSubscriptionTransaction('${escapeHtml(encodeActionValue(item.id))}')">${escapeHtml(subCleanName(item.name))}</button>`
         )
         .join('');
     box.classList.toggle('is-empty', picks.length === 0);
@@ -597,7 +603,7 @@ function pickSubscriptionTransaction(encodedId) {
     const cycle =
         subSuggestions().find(item => item.payment.id === id)?.cycle || subscriptionFormCycle;
 
-    document.getElementById('subscription-name').value = payment.name;
+    document.getElementById('subscription-name').value = subCleanName(payment.name);
     document.getElementById('subscription-amount').value = formatAmountForInput(payment.credit);
     fillSubscriptionSelect(
         'subscription-account',
