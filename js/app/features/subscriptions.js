@@ -1,5 +1,6 @@
 // Langganan: what the user pays every month or year. A subscription is paid as soon as an expense
 // with the same name exists, so the status always follows the transactions and is never stored.
+// Every expense in the category "Langganan" is a subscription by itself, without being added here.
 let subscriptions = [];
 let ignoredSubscriptionNames = [];
 let subscriptionsState = 'loading';
@@ -14,27 +15,6 @@ const SUB_MONTHS =
 const SUB_NAME_TAIL = new RegExp(`\\s+(?:(?:${SUB_MONTHS})(?:\\s+(?:20)?\\d{2})?|20\\d{2})$`, 'i');
 // A payment this many days before a renewal still counts for that renewal.
 const SUB_EARLY_DAYS = { monthly: 7, yearly: 30 };
-// Icon by a word in the name; anything else gets the general one.
-const SUB_ICONS = [
-    ['music', /spotify|joox|music|musik|soundcloud/],
-    ['tv', /netflix|disney|vidio|viu|hbo|prime|streaming|iptv/],
-    ['play', /youtube/],
-    ['sparkles', /claude|chatgpt|openai|gemini|midjourney|perplexity|\bai\b/],
-    ['cloud', /icloud|drive|dropbox|google one|onedrive|cloud/],
-    ['wifi', /wi-?fi|internet|indihome|biznet|first media|myrepublic/],
-    ['palette', /canva|adobe|figma|lightroom|photoshop/],
-    ['scissors', /capcut|filmora/],
-    ['globe', /domain|hosting|website/],
-    ['layout-grid', /microsoft|office|notion|workspace/],
-    ['zap', /listrik|pln|token/],
-    ['droplets', /\bair\b|pdam|galon/],
-    ['smartphone', /pulsa|paket data|kuota|telkomsel|indosat|\bxl\b/],
-    ['dumbbell', /gym|fitness/],
-    ['shield-check', /asuransi|bpjs|vpn/],
-    ['house', /\bkos\b|kost|sewa|kontrakan|\bipl\b/],
-    ['gamepad-2', /game|steam|playstation|xbox/],
-];
-
 // ---------- names, dates and payments ----------
 // "Bayar listrik Desember 2026" and "bayar listrik" are the same subscription.
 function subNameKey(name) {
@@ -103,9 +83,49 @@ function subStatus(subscription, payments) {
     return { due, unpaid, paid, paidThisMonth, days: subDaysBetween(today, due) };
 }
 
+function subIsSubscriptionCategory(category) {
+    return /^(langganan|subscriptions?)$/i.test(normalizeText(category));
+}
+
+function subHasCategoryPayment(payments) {
+    return payments.some(payment => subIsSubscriptionCategory(payment.category));
+}
+
+// Subscriptions that exist only because of the category of their transactions. They are not
+// saved until the user edits or stops one; the saved record then takes over.
+function subFromCategory(groups) {
+    const saved = new Set(subscriptions.map(item => subNameKey(item.name)));
+    const savedIds = new Set(subscriptions.map(item => item.id));
+    const today = getToday();
+    const found = [];
+
+    groups.forEach((payments, key) => {
+        if (!key || saved.has(key) || !subHasCategoryPayment(payments)) return;
+        const [last, previous] = payments;
+        const cycle =
+            previous && subDaysBetween(previous.date, last.date) >= 300 ? 'yearly' : 'monthly';
+        // Not paid for two periods in a row: the user has most likely stopped it.
+        const stopped = subAddPeriods(last.date, 2, cycle) < today;
+        let id = `auto:${key}`;
+        while (savedIds.has(id)) id += '+';
+        found.push({
+            kind: 'subscription',
+            id,
+            name: subCleanName(last.name),
+            amount: Number(last.credit),
+            cycle,
+            date: last.date,
+            account: last.account,
+            category: last.category,
+            status: stopped ? 'stopped' : 'active',
+        });
+    });
+    return found;
+}
+
 function subWithStatus() {
     const groups = subPaymentsByName();
-    return subscriptions
+    return [...subscriptions, ...subFromCategory(groups)]
         .map(subscription => {
             const payments = groups.get(subNameKey(subscription.name)) || [];
             return { ...subscription, payments, ...subStatus(subscription, payments) };
@@ -113,10 +133,16 @@ function subWithStatus() {
         .sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name, 'id-ID'));
 }
 
+// The part of a listed subscription that is saved.
+function subRecord(item) {
+    const { kind, id, name, amount, cycle, date, account, category, status } = item;
+    return { kind, id, name, amount, cycle, date, account, category, status };
+}
+
 // Expenses that come back about every month or every year and are not tracked yet.
 function subSuggestions() {
     const known = new Set([
-        ...subscriptions.map(item => subNameKey(item.name)),
+        ...subWithStatus().map(item => subNameKey(item.name)),
         ...ignoredSubscriptionNames,
     ]);
     const today = getToday();
@@ -236,14 +262,16 @@ function clearSubscriptions() {
 }
 
 // ---------- pieces ----------
-function subMoney(amount) {
-    return formatRupiah(amount).replace(/,00$/, '');
-}
+// The same classes as on the Dashboard, Transaksi and Pinjaman pages.
+const SUB_CARD =
+    'bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm';
+const SUB_PRIMARY_BUTTON =
+    'inline-flex items-center justify-center gap-1.5 bg-blueSystem-500 hover:bg-blueSystem-600 text-white px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors';
+const SUB_SECONDARY_BUTTON =
+    'inline-flex items-center justify-center gap-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-blueSystem-500 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors';
 
-function subIconHtml(name) {
-    const text = normalizeText(name).toLowerCase();
-    const icon = SUB_ICONS.find(([, words]) => words.test(text))?.[0] || 'repeat';
-    return `<span class="sub-icon"><i data-lucide="${icon}"></i></span>`;
+function subCycleText(item) {
+    return item.cycle === 'yearly' ? 'Tahunan' : 'Bulanan';
 }
 
 function subStatusText(item) {
@@ -255,38 +283,130 @@ function subStatusText(item) {
 }
 
 function subStatusClass(item) {
-    if (item.status === 'stopped' || !item.unpaid) return '';
-    return item.days < 0 ? 'is-late' : 'is-due';
+    if (item.status === 'active' && item.unpaid) {
+        return item.days < 0
+            ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400'
+            : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400';
+    }
+    return item.status === 'active' && item.paid
+        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400'
+        : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300';
+}
+
+function subChipHtml(text, classes) {
+    return `<span class="mt-1 inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[9px] font-medium ${classes}">${escapeHtml(text)}</span>`;
+}
+
+function subRowTextHtml(title, detail) {
+    return `
+        <span class="min-w-0 flex-1">
+            <span class="block text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(title)}</span>
+            <span class="mt-1 block text-[10px] text-slate-400 truncate">${detail}</span>
+        </span>`;
+}
+
+function subRowAmountHtml(amount, chip) {
+    return `
+        <span class="shrink-0 text-right" style="max-width: 44%;">
+            <span class="block text-sm font-bold whitespace-nowrap text-rose-600 dark:text-rose-400">${formatRupiah(amount, true)}</span>
+            ${chip}
+        </span>`;
 }
 
 function subRowHtml(item) {
-    const date =
+    const detail =
         item.status === 'stopped'
-            ? item.cycle === 'yearly'
-                ? 'Tahunan'
-                : 'Bulanan'
-            : formatDate(item.due);
+            ? subCycleText(item)
+            : `${escapeHtml(formatDate(item.due))}<span class="mx-1">•</span>${subCycleText(item)}`;
     return `
-        <button type="button" class="sub-row" onclick="openSubscriptionDetail('${escapeHtml(item.id)}')">
-            ${subIconHtml(item.name)}
-            <span class="sub-row-text"><b>${escapeHtml(item.name)}</b><small>${escapeHtml(date)}</small></span>
-            <span class="sub-row-end"><b>${subMoney(item.amount)}</b><small class="${subStatusClass(item)}">${subStatusText(item)}</small></span>
+        <button
+            type="button"
+            onclick="openSubscriptionDetail(decodeActionValue('${encodeActionValue(item.id)}'))"
+            class="w-full py-3.5 px-3 md:px-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900 active:bg-slate-100 dark:active:bg-slate-900 transition-colors"
+        >
+            ${subRowTextHtml(item.name, detail)}
+            ${subRowAmountHtml(item.amount, subChipHtml(subStatusText(item), subStatusClass(item)))}
         </button>`;
+}
+
+// A titled list with one card per row, like the days on the Transaksi page.
+function subGroupHtml(title, rows, total = '') {
+    if (!rows.length) return '';
+    return `
+        <section>
+            <div class="px-1 pb-2 pt-1 flex items-center justify-between gap-3">
+                <h3 class="min-w-0 text-xs font-bold text-slate-500 dark:text-slate-400">${title}</h3>
+                <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-slate-500 dark:text-slate-400">${total}</span>
+            </div>
+            <div class="space-y-2.5">
+                ${rows.map(row => `<div class="${SUB_CARD} overflow-hidden">${row}</div>`).join('')}
+            </div>
+        </section>`;
+}
+
+// The dark card with two totals, as on the Transaksi page.
+function subSummaryHtml(cells) {
+    return `
+        <div class="bg-slate-950 text-white rounded-2xl p-4 shadow-md">
+            <div class="grid grid-cols-2 gap-2 text-center divide-x divide-slate-800">
+                ${cells
+                    .map(
+                        ([label, value, color]) => `
+                <div>
+                    <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block">${label}</span>
+                    <span class="text-sm font-bold ${color} mt-0.5 block">${value}</span>
+                </div>`
+                    )
+                    .join('')}
+            </div>
+        </div>`;
+}
+
+// Label and value rows, as in "Rincian Saldo".
+function subFactsHtml(icon, title, facts) {
+    return `
+        <div class="${SUB_CARD} p-4 space-y-2">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="${icon}" class="w-3.5 h-3.5 text-blueSystem-500"></i> ${title}
+            </h3>
+            <div class="grid grid-cols-1 gap-1.5">
+                ${facts
+                    .map(
+                        ([label, value]) => `
+                <div class="flex items-center justify-between gap-3 p-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl">
+                    <span class="shrink-0 text-[11px] font-medium text-slate-600 dark:text-slate-400">${label}</span>
+                    <span class="min-w-0 truncate text-[11px] font-bold text-slate-900 dark:text-slate-200">${escapeHtml(value)}</span>
+                </div>`
+                    )
+                    .join('')}
+            </div>
+        </div>`;
 }
 
 function subEmptyHtml(icon, title, button = '') {
     return `
-        <div class="sub-empty">
-            <span class="sub-empty-art"><i data-lucide="${icon}"></i></span>
-            <p>${title}</p>
+        <div class="col-span-full bg-white dark:bg-slate-950 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center">
+            <i data-lucide="${icon}" class="w-9 h-9 mx-auto text-slate-300 dark:text-slate-700"></i>
+            <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">${title}</p>
             ${button}
         </div>`;
 }
 
+function subAddButtonHtml(classes) {
+    return `
+        <button type="button" onclick="openSubscriptionForm()" class="${classes} ${SUB_PRIMARY_BUTTON}">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Tambah Langganan
+        </button>`;
+}
+
 function subHeadingHtml(button = '') {
     return `
-        <div class="user-page-heading sub-heading">
-            <h1 class="user-page-title">Langganan</h1>
+        <div class="col-span-full px-1 pb-1 user-page-heading flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+                <h1 class="user-page-title">Langganan</h1>
+                <p class="user-page-description">Pantau semua langganan dan tanggal perpanjangnya.</p>
+            </div>
             ${button}
         </div>`;
 }
@@ -295,7 +415,10 @@ function subHeadingHtml(button = '') {
 function renderSubscriptionShortcut() {
     const text = document.getElementById('subscriptionShortcutText');
     if (!text) return;
-    const waiting = subWithStatus().filter(item => item.status === 'active' && item.unpaid).length;
+    const waiting =
+        subscriptionsState === 'ready'
+            ? subWithStatus().filter(item => item.status === 'active' && item.unpaid).length
+            : 0;
     text.textContent = waiting ? `${waiting} belum dibayar` : 'Lacak semua langganan';
     text.classList.toggle('is-due', waiting > 0);
 }
@@ -312,7 +435,7 @@ function renderSubscriptionsPage() {
                 ? subEmptyHtml(
                       'cloud-off',
                       'Langganan belum bisa dimuat.',
-                      '<button type="button" class="sub-button" onclick="loadSubscriptions()">Coba lagi</button>'
+                      `<button type="button" onclick="loadSubscriptions()" class="mt-4 ${SUB_PRIMARY_BUTTON}">Coba lagi</button>`
                   )
                 : subEmptyHtml('repeat', 'Memuat langganan...'));
         return;
@@ -323,75 +446,70 @@ function renderSubscriptionsPage() {
     const suggestion = subSuggestions()[0];
     const suggestionHtml = suggestion
         ? `
-        <div class="sub-suggestion">
-            <span><b>${escapeHtml(subCleanName(suggestion.payment.name))}</b> sepertinya langganan</span>
-            <button type="button" onclick="addSuggestedSubscription()">Tambahkan</button>
-            <button type="button" class="is-close" onclick="ignoreSuggestedSubscription()" aria-label="Abaikan" title="Abaikan"><i data-lucide="x"></i></button>
+        <div class="${SUB_CARD} p-4 flex items-center justify-between gap-3">
+            <p class="min-w-0 text-xs text-slate-500 dark:text-slate-400">
+                <b class="font-semibold text-slate-900 dark:text-white">${escapeHtml(subCleanName(suggestion.payment.name))}</b> sepertinya langganan
+            </p>
+            <span class="shrink-0 flex items-center gap-3">
+                <button type="button" onclick="addSuggestedSubscription()" class="text-xs font-semibold text-blueSystem-500 dark:text-blueSystem-100">Tambahkan</button>
+                <button type="button" onclick="ignoreSuggestedSubscription()" aria-label="Abaikan" title="Abaikan" class="p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </span>
         </div>`
         : '';
 
     if (!all.length) {
         page.innerHTML =
             subHeadingHtml() +
-            suggestionHtml +
-            subEmptyHtml(
-                'repeat',
-                'Belum ada langganan.',
-                '<button type="button" class="sub-button" onclick="openSubscriptionForm()"><i data-lucide="plus"></i>Tambah</button>'
-            );
+            (suggestionHtml && `<div class="col-span-full">${suggestionHtml}</div>`) +
+            subEmptyHtml('repeat', 'Belum ada langganan', subAddButtonHtml('mt-4'));
         return;
     }
 
     const sum = list => list.reduce((total, item) => total + item.amount, 0);
     const monthly = sum(active.filter(item => item.cycle === 'monthly'));
     const yearly = sum(active.filter(item => item.cycle === 'yearly'));
-    const left = sum(active.filter(item => item.unpaid));
-    const paid = sum(active.filter(item => item.paidThisMonth));
-    const month = left + paid;
-    const progress = month ? Math.round((paid / month) * 100) : 100;
-
     const groupHtml = (title, list) =>
-        list.length
-            ? `<section><h2 class="sub-group-title">${title}</h2>${list.map(subRowHtml).join('')}</section>`
-            : '';
+        subGroupHtml(title, list.map(subRowHtml), formatRupiah(sum(list), true));
 
     page.innerHTML = `
-        ${subHeadingHtml(
-            '<button type="button" class="sub-add" onclick="openSubscriptionForm()" aria-label="Tambah langganan" title="Tambah langganan"><i data-lucide="plus"></i></button>'
-        )}
-        <div class="sub-columns">
-            <div>
-                <div class="sub-hero">
-                    <p>Sisa bulan ini</p>
-                    <strong>${subMoney(left)}</strong>
-                    <div class="sub-progress"><span style="width:${progress}%"></span></div>
-                    <small>${month ? `${subMoney(paid)} dari ${subMoney(month)} sudah dibayar` : 'Tidak ada tagihan bulan ini'}</small>
-                    <dl>
-                        <div><dt>Bulanan</dt><dd>${subMoney(monthly)}</dd></div>
-                        <div><dt>Tahunan</dt><dd>${subMoney(yearly)}</dd></div>
-                        <div><dt>Total per tahun</dt><dd>${subMoney(monthly * 12 + yearly)}</dd></div>
-                    </dl>
-                </div>
-                ${suggestionHtml}
-            </div>
-            <div>
-                ${groupHtml(
-                    'Segera dibayar',
-                    active.filter(item => item.unpaid)
-                )}
-                ${groupHtml(
-                    'Sudah lunas',
-                    active.filter(item => item.paid)
-                )}
-                ${groupHtml(
-                    'Akan datang',
-                    active.filter(item => !item.unpaid && !item.paid)
-                )}
-                ${groupHtml(
-                    'Berhenti',
-                    all.filter(item => item.status === 'stopped')
-                )}
-            </div>
+        ${subHeadingHtml(subAddButtonHtml('w-full sm:w-auto shrink-0'))}
+        <div class="min-w-0 lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24">
+            ${subSummaryHtml([
+                [
+                    'Sisa Bulan Ini',
+                    formatRupiah(sum(active.filter(item => item.unpaid))),
+                    'text-rose-400',
+                ],
+                [
+                    'Sudah Dibayar',
+                    formatRupiah(sum(active.filter(item => item.paidThisMonth))),
+                    'text-emerald-400',
+                ],
+            ])}
+            ${subFactsHtml('repeat', 'Total Langganan', [
+                ['Bulanan', formatRupiah(monthly)],
+                ['Tahunan', formatRupiah(yearly)],
+                ['Total per tahun', formatRupiah(monthly * 12 + yearly)],
+            ])}
+        </div>
+        <div class="min-w-0 lg:col-span-8 space-y-4">
+            ${suggestionHtml}
+            ${groupHtml(
+                'Segera Dibayar',
+                active.filter(item => item.unpaid)
+            )}
+            ${groupHtml(
+                'Sudah Lunas',
+                active.filter(item => item.paid)
+            )}
+            ${groupHtml(
+                'Akan Datang',
+                active.filter(item => !item.unpaid && !item.paid)
+            )}
+            ${groupHtml(
+                'Berhenti',
+                all.filter(item => item.status === 'stopped')
+            )}
         </div>`;
 }
 
@@ -439,61 +557,70 @@ function renderSubscriptionDetail() {
         return;
     }
 
-    const yearly = item.cycle === 'yearly';
     const stopped = item.status === 'stopped';
     const total = item.payments.reduce((sum, payment) => sum + Number(payment.credit), 0);
     const facts = [
+        ['Status', subStatusText(item)],
         ...(stopped
             ? []
             : [[item.unpaid ? 'Jatuh tempo' : 'Perpanjang berikutnya', formatDate(item.due)]]),
         ['Akun pembayaran', item.account || '-'],
         ['Kategori', item.category || '-'],
-        ['Total terbayar', subMoney(total)],
     ];
+    const rows = item.payments.map(
+        payment => `
+        <div class="py-3.5 px-3 md:px-4 flex items-center gap-3">
+            ${subRowTextHtml(formatDate(payment.date), escapeHtml(payment.category || '-'))}
+            ${subRowAmountHtml(
+                Number(payment.credit),
+                subChipHtml(
+                    payment.account || '-',
+                    'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300'
+                )
+            )}
+        </div>`
+    );
 
     page.innerHTML = `
-        <div class="user-page-heading sub-heading">
-            <div class="sub-back">
-                <button type="button" onclick="switchPage('subscriptions')" aria-label="Kembali"><i data-lucide="arrow-left"></i></button>
-                <h1 class="user-page-title">${escapeHtml(item.name)}</h1>
-            </div>
-            <button type="button" class="sub-button is-quiet" onclick="openSubscriptionForm('${escapeHtml(item.id)}')">Edit</button>
-        </div>
-        <div class="sub-columns">
-            <div>
-                <div class="sub-hero">
-                    <p>${yearly ? 'Per tahun' : 'Per bulan'}</p>
-                    <strong>${subMoney(item.amount)}</strong>
-                    <span class="sub-hero-status">${subStatusText(item)}</span>
+        <div class="col-span-full px-1 pb-1 user-page-heading flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="switchPage('subscriptions')" aria-label="Kembali" class="-ml-2 p-2 text-slate-400 hover:text-blueSystem-500"><i data-lucide="arrow-left" class="w-5 h-5"></i></button>
+                <div class="min-w-0">
+                    <h1 class="user-page-title truncate">${escapeHtml(item.name)}</h1>
+                    <p class="user-page-description">Langganan ${subCycleText(item).toLowerCase()}</p>
                 </div>
-                <dl class="sub-facts">
-                    ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
-                </dl>
-                <button type="button" class="sub-button is-quiet is-wide ${stopped ? '' : 'is-danger'}" onclick="toggleSubscriptionStatus()">
-                    ${stopped ? 'Aktifkan lagi' : 'Berhenti langganan'}
-                </button>
             </div>
-            <section>
-                <h2 class="sub-group-title">Riwayat pembayaran</h2>
-                ${
-                    item.payments
-                        .map(
-                            payment => `
-                <div class="sub-row">
-                    <span class="sub-row-text"><b>${escapeHtml(formatDate(payment.date))}</b><small>${escapeHtml(payment.account)}</small></span>
-                    <span class="sub-row-end"><b>${subMoney(Number(payment.credit))}</b></span>
-                </div>`
-                        )
-                        .join('') || subEmptyHtml('receipt-text', 'Belum ada pembayaran.')
-                }
-            </section>
+            <button type="button" onclick="openSubscriptionForm(decodeActionValue('${encodeActionValue(item.id)}'))" class="shrink-0 text-slate-600 dark:text-slate-300 hover:text-blueSystem-500 ${SUB_SECONDARY_BUTTON}">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+                Edit
+            </button>
+        </div>
+        <div class="min-w-0 lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24">
+            ${subSummaryHtml([
+                [
+                    item.cycle === 'yearly' ? 'Per Tahun' : 'Per Bulan',
+                    formatRupiah(item.amount),
+                    'text-rose-400',
+                ],
+                ['Total Terbayar', formatRupiah(total), 'text-emerald-400'],
+            ])}
+            ${subFactsHtml('info', 'Rincian', facts)}
+            <button type="button" onclick="toggleSubscriptionStatus()" class="w-full ${stopped ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 dark:text-rose-400'} ${SUB_SECONDARY_BUTTON}">
+                ${stopped ? 'Aktifkan Lagi' : 'Berhenti Langganan'}
+            </button>
+        </div>
+        <div class="min-w-0 lg:col-span-8 space-y-4">
+            ${subGroupHtml('Riwayat Pembayaran', rows) || subEmptyHtml('receipt-text', 'Belum ada pembayaran')}
         </div>`;
 }
 
 function toggleSubscriptionStatus() {
-    const item = subscriptions.find(entry => entry.id === subscriptionDetailId);
+    const item = subWithStatus().find(entry => entry.id === subscriptionDetailId);
     if (!item) return;
-    void putSubscription({ ...item, status: item.status === 'stopped' ? 'active' : 'stopped' });
+    void putSubscription({
+        ...subRecord(item),
+        status: item.status === 'stopped' ? 'active' : 'stopped',
+    });
 }
 
 // ---------- form ----------
@@ -516,6 +643,9 @@ function setSubscriptionCycle(cycle) {
 function openSubscriptionForm(id = '') {
     if (subscriptionsState !== 'ready') return;
     const item = id ? subWithStatus().find(entry => entry.id === id) : null;
+    // These come from the category of the transactions: the name ties them together, and
+    // deleting would only bring them back.
+    const fromCategory = Boolean(item) && subHasCategoryPayment(item.payments);
 
     subscriptionFormDate = item ? item.due : '';
     document.getElementById('subscriptionFormTitle').textContent = item
@@ -523,6 +653,7 @@ function openSubscriptionForm(id = '') {
         : 'Tambah Langganan';
     document.getElementById('subscription-edit-id').value = item ? item.id : '';
     document.getElementById('subscription-name').value = item ? item.name : '';
+    document.getElementById('subscription-name').readOnly = fromCategory;
     document.getElementById('subscription-amount').value = item
         ? formatAmountForInput(item.amount)
         : '';
@@ -532,9 +663,15 @@ function openSubscriptionForm(id = '') {
         userAccounts.map(account => account.name),
         item?.account
     );
-    fillSubscriptionSelect('subscription-category', userCategories.expense, item?.category);
+    fillSubscriptionSelect(
+        'subscription-category',
+        userCategories.expense,
+        item?.category || userCategories.expense.find(subIsSubscriptionCategory)
+    );
     setSubscriptionCycle(item?.cycle || 'monthly');
-    document.getElementById('subscriptionDeleteButton').classList.toggle('hidden', !item);
+    document
+        .getElementById('subscriptionDeleteButton')
+        .classList.toggle('hidden', !item || fromCategory);
     document.getElementById('subscriptionPicks').classList.toggle('hidden', Boolean(item));
     renderSubscriptionPicks();
 
@@ -553,7 +690,7 @@ function closeSubscriptionForm() {
 // Names from the user's own expenses: likely subscriptions first, narrowed while typing.
 function subscriptionPickList() {
     const typed = subNameKey(document.getElementById('subscription-name').value);
-    const known = new Set(subscriptions.map(item => subNameKey(item.name)));
+    const known = new Set(subWithStatus().map(item => subNameKey(item.name)));
     const guesses = subSuggestions().map(item => ({ ...item.payment, cycle: item.cycle }));
     const latest = [...subPaymentsByName().values()].map(list => list[0]);
     latest.sort((a, b) => b.date.localeCompare(a.date));
@@ -604,7 +741,8 @@ function pickSubscriptionTransaction(encodedId) {
 async function saveSubscriptionForm(event) {
     event.preventDefault();
     const id = document.getElementById('subscription-edit-id').value;
-    const existing = subscriptions.find(item => item.id === id);
+    const listed = subWithStatus();
+    const existing = listed.find(item => item.id === id);
     const name = normalizeText(document.getElementById('subscription-name').value);
     const amount = parseAmount(document.getElementById('subscription-amount').value);
     const date = normalizeDateValue(document.getElementById('subscription-date').value);
@@ -617,7 +755,7 @@ async function saveSubscriptionForm(event) {
         alert('Nominal harus lebih besar dari 0.');
         return;
     }
-    if (subscriptions.some(item => item.id !== id && subNameKey(item.name) === subNameKey(name))) {
+    if (listed.some(item => item.id !== id && subNameKey(item.name) === subNameKey(name))) {
         alert('Langganan dengan nama ini sudah ada.');
         return;
     }

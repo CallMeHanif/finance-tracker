@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261228-subs3">
+    <link rel="stylesheet" href="css/styles.css?v=20261228-subs4">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261228-subs3">
+    <link rel="stylesheet" href="css/app.css?v=20261228-subs4">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -1185,8 +1185,8 @@
 </div>
 
         
-        <div id="page-subscriptions" class="page-content hidden sub-page"></div>
-        <div id="page-subscriptions-detail" class="page-content hidden sub-page"></div>
+        <div id="page-subscriptions" class="page-content hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start"></div>
+        <div id="page-subscriptions-detail" class="page-content hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start"></div>
 
         <div id="page-reports" class="page-content hidden space-y-5">
             <div class="px-1 user-page-heading">
@@ -1656,7 +1656,7 @@
     <div id="subscriptionFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="subscriptionFormTitle">
         <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full max-h-full overflow-y-auto">
             <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 id="subscriptionFormTitle" class="font-bold text-slate-900 dark:text-white text-sm">Tambah Langganan</h3>
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5"><i data-lucide="repeat" class="text-blueSystem-500 w-4 h-4"></i> <span id="subscriptionFormTitle">Tambah Langganan</span></h3>
                 <button type="button" onclick="closeSubscriptionForm()" aria-label="Tutup" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form id="subscriptionForm" onsubmit="saveSubscriptionForm(event)" class="p-5 space-y-4">
@@ -1700,7 +1700,7 @@
                 <input type="hidden" id="subscription-edit-id">
                 <div class="pt-1 space-y-3">
                     <button type="submit" id="subscriptionSaveButton" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Simpan</button>
-                    <button type="button" id="subscriptionDeleteButton" onclick="deleteSubscription()" class="hidden sub-button is-quiet is-wide is-danger">Hapus langganan</button>
+                    <button type="button" id="subscriptionDeleteButton" onclick="deleteSubscription()" class="hidden w-full border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-rose-600 dark:text-rose-400 font-semibold py-2.5 rounded-xl text-xs transition-colors">Hapus Langganan</button>
                 </div>
             </form>
         </div>
@@ -1709,7 +1709,7 @@
     <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
         <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full max-h-full overflow-y-auto">
             <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <h3 id="exportTitle" class="font-bold text-slate-900 dark:text-white text-sm">Download Data</h3>
+                <h3 id="exportTitle" class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5"><i data-lucide="download" class="text-blueSystem-500 w-4 h-4"></i> Download Data</h3>
                 <button type="button" onclick="closeExportModal()" aria-label="Tutup" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="p-5 space-y-4">
@@ -3281,36 +3281,36 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261228-subs3"></script>
-    <script src="js/services/auth.js?v=20261228-subs3"></script>
-    <script src="js/services/vault.js?v=20261228-subs3"></script>
-    <script src="js/services/data.js?v=20261228-subs3"></script>
-    <script src="js/services/subscriptions.js?v=20261228-subs3"></script>
-    <script src="js/services/activity.js?v=20261228-subs3"></script>
+    <script src="js/services/config.js?v=20261228-subs4"></script>
+    <script src="js/services/auth.js?v=20261228-subs4"></script>
+    <script src="js/services/vault.js?v=20261228-subs4"></script>
+    <script src="js/services/data.js?v=20261228-subs4"></script>
+    <script src="js/services/subscriptions.js?v=20261228-subs4"></script>
+    <script src="js/services/activity.js?v=20261228-subs4"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261228-subs3"></script>
-    <script src="js/app/core/utils.js?v=20261228-subs3"></script>
-    <script src="js/app/core/data.js?v=20261228-subs3"></script>
-    <script src="js/app/core/ui.js?v=20261228-subs3"></script>
-    <script src="js/app/features/messages.js?v=20261228-subs3"></script>
-    <script src="js/app/features/license.js?v=20261228-subs3"></script>
-    <script src="js/app/pages/dashboard.js?v=20261228-subs3"></script>
-    <script src="js/app/pages/transactions.js?v=20261228-subs3"></script>
-    <script src="js/app/loans/core.js?v=20261228-subs3"></script>
-    <script src="js/app/loans/form.js?v=20261228-subs3"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261228-subs3"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261228-subs3"></script>
-    <script src="js/app/loans/detail.js?v=20261228-subs3"></script>
-    <script src="js/app/pages/reports.js?v=20261228-subs3"></script>
-    <script src="js/app/pages/settings.js?v=20261228-subs3"></script>
-    <script src="js/app/features/transaction-form.js?v=20261228-subs3"></script>
-    <script src="js/app/features/subscriptions.js?v=20261228-subs3"></script>
-    <script src="js/app/features/export-data.js?v=20261228-subs3"></script>
-    <script src="js/app/core/sync.js?v=20261228-subs3"></script>
-    <script src="js/app/features/csv-import.js?v=20261228-subs3"></script>
-    <script src="js/app/features/install.js?v=20261228-subs3"></script>
-    <script src="js/app/features/notifications.js?v=20261228-subs3"></script>
-    <script src="js/app/features/onboarding.js?v=20261228-subs3"></script>
-    <script src="js/app/app-shell.js?v=20261228-subs3"></script>
+    <script src="js/app/core/state.js?v=20261228-subs4"></script>
+    <script src="js/app/core/utils.js?v=20261228-subs4"></script>
+    <script src="js/app/core/data.js?v=20261228-subs4"></script>
+    <script src="js/app/core/ui.js?v=20261228-subs4"></script>
+    <script src="js/app/features/messages.js?v=20261228-subs4"></script>
+    <script src="js/app/features/license.js?v=20261228-subs4"></script>
+    <script src="js/app/pages/dashboard.js?v=20261228-subs4"></script>
+    <script src="js/app/pages/transactions.js?v=20261228-subs4"></script>
+    <script src="js/app/loans/core.js?v=20261228-subs4"></script>
+    <script src="js/app/loans/form.js?v=20261228-subs4"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261228-subs4"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261228-subs4"></script>
+    <script src="js/app/loans/detail.js?v=20261228-subs4"></script>
+    <script src="js/app/pages/reports.js?v=20261228-subs4"></script>
+    <script src="js/app/pages/settings.js?v=20261228-subs4"></script>
+    <script src="js/app/features/transaction-form.js?v=20261228-subs4"></script>
+    <script src="js/app/features/subscriptions.js?v=20261228-subs4"></script>
+    <script src="js/app/features/export-data.js?v=20261228-subs4"></script>
+    <script src="js/app/core/sync.js?v=20261228-subs4"></script>
+    <script src="js/app/features/csv-import.js?v=20261228-subs4"></script>
+    <script src="js/app/features/install.js?v=20261228-subs4"></script>
+    <script src="js/app/features/notifications.js?v=20261228-subs4"></script>
+    <script src="js/app/features/onboarding.js?v=20261228-subs4"></script>
+    <script src="js/app/app-shell.js?v=20261228-subs4"></script>
 </body>
 </html>
