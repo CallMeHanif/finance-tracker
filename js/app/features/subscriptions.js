@@ -270,6 +270,11 @@ const SUB_PRIMARY_BUTTON =
 const SUB_SECONDARY_BUTTON =
     'inline-flex items-center justify-center gap-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-blueSystem-500 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors';
 
+// Shorter amounts, so the three totals fit side by side in the blue card on a phone.
+function subHeroMoney(amount) {
+    return formatRupiah(amount).replace(/,00$/, '');
+}
+
 function subCycleText(item) {
     return item.cycle === 'yearly' ? 'Tahunan' : 'Bulanan';
 }
@@ -297,22 +302,7 @@ function subChipHtml(text, classes) {
     return `<span class="mt-1 inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[9px] font-medium ${classes}">${escapeHtml(text)}</span>`;
 }
 
-function subRowTextHtml(title, detail) {
-    return `
-        <span class="min-w-0 flex-1">
-            <span class="block text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(title)}</span>
-            <span class="mt-1 block text-[10px] text-slate-400 truncate">${detail}</span>
-        </span>`;
-}
-
-function subRowAmountHtml(amount, chip) {
-    return `
-        <span class="shrink-0 text-right" style="max-width: 44%;">
-            <span class="block text-sm font-bold whitespace-nowrap text-rose-600 dark:text-rose-400">${formatRupiah(amount, true)}</span>
-            ${chip}
-        </span>`;
-}
-
+// The same row as "Transaksi Terbaru" on the Dashboard, without the icon.
 function subRowHtml(item) {
     const detail =
         item.status === 'stopped'
@@ -322,65 +312,34 @@ function subRowHtml(item) {
         <button
             type="button"
             onclick="openSubscriptionDetail(decodeActionValue('${encodeActionValue(item.id)}'))"
-            class="w-full py-3.5 px-3 md:px-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900 active:bg-slate-100 dark:active:bg-slate-900 transition-colors"
+            class="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors"
         >
-            ${subRowTextHtml(item.name, detail)}
-            ${subRowAmountHtml(item.amount, subChipHtml(subStatusText(item), subStatusClass(item)))}
+            <span class="min-w-0 flex-1">
+                <span class="block text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.name)}</span>
+                <span class="mt-1 block text-[10px] text-slate-400 truncate">${detail}</span>
+            </span>
+            <span class="shrink-0 text-right" style="max-width: 46%;">
+                <span class="block text-xs font-bold whitespace-nowrap text-rose-600 dark:text-rose-400">${formatRupiah(item.amount, true)}</span>
+                ${subChipHtml(subStatusText(item), subStatusClass(item))}
+            </span>
         </button>`;
 }
 
-// A titled list with one card per row, like the days on the Transaksi page.
-function subGroupHtml(title, rows, total = '') {
-    if (!rows.length) return '';
+// One card per group with its title inside, like "Transaksi Terbaru" on the Dashboard.
+function subGroupHtml(icon, title, list) {
+    if (!list.length) return '';
+    const total = list.reduce((sum, item) => sum + item.amount, 0);
     return `
-        <section>
-            <div class="px-1 pb-2 pt-1 flex items-center justify-between gap-3">
-                <h3 class="min-w-0 text-xs font-bold text-slate-500 dark:text-slate-400">${title}</h3>
-                <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-slate-500 dark:text-slate-400">${total}</span>
+        <section class="${SUB_CARD} overflow-hidden">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="${icon}" class="w-4 h-4 text-blueSystem-500"></i>
+                    ${title}
+                </h3>
+                <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-slate-500 dark:text-slate-400">${formatRupiah(total, true)}</span>
             </div>
-            <div class="space-y-2.5">
-                ${rows.map(row => `<div class="${SUB_CARD} overflow-hidden">${row}</div>`).join('')}
-            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">${list.map(subRowHtml).join('')}</div>
         </section>`;
-}
-
-// The dark card with two totals, as on the Transaksi page.
-function subSummaryHtml(cells) {
-    return `
-        <div class="bg-slate-950 text-white rounded-2xl p-4 shadow-md">
-            <div class="grid grid-cols-2 gap-2 text-center divide-x divide-slate-800">
-                ${cells
-                    .map(
-                        ([label, value, color]) => `
-                <div>
-                    <span class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider block">${label}</span>
-                    <span class="text-sm font-bold ${color} mt-0.5 block">${value}</span>
-                </div>`
-                    )
-                    .join('')}
-            </div>
-        </div>`;
-}
-
-// Label and value rows, as in "Rincian Saldo".
-function subFactsHtml(icon, title, facts) {
-    return `
-        <div class="${SUB_CARD} p-4 space-y-2">
-            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="${icon}" class="w-3.5 h-3.5 text-blueSystem-500"></i> ${title}
-            </h3>
-            <div class="grid grid-cols-1 gap-1.5">
-                ${facts
-                    .map(
-                        ([label, value]) => `
-                <div class="flex items-center justify-between gap-3 p-2 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl">
-                    <span class="shrink-0 text-[11px] font-medium text-slate-600 dark:text-slate-400">${label}</span>
-                    <span class="min-w-0 truncate text-[11px] font-bold text-slate-900 dark:text-slate-200">${escapeHtml(value)}</span>
-                </div>`
-                    )
-                    .join('')}
-            </div>
-        </div>`;
 }
 
 function subEmptyHtml(icon, title, button = '') {
@@ -468,48 +427,35 @@ function renderSubscriptionsPage() {
     const sum = list => list.reduce((total, item) => total + item.amount, 0);
     const monthly = sum(active.filter(item => item.cycle === 'monthly'));
     const yearly = sum(active.filter(item => item.cycle === 'yearly'));
-    const groupHtml = (title, list) =>
-        subGroupHtml(title, list.map(subRowHtml), formatRupiah(sum(list), true));
+    const left = sum(active.filter(item => item.unpaid));
+    const paid = sum(active.filter(item => item.paidThisMonth));
+    const month = left + paid;
+    const progress = month ? Math.round((paid / month) * 100) : 100;
+    const groups = [
+        ['calendar-clock', 'Segera Dibayar', active.filter(item => item.unpaid)],
+        ['circle-check', 'Sudah Lunas', active.filter(item => item.paid)],
+        ['calendar', 'Akan Datang', active.filter(item => !item.unpaid && !item.paid)],
+        ['circle-pause', 'Berhenti', all.filter(item => item.status === 'stopped')],
+    ];
 
     page.innerHTML = `
         ${subHeadingHtml(subAddButtonHtml('w-full sm:w-auto shrink-0'))}
         <div class="min-w-0 lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24">
-            ${subSummaryHtml([
-                [
-                    'Sisa Bulan Ini',
-                    formatRupiah(sum(active.filter(item => item.unpaid))),
-                    'text-rose-400',
-                ],
-                [
-                    'Sudah Dibayar',
-                    formatRupiah(sum(active.filter(item => item.paidThisMonth))),
-                    'text-emerald-400',
-                ],
-            ])}
-            ${subFactsHtml('repeat', 'Total Langganan', [
-                ['Bulanan', formatRupiah(monthly)],
-                ['Tahunan', formatRupiah(yearly)],
-                ['Total per tahun', formatRupiah(monthly * 12 + yearly)],
-            ])}
+            <div class="sub-hero">
+                <p>Sisa bulan ini</p>
+                <strong>${subHeroMoney(left)}</strong>
+                <div class="sub-progress"><span style="width:${progress}%"></span></div>
+                <small>${month ? `${subHeroMoney(paid)} dari ${subHeroMoney(month)} sudah dibayar` : 'Tidak ada tagihan bulan ini'}</small>
+                <dl>
+                    <div><dt>Bulanan</dt><dd>${subHeroMoney(monthly)}</dd></div>
+                    <div><dt>Tahunan</dt><dd>${subHeroMoney(yearly)}</dd></div>
+                    <div><dt>Total per tahun</dt><dd>${subHeroMoney(monthly * 12 + yearly)}</dd></div>
+                </dl>
+            </div>
+            ${suggestionHtml}
         </div>
         <div class="min-w-0 lg:col-span-8 space-y-4">
-            ${suggestionHtml}
-            ${groupHtml(
-                'Segera Dibayar',
-                active.filter(item => item.unpaid)
-            )}
-            ${groupHtml(
-                'Sudah Lunas',
-                active.filter(item => item.paid)
-            )}
-            ${groupHtml(
-                'Akan Datang',
-                active.filter(item => !item.unpaid && !item.paid)
-            )}
-            ${groupHtml(
-                'Berhenti',
-                all.filter(item => item.status === 'stopped')
-            )}
+            ${groups.map(group => subGroupHtml(...group)).join('')}
         </div>`;
 }
 
@@ -560,26 +506,13 @@ function renderSubscriptionDetail() {
     const stopped = item.status === 'stopped';
     const total = item.payments.reduce((sum, payment) => sum + Number(payment.credit), 0);
     const facts = [
-        ['Status', subStatusText(item)],
         ...(stopped
             ? []
             : [[item.unpaid ? 'Jatuh tempo' : 'Perpanjang berikutnya', formatDate(item.due)]]),
         ['Akun pembayaran', item.account || '-'],
         ['Kategori', item.category || '-'],
+        ['Total terbayar', formatRupiah(total)],
     ];
-    const rows = item.payments.map(
-        payment => `
-        <div class="py-3.5 px-3 md:px-4 flex items-center gap-3">
-            ${subRowTextHtml(formatDate(payment.date), escapeHtml(payment.category || '-'))}
-            ${subRowAmountHtml(
-                Number(payment.credit),
-                subChipHtml(
-                    payment.account || '-',
-                    'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300'
-                )
-            )}
-        </div>`
-    );
 
     page.innerHTML = `
         <div class="col-span-full px-1 pb-1 user-page-heading flex items-center justify-between gap-3">
@@ -596,22 +529,33 @@ function renderSubscriptionDetail() {
             </button>
         </div>
         <div class="min-w-0 lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24">
-            ${subSummaryHtml([
-                [
-                    item.cycle === 'yearly' ? 'Per Tahun' : 'Per Bulan',
-                    formatRupiah(item.amount),
-                    'text-rose-400',
-                ],
-                ['Total Terbayar', formatRupiah(total), 'text-emerald-400'],
-            ])}
-            ${subFactsHtml('info', 'Rincian', facts)}
+            <div class="sub-hero">
+                <p>${item.cycle === 'yearly' ? 'Per tahun' : 'Per bulan'}</p>
+                <strong>${subHeroMoney(item.amount)}</strong>
+                <span class="sub-hero-status">${subStatusText(item)}</span>
+            </div>
+            <dl class="sub-facts">
+                ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+            </dl>
             <button type="button" onclick="toggleSubscriptionStatus()" class="w-full ${stopped ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 dark:text-rose-400'} ${SUB_SECONDARY_BUTTON}">
                 ${stopped ? 'Aktifkan Lagi' : 'Berhenti Langganan'}
             </button>
         </div>
-        <div class="min-w-0 lg:col-span-8 space-y-4">
-            ${subGroupHtml('Riwayat Pembayaran', rows) || subEmptyHtml('receipt-text', 'Belum ada pembayaran')}
-        </div>`;
+        <section class="min-w-0 lg:col-span-8 lg:pl-6">
+            <h2 class="sub-group-title">Riwayat pembayaran</h2>
+            ${
+                item.payments
+                    .map(
+                        payment => `
+            <div class="sub-row">
+                <span class="sub-row-text"><b>${escapeHtml(formatDate(payment.date))}</b><small>${escapeHtml(payment.account)}</small></span>
+                <b class="sub-row-end">${formatRupiah(Number(payment.credit), true)}</b>
+            </div>`
+                    )
+                    .join('') ||
+                `<div class="mt-3">${subEmptyHtml('receipt-text', 'Belum ada pembayaran')}</div>`
+            }
+        </section>`;
 }
 
 function toggleSubscriptionStatus() {

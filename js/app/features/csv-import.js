@@ -192,7 +192,10 @@ function findCSVColumn(headers, aliases) {
 
 function getCSVValue(row, index) {
     if (index === -1 || index === undefined) return '';
-    return String(row[index] ?? '').trim();
+    // Download Data puts ' before =, +, - and @ so a spreadsheet does not run them as a formula.
+    return String(row[index] ?? '')
+        .trim()
+        .replace(/^'(?=[=+\-@])/, '');
 }
 
 function getCSVRows(csvText) {
@@ -426,6 +429,7 @@ async function processTransactionCSV(csvText) {
         transactions.map(transaction => normalizeText(transaction.id)).filter(Boolean)
     );
     const importedSignatures = new Set();
+    const loanIds = new Set(userLoans.map(loan => loan.id));
     const importedTransactions = [];
     const missingAccounts = new Set();
     const missingCategories = new Set();
@@ -451,7 +455,8 @@ async function processTransactionCSV(csvText) {
         const targetAccount = getCSVValue(row, columns.targetAccount);
         const notes = getCSVValue(row, columns.notes);
         const rawId = getCSVValue(row, columns.id);
-        const loanId = getCSVValue(row, columns.loanId);
+        const rawLoanId = getCSVValue(row, columns.loanId);
+        const loanId = loanIds.has(rawLoanId) ? rawLoanId : '';
         const loanRole = getCSVValue(row, columns.loanRole).toLocaleLowerCase('id-ID');
 
         if (!date || !name || !account || (credit <= 0 && debit <= 0)) {
@@ -489,12 +494,14 @@ async function processTransactionCSV(csvText) {
         if (
             existingIds.has(candidate.id) ||
             existingSignatures.has(signature) ||
-            importedSignatures.has(signature)
+            // With an ID, two equal rows are really two transactions.
+            (!rawId && importedSignatures.has(signature))
         ) {
             duplicates += 1;
             continue;
         }
 
+        existingIds.add(candidate.id);
         importedSignatures.add(signature);
         importedTransactions.push(candidate);
     }

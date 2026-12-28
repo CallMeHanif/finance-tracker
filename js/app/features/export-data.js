@@ -17,6 +17,7 @@ function openExportModal() {
         .map(([value, label]) => `<option value="${value}">${label}</option>`)
         .join('');
     setExportFormat(exportFormat);
+    void loadExportLogo();
 
     const modal = document.getElementById('exportModal');
     modal.classList.remove('hidden');
@@ -47,7 +48,7 @@ async function downloadData() {
     }
 
     const isPdf = exportFormat === 'pdf';
-    const content = isPdf ? buildExportPdf(list, period) : buildExportCsv(list);
+    const content = isPdf ? await buildExportPdf(list, period) : buildExportCsv(list);
     const file = new File(
         [content],
         `ARAH-transaksi-${period || 'semua'}.${isPdf ? 'pdf' : 'csv'}`,
@@ -76,7 +77,8 @@ async function downloadData() {
 }
 
 // ---------- CSV ----------
-// Semicolons and decimal commas: what Excel expects with Indonesian settings.
+// Semicolons and decimal commas: what Excel expects with Indonesian settings. The ID columns let
+// an import skip what is already there and keep repayments tied to their loan.
 function buildExportCsv(list) {
     const cell = value => {
         let text = String(value ?? '');
@@ -95,6 +97,9 @@ function buildExportCsv(list) {
             'Akun',
             'Akun Tujuan',
             'Catatan',
+            'ID',
+            'Loan ID',
+            'Loan Role',
         ],
         ...list.map(item => [
             item.date,
@@ -105,6 +110,9 @@ function buildExportCsv(list) {
             item.account,
             item.targetAccount,
             item.notes,
+            item.id,
+            item.loanId,
+            item.loanRole,
         ]),
     ];
     return `\ufeff${rows.map(row => row.map(cell).join(';')).join('\r\n')}\r\n`;
@@ -114,6 +122,7 @@ function buildExportCsv(list) {
 // A small PDF writer (A4, Helvetica), so ARAH needs no extra library and it also works offline.
 function createPdfWriter() {
     const pages = [];
+    let image = null;
     const measure = document.createElement('canvas').getContext('2d');
     const width = (text, size, bold) => {
         measure.font = `${bold ? 'bold ' : ''}100px Helvetica, Arial, sans-serif`;
@@ -147,6 +156,14 @@ function createPdfWriter() {
                 `BT ${rgb} rg /${bold ? 'F2' : 'F1'} ${size} Tf ${left.toFixed(2)} ${(842 - y).toFixed(2)} Td (${shown.replace(/[\\()]/g, '\\$&')}) Tj ET`
             );
         },
+        // One JPEG for the whole file (the logo): { data: binary string, width, height }.
+        image(jpeg, x, y, w, h) {
+            image = jpeg;
+            pages[pages.length - 1].push(
+                `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x} ${(842 - y - h).toFixed(2)} cm /Logo Do Q`
+            );
+        },
+        width: (text, size, bold) => width(clean(text), size, bold),
         box(x, y, w, h, color) {
             const rgb = color.map(part => (part / 255).toFixed(3)).join(' ');
             pages[pages.length - 1].push(
@@ -155,17 +172,24 @@ function createPdfWriter() {
         },
         build() {
             const objects = ['<< /Type /Catalog /Pages 2 0 R >>'];
-            const kids = pages.map((_, i) => `${5 + i * 2} 0 R`).join(' ');
+            const first = image ? 6 : 5;
+            const logo = image ? ' /XObject << /Logo 5 0 R >>' : '';
+            const kids = pages.map((_, i) => `${first + i * 2} 0 R`).join(' ');
             objects.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
             ['Helvetica', 'Helvetica-Bold'].forEach(font =>
                 objects.push(
                     `<< /Type /Font /Subtype /Type1 /BaseFont /${font} /Encoding /WinAnsiEncoding >>`
                 )
             );
+            if (image) {
+                objects.push(
+                    `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.data.length} >>\nstream\n${image.data}\nendstream`
+                );
+            }
             pages.forEach((commands, i) => {
                 const stream = commands.join('\n');
                 objects.push(
-                    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`,
+                    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${logo} >> /Contents ${first + 1 + i * 2} 0 R >>`,
                     `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
                 );
             });
@@ -187,46 +211,102 @@ function createPdfWriter() {
     };
 }
 
-function buildExportPdf(list, period) {
+// The ARAH wordmark as a JPEG on white. Without it the report still works, with a plain "ARAH".
+let exportLogo = null;
+async function loadExportLogo() {
+    if (exportLogo) return exportLogo;
+    try {
+        const picture = new Image();
+        picture.src = './assets/wordmark-bl.png';
+        await picture.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = Math.round((900 * picture.naturalHeight) / picture.naturalWidth);
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+        exportLogo = {
+            data: atob(canvas.toDataURL('image/jpeg', 0.95).split(',')[1]),
+            width: canvas.width,
+            height: canvas.height,
+        };
+    } catch (error) {
+        console.warn('Logo laporan tidak dapat dimuat:', error);
+    }
+    return exportLogo;
+}
+
+async function buildExportPdf(list, period) {
     const pdf = createPdfWriter();
+    const logo = await loadExportLogo();
     const grey = [100, 116, 139];
     const blue = [0, 86, 163];
     const green = [4, 120, 87];
     const red = [225, 29, 72];
     const line = [226, 232, 240];
     const money = value => formatRupiah(value, true).replace(/\u00a0/g, ' ');
-    const label = !period
-        ? 'Semua waktu'
-        : period.length === 4
-          ? `Tahun ${period}`
-          : formatMonthLabel(period);
+    const label = !period ? 'Semua Waktu' : period.length === 4 ? period : formatMonthLabel(period);
 
     let income = 0;
     let expense = 0;
+    const byCategory = new Map();
     list.forEach(item => {
         if (item.isTransfer || !isIncomeOrExpenseCategory(item.category)) return;
+        const credit = Number(item.credit) || 0;
         income += Number(item.debit) || 0;
-        expense += Number(item.credit) || 0;
+        expense += credit;
+        if (credit) byCategory.set(item.category, (byCategory.get(item.category) || 0) + credit);
     });
 
     pdf.addPage();
-    pdf.text('ARAH', 40, 58, { size: 22, bold: true, color: blue });
-    pdf.text('Laporan Transaksi', 40, 78, { size: 11, bold: true });
-    pdf.text(label, 555, 58, { size: 11, bold: true, right: true });
-    pdf.text(`Dibuat ${formatDate(getToday())}`, 555, 76, { size: 9, color: grey, right: true });
+    if (logo) pdf.image(logo, 40, 36, (30 * logo.width) / logo.height, 30);
+    else pdf.text('ARAH', 40, 60, { size: 24, bold: true, color: blue });
+    pdf.text(`Laporan Transaksi ${label}`, 40, 106, { size: 22, bold: true, max: 515 });
 
-    [
-        ['Pendapatan', income, green],
-        ['Pengeluaran', expense, red],
-        ['Selisih', income - expense, blue],
-    ].forEach(([title, value, color], i) => {
-        const x = 40 + i * 175;
-        pdf.box(x, 98, 165, 48, [248, 250, 252]);
-        pdf.text(title, x + 12, 116, { color: grey });
-        pdf.text(money(value), x + 12, 134, { size: 12, bold: true, color, max: 145 });
-    });
+    // Two bars on the same scale: which one is longer is clear before reading any number.
+    let y = 142;
+    const barRow = (title, value, share, color, note = '') => {
+        pdf.text(title, 40, y, { max: 118 });
+        pdf.box(165, y - 8, 240, 9, [241, 245, 249]);
+        if (value > 0) pdf.box(165, y - 8, Math.max(2, 240 * share), 9, color);
+        if (note) pdf.text(note, 440, y, { size: 8, color: grey, right: true });
+        pdf.text(money(value), 555, y, { bold: true, right: true });
+        y += 19;
+    };
+    const longest = Math.max(income, expense, 1);
+    barRow('Pendapatan', income, income / longest, green);
+    barRow('Pengeluaran', expense, expense / longest, red);
+    y += 3;
+    const rest = income - expense;
+    const summary = !income
+        ? 'Belum ada pendapatan yang tercatat pada periode ini.'
+        : rest >= 0
+          ? `Uangmu masih tersisa ${money(rest)}, atau ${Math.round((rest / income) * 100)}% dari pendapatan.`
+          : `Pengeluaranmu lebih besar ${money(-rest)} dari pendapatan.`;
+    pdf.text(summary, 40, y, { size: 10, bold: true, color: income && rest < 0 ? red : blue });
+    y += 32;
 
-    let y = 174;
+    const categories = [...byCategory].sort((a, b) => b[1] - a[1]);
+    if (categories.length) {
+        const top = categories.slice(0, categories.length > 6 ? 5 : 6);
+        const others = categories.slice(top.length).reduce((sum, [, value]) => sum + value, 0);
+        if (others) top.push(['Kategori lain', others]);
+        pdf.text('Uangmu paling banyak ke mana', 40, y, { size: 11, bold: true });
+        y += 20;
+        top.forEach(([name, value]) =>
+            barRow(
+                name,
+                value,
+                value / Math.max(categories[0][1], others),
+                blue,
+                `${((value / expense) * 100).toFixed(value / expense < 0.1 ? 1 : 0).replace('.', ',')}%`
+            )
+        );
+        y += 13;
+    }
+
     const newPageIfNeeded = (height, onNewPage) => {
         if (y + height <= 795) return;
         pdf.addPage();
@@ -287,9 +367,20 @@ function buildExportPdf(list, period) {
         y += 17;
     });
 
+    const now = new Date();
+    const time = [now.getHours(), now.getMinutes()]
+        .map(part => String(part).padStart(2, '0'))
+        .join('.');
+    const site = 'arah.hanifalkhairi.com';
     for (let page = 0; page < pdf.pageCount(); page += 1) {
         const options = { size: 8, color: grey, page };
-        pdf.text('arah.hanifalkhairi.com', 40, 818, options);
+        pdf.text(site, 40, 818, { ...options, bold: true, color: blue });
+        pdf.text(
+            `Dibuat ${formatDate(getToday())}, ${time}`,
+            40 + pdf.width(site, 8, true) + 12,
+            818,
+            options
+        );
         pdf.text(`Halaman ${page + 1} dari ${pdf.pageCount()}`, 555, 818, {
             ...options,
             right: true,

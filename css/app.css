@@ -1178,6 +1178,118 @@ html.dark .auth-meter i.is-on {
 }
 
 /* ---------- langganan & download data ---------- */
+/* The blue card, as wide and as compact as the totals card on the Transaksi page. */
+.sub-hero {
+    padding: 1rem;
+    border-radius: 1rem;
+    background: radial-gradient(120% 140% at 100% 0, #0a7fd6 0%, #0056a3 45%, #003a70 100%);
+    color: #ffffff;
+}
+.sub-hero p,
+.sub-hero small {
+    display: block;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.6875rem;
+}
+.sub-hero strong {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+    overflow-wrap: anywhere;
+}
+.sub-progress {
+    overflow: hidden;
+    height: 0.3rem;
+    margin: 0.45rem 0 0.4rem;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+}
+.sub-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #ffffff;
+}
+.sub-hero dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+.sub-hero dt {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.625rem;
+}
+.sub-hero dd {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.sub-hero-status {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+.sub-group-title {
+    color: #0f172a;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+.dark .sub-group-title {
+    color: #f8fafc;
+}
+.sub-row,
+.sub-facts div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    font-size: 0.75rem;
+}
+.sub-row + .sub-row,
+.sub-facts div + div {
+    border-top: 1px solid #e2e8f0;
+}
+.dark .sub-row + .sub-row,
+.dark .sub-facts div + div {
+    border-color: #1e293b;
+}
+.sub-row-text {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+}
+.sub-row b,
+.sub-facts dd {
+    color: #0f172a;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.dark .sub-row b,
+.dark .sub-facts dd {
+    color: #f1f5f9;
+}
+.sub-row .sub-row-end {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+}
+.sub-row small {
+    color: #94a3b8;
+    font-size: 0.6875rem;
+}
+.sub-facts dt {
+    flex-shrink: 0;
+    color: #94a3b8;
+}
+.sub-facts dd {
+    text-align: right;
+}
 .sub-segment {
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
