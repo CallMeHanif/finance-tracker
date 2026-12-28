@@ -233,10 +233,15 @@ function renderDashboard() {
 
     if (activePage === 'dashboard') {
         renderDashboardPage(dashMonth);
+        renderSubscriptionShortcut();
     } else if (activePage === 'transactions') {
         renderTransactionsPage(txMonth);
     } else if (activePage === 'loans') {
         renderLoansPage();
+    } else if (activePage === 'subscriptions') {
+        renderSubscriptionsPage();
+    } else if (activePage === 'subscriptions-detail') {
+        renderSubscriptionDetail();
     } else if (activePage === 'reports') {
         renderReportsPage();
     } else if (

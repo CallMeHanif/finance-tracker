@@ -770,4 +770,5 @@ function deleteAllData() {
     closeDeleteAllModal();
     commitDataChange({ sync: false, render: true });
     scheduleSave({ immediate: true });
+    void clearSubscriptions();
 }

@@ -111,6 +111,7 @@ async function loadWorkspace({ silent = false, manageLoader = !silent } = {}) {
 
         saveBlocked = false;
         loadedSuccessfully = true;
+        void loadSubscriptions();
     } catch (error) {
         console.error('Gagal memuat data:', error);
 
