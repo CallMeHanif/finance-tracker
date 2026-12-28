@@ -280,8 +280,8 @@ function subCycleText(item) {
 }
 
 function subStatusText(item) {
-    if (item.status === 'stopped') return 'Berhenti';
-    if (item.paid) return 'Lunas';
+    if (item.status === 'stopped') return 'Sudah Berhenti';
+    if (item.paid) return 'Sudah Lunas';
     if (item.days < 0) return `Telat ${-item.days} hari`;
     if (item.days === 0) return 'Hari ini';
     return item.days === 1 ? 'Besok' : `${item.days} hari lagi`;
@@ -299,46 +299,55 @@ function subStatusClass(item) {
 }
 
 function subChipHtml(text, classes) {
-    return `<span class="mt-1 inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[9px] font-medium ${classes}">${escapeHtml(text)}</span>`;
+    return `<span class="mt-1 inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[10px] font-semibold ${classes}">${escapeHtml(text)}</span>`;
 }
 
 // The same row as "Transaksi Terbaru" on the Dashboard, without the icon.
-function subRowHtml(item) {
-    const detail =
-        item.status === 'stopped'
-            ? subCycleText(item)
-            : `${escapeHtml(formatDate(item.due))}<span class="mx-1">•</span>${subCycleText(item)}`;
+function subListRowHtml({ action, title, details, amount, amountClass, chip }) {
     return `
-        <button
-            type="button"
-            onclick="openSubscriptionDetail(decodeActionValue('${encodeActionValue(item.id)}'))"
-            class="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors"
-        >
+        <button type="button" onclick="${action}" class="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
             <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.name)}</span>
-                <span class="mt-1 block text-[10px] text-slate-400 truncate">${detail}</span>
+                <span class="block text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(title)}</span>
+                <span class="mt-1 block text-[10px] text-slate-400 truncate">${details.map(escapeHtml).join('<span class="mx-1">•</span>')}</span>
             </span>
             <span class="shrink-0 text-right" style="max-width: 46%;">
-                <span class="block text-xs font-bold whitespace-nowrap text-rose-600 dark:text-rose-400">${formatRupiah(item.amount, true)}</span>
-                ${subChipHtml(subStatusText(item), subStatusClass(item))}
+                <span class="block text-xs font-bold whitespace-nowrap ${amountClass}">${formatRupiah(amount, true)}</span>
+                ${chip}
             </span>
         </button>`;
 }
 
-// One card per group with its title inside, like "Transaksi Terbaru" on the Dashboard.
-function subGroupHtml(icon, title, list) {
-    if (!list.length) return '';
-    const total = list.reduce((sum, item) => sum + item.amount, 0);
+const SUB_EXPENSE_TEXT = 'text-rose-600 dark:text-rose-400';
+
+function subRowHtml(item) {
+    const last = item.payments[0]?.date;
+    const stopped = item.status === 'stopped';
+    let details = [`Jatuh tempo ${formatDate(item.due)}`];
+    if (stopped) details = [last ? `Terakhir dibayar ${formatDate(last)}` : subCycleText(item)];
+    else if (!item.unpaid) details = [`Berikutnya ${formatDate(item.due)}`];
+
+    return subListRowHtml({
+        action: `openSubscriptionDetail(decodeActionValue('${encodeActionValue(item.id)}'))`,
+        title: item.name,
+        details,
+        amount: item.amount,
+        amountClass: stopped ? 'text-slate-400' : SUB_EXPENSE_TEXT,
+        chip: subChipHtml(subStatusText(item), subStatusClass(item)),
+    });
+}
+
+// One card with its title inside, like "Transaksi Terbaru" on the Dashboard.
+function subCardHtml({ icon, title, note = '', classes = 'col-span-full', body }) {
     return `
-        <section class="${SUB_CARD} overflow-hidden">
+        <section class="min-w-0 ${classes} ${SUB_CARD} overflow-hidden">
             <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
-                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <i data-lucide="${icon}" class="w-4 h-4 text-blueSystem-500"></i>
+                <h3 class="min-w-0 text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <i data-lucide="${icon}" class="w-4 h-4 shrink-0 text-blueSystem-500"></i>
                     ${title}
                 </h3>
-                <span class="shrink-0 whitespace-nowrap text-[11px] font-semibold text-slate-500 dark:text-slate-400">${formatRupiah(total, true)}</span>
+                <span class="shrink-0 text-right text-[11px] font-semibold text-slate-500 dark:text-slate-400">${note}</span>
             </div>
-            <div class="divide-y divide-slate-100 dark:divide-slate-800">${list.map(subRowHtml).join('')}</div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">${body}</div>
         </section>`;
 }
 
@@ -425,38 +434,73 @@ function renderSubscriptionsPage() {
     }
 
     const sum = list => list.reduce((total, item) => total + item.amount, 0);
-    const monthly = sum(active.filter(item => item.cycle === 'monthly'));
-    const yearly = sum(active.filter(item => item.cycle === 'yearly'));
-    const left = sum(active.filter(item => item.unpaid));
+    const monthlyList = active.filter(item => item.cycle === 'monthly');
+    const yearlyList = active.filter(item => item.cycle === 'yearly');
+    const unpaidList = active.filter(item => item.unpaid);
+    const stoppedList = all.filter(item => item.status === 'stopped');
+    const monthly = sum(monthlyList);
+    const yearly = sum(yearlyList);
+    const left = sum(unpaidList);
     const paid = sum(active.filter(item => item.paidThisMonth));
     const month = left + paid;
     const progress = month ? Math.round((paid / month) * 100) : 100;
-    const groups = [
-        ['calendar-clock', 'Segera Dibayar', active.filter(item => item.unpaid)],
-        ['circle-check', 'Sudah Lunas', active.filter(item => item.paid)],
-        ['calendar', 'Akan Datang', active.filter(item => !item.unpaid && !item.paid)],
-        ['circle-pause', 'Berhenti', all.filter(item => item.status === 'stopped')],
-    ];
+    const rows = list => list.map(subRowHtml).join('');
+    const count = list => `${list.length} langganan`;
+
+    // What to pay now; when everything is paid, the one that comes next.
+    const nearest = !active.length
+        ? ''
+        : subCardHtml({
+              icon: 'calendar-clock',
+              title: 'Harus Dibayar Terdekat',
+              note: unpaidList.length ? formatRupiah(left, true) : '',
+              body: unpaidList.length
+                  ? rows(unpaidList)
+                  : `<p class="px-4 py-3.5 text-xs text-slate-500 dark:text-slate-400">Semua sudah lunas. Berikutnya <b class="font-semibold text-slate-900 dark:text-white">${escapeHtml(active[0].name)}</b>, ${formatDate(active[0].due)}.</p>`,
+          });
+    const cycleCard = (icon, title, list) =>
+        list.length
+            ? subCardHtml({
+                  icon,
+                  title,
+                  note: formatRupiah(sum(list), true),
+                  classes:
+                      monthlyList.length && yearlyList.length
+                          ? 'col-span-full lg:col-span-6'
+                          : 'col-span-full',
+                  body: rows(list),
+              })
+            : '';
 
     page.innerHTML = `
         ${subHeadingHtml(subAddButtonHtml('w-full sm:w-auto shrink-0'))}
-        <div class="min-w-0 lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24">
-            <div class="sub-hero">
+        <div class="col-span-full sub-hero is-wide">
+            <div>
                 <p>Sisa bulan ini</p>
                 <strong>${subHeroMoney(left)}</strong>
                 <div class="sub-progress"><span style="width:${progress}%"></span></div>
                 <small>${month ? `${subHeroMoney(paid)} dari ${subHeroMoney(month)} sudah dibayar` : 'Tidak ada tagihan bulan ini'}</small>
-                <dl>
-                    <div><dt>Bulanan</dt><dd>${subHeroMoney(monthly)}</dd></div>
-                    <div><dt>Tahunan</dt><dd>${subHeroMoney(yearly)}</dd></div>
-                    <div><dt>Total per tahun</dt><dd>${subHeroMoney(monthly * 12 + yearly)}</dd></div>
-                </dl>
             </div>
-            ${suggestionHtml}
+            <dl>
+                <div><dt>Bulanan</dt><dd>${subHeroMoney(monthly)}</dd><dt>${count(monthlyList)}</dt></div>
+                <div><dt>Tahunan</dt><dd>${subHeroMoney(yearly)}</dd><dt>${count(yearlyList)}</dt></div>
+                <div><dt>Total per tahun</dt><dd>${subHeroMoney(monthly * 12 + yearly)}</dd><dt>${count(active)}</dt></div>
+            </dl>
         </div>
-        <div class="min-w-0 lg:col-span-8 space-y-4">
-            ${groups.map(group => subGroupHtml(...group)).join('')}
-        </div>`;
+        ${suggestionHtml && `<div class="col-span-full">${suggestionHtml}</div>`}
+        ${nearest}
+        ${cycleCard('calendar-days', 'Langganan Bulanan', monthlyList)}
+        ${cycleCard('calendar-range', 'Langganan Tahunan', yearlyList)}
+        ${
+            stoppedList.length
+                ? subCardHtml({
+                      icon: 'circle-pause',
+                      title: 'Sudah Berhenti',
+                      note: count(stoppedList),
+                      body: rows(stoppedList),
+                  })
+                : ''
+        }`;
 }
 
 function addSuggestedSubscription() {
@@ -538,24 +582,32 @@ function renderSubscriptionDetail() {
                 ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
             </dl>
             <button type="button" onclick="toggleSubscriptionStatus()" class="w-full ${stopped ? 'text-slate-600 dark:text-slate-300' : 'text-rose-600 dark:text-rose-400'} ${SUB_SECONDARY_BUTTON}">
-                ${stopped ? 'Aktifkan Lagi' : 'Berhenti Langganan'}
+                ${stopped ? 'Langganan Kembali' : 'Sudah Berhenti'}
             </button>
         </div>
-        <section class="min-w-0 lg:col-span-8 lg:pl-6">
-            <h2 class="sub-group-title">Riwayat pembayaran</h2>
-            ${
+        ${subCardHtml({
+            icon: 'history',
+            title: 'Riwayat Pembayaran',
+            note: item.payments.length ? `${item.payments.length} pembayaran` : '',
+            classes: 'lg:col-span-8',
+            body:
                 item.payments
-                    .map(
-                        payment => `
-            <div class="sub-row">
-                <span class="sub-row-text"><b>${escapeHtml(formatDate(payment.date))}</b><small>${escapeHtml(payment.account)}</small></span>
-                <b class="sub-row-end">${formatRupiah(Number(payment.credit), true)}</b>
-            </div>`
+                    .map(payment =>
+                        subListRowHtml({
+                            action: `openTransactionDetailModal(decodeActionValue('${encodeActionValue(payment.id)}'))`,
+                            title: payment.name,
+                            details: [formatDate(payment.date), payment.category || '-'],
+                            amount: Number(payment.credit),
+                            amountClass: SUB_EXPENSE_TEXT,
+                            chip: subChipHtml(
+                                payment.account || '-',
+                                'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300'
+                            ),
+                        })
                     )
                     .join('') ||
-                `<div class="mt-3">${subEmptyHtml('receipt-text', 'Belum ada pembayaran')}</div>`
-            }
-        </section>`;
+                '<p class="px-4 py-8 text-center text-xs text-slate-400">Belum ada pembayaran.</p>',
+        })}`;
 }
 
 function toggleSubscriptionStatus() {

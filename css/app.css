@@ -320,6 +320,35 @@ html.dark .user-polish #authGate input:focus {
     box-shadow: 0 0 16px rgba(34, 211, 238, 0.045);
 }
 
+/* The Transaksi title stays under the header while the list scrolls. */
+.tx-heading {
+    position: sticky;
+    top: 4rem;
+    z-index: 30;
+    margin: -0.75rem -1.5rem 0.15rem;
+    padding: 1rem 1.75rem 0.6rem;
+    clip-path: inset(0 -100vmax);
+}
+.tx-heading::before {
+    left: 1.5rem;
+    top: 7px;
+}
+.tx-heading.is-stuck {
+    background: #f8fafc;
+    box-shadow: 0 0 0 100vmax #f8fafc;
+}
+.dark .tx-heading.is-stuck {
+    background: #0b1220;
+    box-shadow: 0 0 0 100vmax #0b1220;
+}
+.tx-heading.is-stuck::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgba(14, 165, 233, 0.14);
+}
+
 .transaction-mobile-top {
     background: transparent !important;
     border-bottom: 0 !important;
@@ -1226,6 +1255,31 @@ html.dark .auth-meter i.is-on {
     font-size: 0.75rem;
     font-weight: 700;
 }
+.sub-hero.is-wide dd {
+    font-size: 0.8125rem;
+}
+@media (min-width: 768px) {
+    .sub-hero.is-wide {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 3rem;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+    }
+    .sub-hero.is-wide strong {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+    .sub-hero.is-wide dl {
+        margin-top: 0;
+    }
+    .sub-hero.is-wide dt {
+        font-size: 0.6875rem;
+    }
+    .sub-hero.is-wide dd {
+        font-size: 1rem;
+    }
+}
 .sub-hero-status {
     display: inline-block;
     margin-top: 0.4rem;
@@ -1235,15 +1289,6 @@ html.dark .auth-meter i.is-on {
     font-size: 0.6875rem;
     font-weight: 600;
 }
-.sub-group-title {
-    color: #0f172a;
-    font-size: 0.875rem;
-    font-weight: 700;
-}
-.dark .sub-group-title {
-    color: #f8fafc;
-}
-.sub-row,
 .sub-facts div {
     display: flex;
     align-items: center;
@@ -1252,36 +1297,19 @@ html.dark .auth-meter i.is-on {
     padding: 0.85rem 0;
     font-size: 0.75rem;
 }
-.sub-row + .sub-row,
 .sub-facts div + div {
     border-top: 1px solid #e2e8f0;
 }
-.dark .sub-row + .sub-row,
 .dark .sub-facts div + div {
     border-color: #1e293b;
 }
-.sub-row-text {
-    display: grid;
-    gap: 0.2rem;
-    min-width: 0;
-}
-.sub-row b,
 .sub-facts dd {
     color: #0f172a;
     font-weight: 600;
     overflow-wrap: anywhere;
 }
-.dark .sub-row b,
 .dark .sub-facts dd {
     color: #f1f5f9;
-}
-.sub-row .sub-row-end {
-    flex-shrink: 0;
-    font-size: 0.875rem;
-}
-.sub-row small {
-    color: #94a3b8;
-    font-size: 0.6875rem;
 }
 .sub-facts dt {
     flex-shrink: 0;

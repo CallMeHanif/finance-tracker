@@ -1,3 +1,9 @@
+// The sticky title only gets a background once the list scrolls under it.
+function updateTransactionHeading() {
+    document.querySelector('.tx-heading')?.classList.toggle('is-stuck', window.scrollY > 12);
+}
+window.addEventListener('scroll', updateTransactionHeading, { passive: true });
+
 function syncTransactionSearch(source = 'desktop') {
     const desktopInput = document.getElementById('txSearchBar');
     const mobileInput = document.getElementById('txSearchBarMobile');
