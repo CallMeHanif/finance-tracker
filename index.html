@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261228-subs8">
+    <link rel="stylesheet" href="css/styles.css?v=20261228-subs9">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261228-subs8">
+    <link rel="stylesheet" href="css/app.css?v=20261228-subs9">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -3211,6 +3211,20 @@
     </div>
 
     
+    <div id="subscriptionConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="subscriptionConfirmTitle" aria-describedby="subscriptionConfirmMessage" onclick="if (event.target === this) closeSubscriptionConfirm(false)">
+        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-5 text-center space-y-4">
+            <div class="mx-auto w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center text-rose-500"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+            <div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white" id="subscriptionConfirmTitle"></h4>
+                <p id="subscriptionConfirmMessage" class="text-xs text-slate-400 mt-1 break-words"></p>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" id="subscriptionConfirmCancel" onclick="closeSubscriptionConfirm(false)" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                <button type="button" onclick="closeSubscriptionConfirm(true)" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-semibold">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
     <div id="wipeDataModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-950 border border-rose-200 dark:border-rose-900/50 rounded-2xl shadow-xl max-w-md w-full p-6 text-center space-y-4">
             <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><i data-lucide="trash-2" class="w-7 h-7"></i></div>
@@ -3284,36 +3298,36 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261228-subs8"></script>
-    <script src="js/services/auth.js?v=20261228-subs8"></script>
-    <script src="js/services/vault.js?v=20261228-subs8"></script>
-    <script src="js/services/data.js?v=20261228-subs8"></script>
-    <script src="js/services/subscriptions.js?v=20261228-subs8"></script>
-    <script src="js/services/activity.js?v=20261228-subs8"></script>
+    <script src="js/services/config.js?v=20261228-subs9"></script>
+    <script src="js/services/auth.js?v=20261228-subs9"></script>
+    <script src="js/services/vault.js?v=20261228-subs9"></script>
+    <script src="js/services/data.js?v=20261228-subs9"></script>
+    <script src="js/services/subscriptions.js?v=20261228-subs9"></script>
+    <script src="js/services/activity.js?v=20261228-subs9"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261228-subs8"></script>
-    <script src="js/app/core/utils.js?v=20261228-subs8"></script>
-    <script src="js/app/core/data.js?v=20261228-subs8"></script>
-    <script src="js/app/core/ui.js?v=20261228-subs8"></script>
-    <script src="js/app/features/messages.js?v=20261228-subs8"></script>
-    <script src="js/app/features/license.js?v=20261228-subs8"></script>
-    <script src="js/app/pages/dashboard.js?v=20261228-subs8"></script>
-    <script src="js/app/pages/transactions.js?v=20261228-subs8"></script>
-    <script src="js/app/loans/core.js?v=20261228-subs8"></script>
-    <script src="js/app/loans/form.js?v=20261228-subs8"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261228-subs8"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261228-subs8"></script>
-    <script src="js/app/loans/detail.js?v=20261228-subs8"></script>
-    <script src="js/app/pages/reports.js?v=20261228-subs8"></script>
-    <script src="js/app/pages/settings.js?v=20261228-subs8"></script>
-    <script src="js/app/features/transaction-form.js?v=20261228-subs8"></script>
-    <script src="js/app/features/subscriptions.js?v=20261228-subs8"></script>
-    <script src="js/app/features/export-data.js?v=20261228-subs8"></script>
-    <script src="js/app/core/sync.js?v=20261228-subs8"></script>
-    <script src="js/app/features/csv-import.js?v=20261228-subs8"></script>
-    <script src="js/app/features/install.js?v=20261228-subs8"></script>
-    <script src="js/app/features/notifications.js?v=20261228-subs8"></script>
-    <script src="js/app/features/onboarding.js?v=20261228-subs8"></script>
-    <script src="js/app/app-shell.js?v=20261228-subs8"></script>
+    <script src="js/app/core/state.js?v=20261228-subs9"></script>
+    <script src="js/app/core/utils.js?v=20261228-subs9"></script>
+    <script src="js/app/core/data.js?v=20261228-subs9"></script>
+    <script src="js/app/core/ui.js?v=20261228-subs9"></script>
+    <script src="js/app/features/messages.js?v=20261228-subs9"></script>
+    <script src="js/app/features/license.js?v=20261228-subs9"></script>
+    <script src="js/app/pages/dashboard.js?v=20261228-subs9"></script>
+    <script src="js/app/pages/transactions.js?v=20261228-subs9"></script>
+    <script src="js/app/loans/core.js?v=20261228-subs9"></script>
+    <script src="js/app/loans/form.js?v=20261228-subs9"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20261228-subs9"></script>
+    <script src="js/app/loans/repayment-link.js?v=20261228-subs9"></script>
+    <script src="js/app/loans/detail.js?v=20261228-subs9"></script>
+    <script src="js/app/pages/reports.js?v=20261228-subs9"></script>
+    <script src="js/app/pages/settings.js?v=20261228-subs9"></script>
+    <script src="js/app/features/transaction-form.js?v=20261228-subs9"></script>
+    <script src="js/app/features/subscriptions.js?v=20261228-subs9"></script>
+    <script src="js/app/features/export-data.js?v=20261228-subs9"></script>
+    <script src="js/app/core/sync.js?v=20261228-subs9"></script>
+    <script src="js/app/features/csv-import.js?v=20261228-subs9"></script>
+    <script src="js/app/features/install.js?v=20261228-subs9"></script>
+    <script src="js/app/features/notifications.js?v=20261228-subs9"></script>
+    <script src="js/app/features/onboarding.js?v=20261228-subs9"></script>
+    <script src="js/app/app-shell.js?v=20261228-subs9"></script>
 </body>
 </html>

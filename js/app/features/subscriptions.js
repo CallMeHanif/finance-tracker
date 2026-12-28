@@ -715,12 +715,39 @@ function toggleSubscriptionStatus() {
     });
 }
 
+// ---------- confirmation ----------
+let answerSubscriptionConfirm = null;
+
+function askSubscriptionConfirm(title, message) {
+    closeSubscriptionConfirm(false);
+    document.getElementById('subscriptionConfirmTitle').textContent = title;
+    document.getElementById('subscriptionConfirmMessage').textContent = message;
+    document.getElementById('subscriptionConfirmModal').classList.remove('hidden');
+    document.getElementById('subscriptionConfirmCancel').focus();
+    return new Promise(resolve => {
+        answerSubscriptionConfirm = resolve;
+    });
+}
+
+function closeSubscriptionConfirm(confirmed) {
+    document.getElementById('subscriptionConfirmModal').classList.add('hidden');
+    answerSubscriptionConfirm?.(confirmed);
+    answerSubscriptionConfirm = null;
+}
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && answerSubscriptionConfirm) closeSubscriptionConfirm(false);
+});
+
 // "Bukan Langganan": the transactions stay as they are, only this page leaves the name out.
 async function excludeSubscription() {
     const item = subWithStatus().find(entry => entry.id === subscriptionDetailId);
     if (!item) return;
-    const message = `${item.name} tidak akan muncul lagi di Langganan. Transaksinya tetap ada. Lanjutkan?`;
-    if (!window.confirm(message)) return;
+    const confirmed = await askSubscriptionConfirm(
+        'Bukan Langganan?',
+        `${item.name} akan dihapus dari Langganan. Transaksinya tetap ada.`
+    );
+    if (!confirmed) return;
 
     const name = subNameKey(item.name);
     const saved = subscriptions.some(entry => entry.id === item.id);
@@ -898,7 +925,12 @@ async function saveSubscriptionForm(event) {
 async function deleteSubscription() {
     const id = document.getElementById('subscription-edit-id').value;
     const item = subscriptions.find(entry => entry.id === id);
-    if (!item || !window.confirm(`Hapus langganan ${item.name}? Transaksinya tetap ada.`)) return;
+    if (!item) return;
+    const confirmed = await askSubscriptionConfirm(
+        'Hapus Langganan?',
+        `${item.name} akan dihapus dari Langganan.`
+    );
+    if (!confirmed) return;
     const removed = await writeSubscription(
         () => window.ARAHSubscriptions.remove(id),
         () => {
