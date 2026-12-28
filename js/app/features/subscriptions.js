@@ -4,7 +4,6 @@ let subscriptions = [];
 let ignoredSubscriptionNames = [];
 let subscriptionsState = 'loading';
 let subscriptionsVersion = 0;
-let subscriptionFilter = 'all';
 let subscriptionDetailId = null;
 let subscriptionFormCycle = 'monthly';
 let subscriptionFormDate = '';
@@ -15,7 +14,26 @@ const SUB_MONTHS =
 const SUB_NAME_TAIL = new RegExp(`\\s+(?:(?:${SUB_MONTHS})(?:\\s+(?:20)?\\d{2})?|20\\d{2})$`, 'i');
 // A payment this many days before a renewal still counts for that renewal.
 const SUB_EARLY_DAYS = { monthly: 7, yearly: 30 };
-const SUB_COLORS = ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#f43f5e', '#6366f1', '#14b8a6'];
+// Icon by a word in the name; anything else gets the general one.
+const SUB_ICONS = [
+    ['music', /spotify|joox|music|musik|soundcloud/],
+    ['tv', /netflix|disney|vidio|viu|hbo|prime|streaming|iptv/],
+    ['play', /youtube/],
+    ['sparkles', /claude|chatgpt|openai|gemini|midjourney|perplexity|\bai\b/],
+    ['cloud', /icloud|drive|dropbox|google one|onedrive|cloud/],
+    ['wifi', /wi-?fi|internet|indihome|biznet|first media|myrepublic/],
+    ['palette', /canva|adobe|figma|lightroom|photoshop/],
+    ['scissors', /capcut|filmora/],
+    ['globe', /domain|hosting|website/],
+    ['layout-grid', /microsoft|office|notion|workspace/],
+    ['zap', /listrik|pln|token/],
+    ['droplets', /\bair\b|pdam|galon/],
+    ['smartphone', /pulsa|paket data|kuota|telkomsel|indosat|\bxl\b/],
+    ['dumbbell', /gym|fitness/],
+    ['shield-check', /asuransi|bpjs|vpn/],
+    ['house', /\bkos\b|kost|sewa|kontrakan|\bipl\b/],
+    ['gamepad-2', /game|steam|playstation|xbox/],
+];
 
 // ---------- names, dates and payments ----------
 // "Bayar listrik Desember 2026" and "bayar listrik" are the same subscription.
@@ -78,10 +96,11 @@ function subStatus(subscription, payments) {
     while (covered && subAddPeriods(date, periods, cycle) <= covered) periods += 1;
     const due = subAddPeriods(date, periods, cycle);
 
-    const periodEnd = cycle === 'yearly' ? `${today.slice(0, 4)}-12-31` : `${today.slice(0, 7)}-31`;
-    const unpaid = due <= periodEnd;
+    const month = today.slice(0, 7);
+    const unpaid = due.slice(0, 7) <= month;
     const paid = !unpaid && Boolean(covered) && covered >= subAddPeriods(due, -1, cycle);
-    return { due, unpaid, paid, days: subDaysBetween(today, due) };
+    const paidThisMonth = !unpaid && last.startsWith(month);
+    return { due, unpaid, paid, paidThisMonth, days: subDaysBetween(today, due) };
 }
 
 function subWithStatus() {
@@ -221,19 +240,23 @@ function subMoney(amount) {
     return formatRupiah(amount).replace(/,00$/, '');
 }
 
-function subIconHtml(name, className = '') {
-    const color = SUB_COLORS[parseInt(hashText(subNameKey(name)), 36) % SUB_COLORS.length];
-    const letter = [...normalizeText(name)][0] || '?';
-    return `<span class="sub-icon ${className}" style="--c:${color}">${escapeHtml(letter.toUpperCase())}</span>`;
+function subIconHtml(name) {
+    const text = normalizeText(name).toLowerCase();
+    const icon = SUB_ICONS.find(([, words]) => words.test(text))?.[0] || 'repeat';
+    return `<span class="sub-icon"><i data-lucide="${icon}"></i></span>`;
 }
 
-function subPillHtml(item) {
-    if (item.status === 'stopped') return '<span class="sub-pill">Berhenti</span>';
-    if (item.paid) return '<span class="sub-pill is-paid">Lunas</span>';
-    if (item.days < 0) return `<span class="sub-pill is-late">Telat ${-item.days} hari</span>`;
-    const text =
-        item.days === 0 ? 'Hari ini' : item.days === 1 ? 'Besok' : `${item.days} hari lagi`;
-    return `<span class="sub-pill ${item.days <= 7 ? 'is-due' : ''}">${text}</span>`;
+function subStatusText(item) {
+    if (item.status === 'stopped') return 'Berhenti';
+    if (item.paid) return 'Lunas';
+    if (item.days < 0) return `Telat ${-item.days} hari`;
+    if (item.days === 0) return 'Hari ini';
+    return item.days === 1 ? 'Besok' : `${item.days} hari lagi`;
+}
+
+function subStatusClass(item) {
+    if (item.status === 'stopped' || !item.unpaid) return '';
+    return item.days < 0 ? 'is-late' : 'is-due';
 }
 
 function subRowHtml(item) {
@@ -242,12 +265,12 @@ function subRowHtml(item) {
             ? item.cycle === 'yearly'
                 ? 'Tahunan'
                 : 'Bulanan'
-            : `${item.paid ? 'Berikutnya ' : ''}${formatDate(item.due)}`;
+            : formatDate(item.due);
     return `
         <button type="button" class="sub-row" onclick="openSubscriptionDetail('${escapeHtml(item.id)}')">
             ${subIconHtml(item.name)}
             <span class="sub-row-text"><b>${escapeHtml(item.name)}</b><small>${escapeHtml(date)}</small></span>
-            <span class="sub-row-end"><b>${subMoney(item.amount)}</b>${subPillHtml(item)}</span>
+            <span class="sub-row-end"><b>${subMoney(item.amount)}</b><small class="${subStatusClass(item)}">${subStatusText(item)}</small></span>
         </button>`;
 }
 
@@ -262,11 +285,8 @@ function subEmptyHtml(icon, title, button = '') {
 
 function subHeadingHtml(button = '') {
     return `
-        <div class="px-1 user-page-heading sub-heading">
-            <div class="min-w-0">
-                <h1 class="user-page-title">Langganan</h1>
-                <p class="user-page-description">Semua langganan aktifmu.</p>
-            </div>
+        <div class="user-page-heading sub-heading">
+            <h1 class="user-page-title">Langganan</h1>
             ${button}
         </div>`;
 }
@@ -298,28 +318,15 @@ function renderSubscriptionsPage() {
         return;
     }
 
-    const addButton = `
-        <button type="button" class="sub-button" onclick="openSubscriptionForm()">
-            <i data-lucide="plus"></i>Tambah
-        </button>`;
     const all = subWithStatus();
     const active = all.filter(item => item.status === 'active');
     const suggestion = subSuggestions()[0];
-
     const suggestionHtml = suggestion
         ? `
-        <div class="sub-card sub-suggestion">
-            <div class="sub-suggestion-main">
-                ${subIconHtml(suggestion.payment.name)}
-                <span class="sub-row-text">
-                    <b>${escapeHtml(subCleanName(suggestion.payment.name))} sepertinya langganan</b>
-                    <small>${subMoney(Number(suggestion.payment.credit))} per ${suggestion.cycle === 'yearly' ? 'tahun' : 'bulan'}</small>
-                </span>
-            </div>
-            <div class="sub-actions">
-                <button type="button" class="sub-button" onclick="addSuggestedSubscription()">Tambahkan</button>
-                <button type="button" class="sub-button is-quiet" onclick="ignoreSuggestedSubscription()">Abaikan</button>
-            </div>
+        <div class="sub-suggestion">
+            <span><b>${escapeHtml(subCleanName(suggestion.payment.name))}</b> sepertinya langganan</span>
+            <button type="button" onclick="addSuggestedSubscription()">Tambahkan</button>
+            <button type="button" class="is-close" onclick="ignoreSuggestedSubscription()" aria-label="Abaikan" title="Abaikan"><i data-lucide="x"></i></button>
         </div>`
         : '';
 
@@ -327,82 +334,65 @@ function renderSubscriptionsPage() {
         page.innerHTML =
             subHeadingHtml() +
             suggestionHtml +
-            subEmptyHtml('repeat', 'Belum ada langganan.', addButton);
+            subEmptyHtml(
+                'repeat',
+                'Belum ada langganan.',
+                '<button type="button" class="sub-button" onclick="openSubscriptionForm()"><i data-lucide="plus"></i>Tambah</button>'
+            );
         return;
     }
 
     const sum = list => list.reduce((total, item) => total + item.amount, 0);
-    const monthly = active.filter(item => item.cycle === 'monthly');
-    const yearly = active.filter(item => item.cycle === 'yearly');
-    const shown = all.filter(
-        item => subscriptionFilter === 'all' || item.cycle === subscriptionFilter
-    );
-    const shownActive = shown.filter(item => item.status === 'active');
+    const monthly = sum(active.filter(item => item.cycle === 'monthly'));
+    const yearly = sum(active.filter(item => item.cycle === 'yearly'));
+    const left = sum(active.filter(item => item.unpaid));
+    const paid = sum(active.filter(item => item.paidThisMonth));
+    const month = left + paid;
+    const progress = month ? Math.round((paid / month) * 100) : 100;
+
     const groupHtml = (title, list) =>
         list.length
-            ? `<section><h2 class="sub-group-title">${title}</h2><div class="sub-card sub-list">${list.map(subRowHtml).join('')}</div></section>`
+            ? `<section><h2 class="sub-group-title">${title}</h2>${list.map(subRowHtml).join('')}</section>`
             : '';
-    const unpaidHtml = groupHtml(
-        'Belum dibayar',
-        shownActive.filter(item => item.unpaid)
-    );
-    const restHtml =
-        groupHtml(
-            'Sudah dibayar',
-            shownActive.filter(item => item.paid)
-        ) +
-        groupHtml(
-            'Akan datang',
-            shownActive.filter(item => !item.unpaid && !item.paid)
-        ) +
-        groupHtml(
-            'Berhenti',
-            shown.filter(item => item.status === 'stopped')
-        );
 
     page.innerHTML = `
-        ${subHeadingHtml(addButton)}
-        <div class="sub-totals">
-            <div class="sub-card">
-                <p>Bulanan</p><strong>${subMoney(sum(monthly))}</strong>
-                <small>Sisa bulan ini<b>${subMoney(sum(monthly.filter(item => item.unpaid)))}</b></small>
+        ${subHeadingHtml(
+            '<button type="button" class="sub-add" onclick="openSubscriptionForm()" aria-label="Tambah langganan" title="Tambah langganan"><i data-lucide="plus"></i></button>'
+        )}
+        <div class="sub-columns">
+            <div>
+                <div class="sub-hero">
+                    <p>Sisa bulan ini</p>
+                    <strong>${subMoney(left)}</strong>
+                    <div class="sub-progress"><span style="width:${progress}%"></span></div>
+                    <small>${month ? `${subMoney(paid)} dari ${subMoney(month)} sudah dibayar` : 'Tidak ada tagihan bulan ini'}</small>
+                    <dl>
+                        <div><dt>Bulanan</dt><dd>${subMoney(monthly)}</dd></div>
+                        <div><dt>Tahunan</dt><dd>${subMoney(yearly)}</dd></div>
+                        <div><dt>Total per tahun</dt><dd>${subMoney(monthly * 12 + yearly)}</dd></div>
+                    </dl>
+                </div>
+                ${suggestionHtml}
             </div>
-            <div class="sub-card">
-                <p>Tahunan</p><strong>${subMoney(sum(yearly))}</strong>
-                <small>Sisa tahun ini<b>${subMoney(sum(yearly.filter(item => item.unpaid)))}</b></small>
+            <div>
+                ${groupHtml(
+                    'Segera dibayar',
+                    active.filter(item => item.unpaid)
+                )}
+                ${groupHtml(
+                    'Sudah lunas',
+                    active.filter(item => item.paid)
+                )}
+                ${groupHtml(
+                    'Akan datang',
+                    active.filter(item => !item.unpaid && !item.paid)
+                )}
+                ${groupHtml(
+                    'Berhenti',
+                    all.filter(item => item.status === 'stopped')
+                )}
             </div>
-            <div class="sub-card">
-                <p>Total seluruh langganan</p>
-                <strong>${subMoney(sum(monthly) * 12 + sum(yearly))}<span> / tahun</span></strong>
-                <small><b>${active.length} langganan aktif</b></small>
-            </div>
-        </div>
-        ${suggestionHtml}
-        <div class="sub-segment sub-filter" role="group" aria-label="Filter siklus">
-            ${[
-                ['all', 'Semua'],
-                ['monthly', 'Bulanan'],
-                ['yearly', 'Tahunan'],
-            ]
-                .map(
-                    ([value, label]) =>
-                        `<button type="button" aria-pressed="${subscriptionFilter === value}" onclick="setSubscriptionFilter('${value}')">${label}</button>`
-                )
-                .join('')}
-        </div>
-        ${
-            shown.length
-                ? `<div class="sub-columns ${unpaidHtml && restHtml ? '' : 'is-single'}">
-                    ${unpaidHtml ? `<div>${unpaidHtml}</div>` : ''}
-                    ${restHtml ? `<div>${restHtml}</div>` : ''}
-                </div>`
-                : subEmptyHtml('repeat', 'Tidak ada langganan di sini.')
-        }`;
-}
-
-function setSubscriptionFilter(value) {
-    subscriptionFilter = value;
-    renderDashboard();
+        </div>`;
 }
 
 function addSuggestedSubscription() {
@@ -462,22 +452,21 @@ function renderSubscriptionDetail() {
     ];
 
     page.innerHTML = `
-        <div class="px-1 user-page-heading sub-heading">
+        <div class="user-page-heading sub-heading">
             <div class="sub-back">
                 <button type="button" onclick="switchPage('subscriptions')" aria-label="Kembali"><i data-lucide="arrow-left"></i></button>
                 <h1 class="user-page-title">${escapeHtml(item.name)}</h1>
             </div>
             <button type="button" class="sub-button is-quiet" onclick="openSubscriptionForm('${escapeHtml(item.id)}')">Edit</button>
         </div>
-        <div class="sub-detail">
+        <div class="sub-columns">
             <div>
-                <div class="sub-card sub-hero">
-                    ${subIconHtml(item.name, 'is-large')}
+                <div class="sub-hero">
+                    <p>${yearly ? 'Per tahun' : 'Per bulan'}</p>
                     <strong>${subMoney(item.amount)}</strong>
-                    <p>per ${yearly ? 'tahun' : 'bulan'}</p>
-                    ${subPillHtml(item)}
+                    <span class="sub-hero-status">${subStatusText(item)}</span>
                 </div>
-                <dl class="sub-card sub-facts">
+                <dl class="sub-facts">
                     ${facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
                 </dl>
                 <button type="button" class="sub-button is-quiet is-wide ${stopped ? '' : 'is-danger'}" onclick="toggleSubscriptionStatus()">
@@ -486,21 +475,17 @@ function renderSubscriptionDetail() {
             </div>
             <section>
                 <h2 class="sub-group-title">Riwayat pembayaran</h2>
-                <div class="sub-card sub-list">
-                    ${
-                        item.payments.length
-                            ? item.payments
-                                  .map(
-                                      payment => `
-                        <div class="sub-row">
-                            <span class="sub-row-text"><b>${escapeHtml(formatDate(payment.date))}</b><small>${escapeHtml(payment.account)}</small></span>
-                            <span class="sub-row-end"><b>${subMoney(Number(payment.credit))}</b></span>
-                        </div>`
-                                  )
-                                  .join('')
-                            : subEmptyHtml('receipt-text', 'Belum ada pembayaran.')
-                    }
-                </div>
+                ${
+                    item.payments
+                        .map(
+                            payment => `
+                <div class="sub-row">
+                    <span class="sub-row-text"><b>${escapeHtml(formatDate(payment.date))}</b><small>${escapeHtml(payment.account)}</small></span>
+                    <span class="sub-row-end"><b>${subMoney(Number(payment.credit))}</b></span>
+                </div>`
+                        )
+                        .join('') || subEmptyHtml('receipt-text', 'Belum ada pembayaran.')
+                }
             </section>
         </div>`;
 }
