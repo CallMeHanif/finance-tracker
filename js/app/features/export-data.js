@@ -263,66 +263,15 @@ async function buildExportPdf(list, period) {
     pdf.addPage();
     if (logo) pdf.image(logo, 40, 36, (24 * logo.width) / logo.height, 24);
     else pdf.text('ARAH', 40, 55, { size: 19, bold: true, color: blue });
-    pdf.text(`Laporan Transaksi ${label}`, 40, 86, { size: 13.2, bold: true, max: 515 });
-
-    // Two columns: money in and out on the left, where the money went on the right.
-    const top = 118;
-    const columnWidth = 240;
-    const right = 315;
-    const heading = { size: 10, bold: true };
-    // Name and amount with a bar below; bars in one column share a scale.
-    const barRow = (x, y, title, value, share, color, note = '') => {
-        const amount = money(value);
-        const noteWidth = note ? pdf.width(note, 8) + 6 : 0;
-        const room = columnWidth - pdf.width(amount, 9, true) - noteWidth - 10;
-        pdf.text(title, x, y, { max: room });
-        if (note) {
-            const titleWidth = Math.min(room, pdf.width(title, 9));
-            pdf.text(note, x + titleWidth + 6, y, { size: 8, color: grey });
-        }
-        pdf.text(amount, x + columnWidth, y, { bold: true, right: true });
-        pdf.box(x, y + 5, columnWidth, 5, [241, 245, 249]);
-        if (value > 0) pdf.box(x, y + 5, Math.max(2, columnWidth * share), 5, color);
-        return y + 26;
-    };
-
-    pdf.text('Pendapatan dan Pengeluaran', 40, top, heading);
-    const longest = Math.max(income, expense, 1);
-    let leftY = barRow(40, top + 20, 'Pendapatan', income, income / longest, green);
-    leftY = barRow(40, leftY, 'Pengeluaran', expense, expense / longest, red);
-    const rest = income - expense;
-    const summary = !income
-        ? ['Belum ada pendapatan pada periode ini.']
-        : rest >= 0
-          ? [
-                `Uangmu masih tersisa ${money(rest)},`,
-                `atau ${Math.round((rest / income) * 100)}% dari pendapatan.`,
-            ]
-          : [`Pengeluaranmu lebih besar ${money(-rest)}`, 'dari pendapatan.'];
-    const summaryColor = income && rest < 0 ? red : blue;
-    leftY += 2;
-    summary.forEach(text => {
-        pdf.text(text, 40, leftY, { bold: true, color: summaryColor, max: columnWidth });
-        leftY += 13;
-    });
-
-    pdf.text('Rincian Pengeluaran', right, top, heading);
-    let rightY = top + 20;
-    const categories = [...byCategory].sort((a, b) => b[1] - a[1]);
-    const shown = categories.slice(0, categories.length > 6 ? 5 : 6);
-    const others = categories.slice(shown.length).reduce((sum, [, value]) => sum + value, 0);
-    if (others) shown.push(['Kategori lain', others]);
-    shown.forEach(([name, value]) => {
-        const share = value / expense;
-        const percent = `${(share * 100).toFixed(share < 0.1 ? 1 : 0).replace('.', ',')}%`;
-        const longestBar = Math.max(categories[0][1], others);
-        rightY = barRow(right, rightY, name, value, value / longestBar, blue, percent);
-    });
-    if (!shown.length) {
-        pdf.text('Belum ada pengeluaran pada periode ini.', right, rightY, { color: grey });
-        rightY += 13;
+    // The same name as on the Pengaturan page.
+    const userName = document.getElementById('authUserName')?.textContent || '';
+    let y = 86;
+    if (pdf.width(userName, 11.5)) {
+        pdf.text(`Halo, ${userName}`, 40, y, { size: 11.5, max: 515 });
+        y += 18;
     }
-    let y = Math.max(leftY, rightY) + 14;
+    pdf.text(`Laporan Transaksi ${label}`, 40, y, { size: 13.2, bold: true, max: 515 });
+    y += 30;
 
     const newPageIfNeeded = (height, onNewPage) => {
         if (y + height <= 795) return;
@@ -330,11 +279,66 @@ async function buildExportPdf(list, period) {
         y = 50;
         onNewPage?.();
     };
+    const heading = { size: 10, bold: true };
+    const secondColumn = 315;
+
+    [
+        ['Pendapatan', income, green, 40],
+        ['Pengeluaran', expense, red, secondColumn],
+    ].forEach(([title, value, color, x]) => {
+        pdf.text(title, x, y, { color: grey });
+        pdf.text(money(value), x, y + 17, { size: 13, bold: true, color, max: 240 });
+    });
+    y += 38;
+    const rest = income - expense;
+    const summary = !income
+        ? 'Belum ada pendapatan pada periode ini.'
+        : rest >= 0
+          ? `Uangmu masih tersisa ${money(rest)}, atau ${Math.round((rest / income) * 100)}% dari pendapatan.`
+          : `Pengeluaranmu lebih besar ${money(-rest)} dari pendapatan.`;
+    pdf.text(summary, 40, y, { bold: true, color: income && rest < 0 ? red : blue });
+    y += 30;
+
+    // Every category. More than four go in two columns of four, repeated below when needed.
+    const categories = [...byCategory].sort((a, b) => b[1] - a[1]);
+    const columnWidth = categories.length > 4 ? 240 : 515;
+    const categoryRow = ([name, value], x, rowY) => {
+        const share = value / expense;
+        const percent = `${(share * 100).toFixed(share < 0.1 ? 1 : 0).replace('.', ',')}%`;
+        const amount = money(value);
+        const room = columnWidth - pdf.width(amount, 9, true) - pdf.width(percent, 8) - 16;
+        pdf.text(name, x, rowY, { max: room });
+        const percentX = x + Math.min(room, pdf.width(name, 9)) + 6;
+        pdf.text(percent, percentX, rowY, { size: 8, color: grey });
+        pdf.text(amount, x + columnWidth, rowY, { bold: true, right: true });
+        pdf.box(x, rowY + 5, columnWidth, 5, [241, 245, 249]);
+        const length = Math.max(2, (columnWidth * value) / categories[0][1]);
+        pdf.box(x, rowY + 5, length, 5, blue);
+    };
+    pdf.text('Rincian Pengeluaran', 40, y, heading);
+    y += 20;
+    if (!categories.length) {
+        pdf.text('Belum ada pengeluaran pada periode ini.', 40, y, { color: grey });
+        y += 13;
+    }
+    for (let start = 0; start < categories.length; start += 8) {
+        const group = categories.slice(start, start + 8);
+        const height = Math.min(4, group.length) * 26;
+        // A gap keeps each block of four apart from the next one.
+        if (start) y += 12;
+        newPageIfNeeded(height);
+        group.forEach((category, index) =>
+            categoryRow(category, index < 4 ? 40 : secondColumn, y + (index % 4) * 26)
+        );
+        y += height;
+    }
+    y += 14;
 
     // calculateBalancesUntil works per month, so a year means its December.
     const balances = calculateBalancesUntil(
         !period ? null : period.length === 4 ? `${period}-12` : period
     );
+    newPageIfNeeded(50);
     pdf.text(period ? 'Saldo Akhir Periode' : 'Saldo Akun', 40, y, heading);
     y += 18;
     Object.entries(balances).forEach(([name, value]) => {
