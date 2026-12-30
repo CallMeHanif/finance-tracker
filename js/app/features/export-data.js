@@ -261,51 +261,68 @@ async function buildExportPdf(list, period) {
     });
 
     pdf.addPage();
-    if (logo) pdf.image(logo, 40, 36, (30 * logo.width) / logo.height, 30);
-    else pdf.text('ARAH', 40, 60, { size: 24, bold: true, color: blue });
-    pdf.text(`Laporan Transaksi ${label}`, 40, 106, { size: 22, bold: true, max: 515 });
+    if (logo) pdf.image(logo, 40, 36, (24 * logo.width) / logo.height, 24);
+    else pdf.text('ARAH', 40, 55, { size: 19, bold: true, color: blue });
+    pdf.text(`Laporan Transaksi ${label}`, 40, 86, { size: 13.2, bold: true, max: 515 });
 
-    // Two bars on the same scale: which one is longer is clear before reading any number.
-    let y = 142;
-    const barRow = (title, value, share, color, note = '') => {
-        pdf.text(title, 40, y, { max: 118 });
-        pdf.box(165, y - 8, 240, 9, [241, 245, 249]);
-        if (value > 0) pdf.box(165, y - 8, Math.max(2, 240 * share), 9, color);
-        if (note) pdf.text(note, 440, y, { size: 8, color: grey, right: true });
-        pdf.text(money(value), 555, y, { bold: true, right: true });
-        y += 19;
+    // Two columns: money in and out on the left, where the money went on the right.
+    const top = 118;
+    const columnWidth = 240;
+    const right = 315;
+    const heading = { size: 10, bold: true };
+    // Name and amount with a bar below; bars in one column share a scale.
+    const barRow = (x, y, title, value, share, color, note = '') => {
+        const amount = money(value);
+        const noteWidth = note ? pdf.width(note, 8) + 6 : 0;
+        const room = columnWidth - pdf.width(amount, 9, true) - noteWidth - 10;
+        pdf.text(title, x, y, { max: room });
+        if (note) {
+            const titleWidth = Math.min(room, pdf.width(title, 9));
+            pdf.text(note, x + titleWidth + 6, y, { size: 8, color: grey });
+        }
+        pdf.text(amount, x + columnWidth, y, { bold: true, right: true });
+        pdf.box(x, y + 5, columnWidth, 5, [241, 245, 249]);
+        if (value > 0) pdf.box(x, y + 5, Math.max(2, columnWidth * share), 5, color);
+        return y + 26;
     };
+
+    pdf.text('Pendapatan dan Pengeluaran', 40, top, heading);
     const longest = Math.max(income, expense, 1);
-    barRow('Pendapatan', income, income / longest, green);
-    barRow('Pengeluaran', expense, expense / longest, red);
-    y += 3;
+    let leftY = barRow(40, top + 20, 'Pendapatan', income, income / longest, green);
+    leftY = barRow(40, leftY, 'Pengeluaran', expense, expense / longest, red);
     const rest = income - expense;
     const summary = !income
-        ? 'Belum ada pendapatan yang tercatat pada periode ini.'
+        ? ['Belum ada pendapatan pada periode ini.']
         : rest >= 0
-          ? `Uangmu masih tersisa ${money(rest)}, atau ${Math.round((rest / income) * 100)}% dari pendapatan.`
-          : `Pengeluaranmu lebih besar ${money(-rest)} dari pendapatan.`;
-    pdf.text(summary, 40, y, { size: 10, bold: true, color: income && rest < 0 ? red : blue });
-    y += 32;
+          ? [
+                `Uangmu masih tersisa ${money(rest)},`,
+                `atau ${Math.round((rest / income) * 100)}% dari pendapatan.`,
+            ]
+          : [`Pengeluaranmu lebih besar ${money(-rest)}`, 'dari pendapatan.'];
+    const summaryColor = income && rest < 0 ? red : blue;
+    leftY += 2;
+    summary.forEach(text => {
+        pdf.text(text, 40, leftY, { bold: true, color: summaryColor, max: columnWidth });
+        leftY += 13;
+    });
 
+    pdf.text('Rincian Pengeluaran', right, top, heading);
+    let rightY = top + 20;
     const categories = [...byCategory].sort((a, b) => b[1] - a[1]);
-    if (categories.length) {
-        const top = categories.slice(0, categories.length > 6 ? 5 : 6);
-        const others = categories.slice(top.length).reduce((sum, [, value]) => sum + value, 0);
-        if (others) top.push(['Kategori lain', others]);
-        pdf.text('Uangmu paling banyak ke mana', 40, y, { size: 11, bold: true });
-        y += 20;
-        top.forEach(([name, value]) =>
-            barRow(
-                name,
-                value,
-                value / Math.max(categories[0][1], others),
-                blue,
-                `${((value / expense) * 100).toFixed(value / expense < 0.1 ? 1 : 0).replace('.', ',')}%`
-            )
-        );
-        y += 13;
+    const shown = categories.slice(0, categories.length > 6 ? 5 : 6);
+    const others = categories.slice(shown.length).reduce((sum, [, value]) => sum + value, 0);
+    if (others) shown.push(['Kategori lain', others]);
+    shown.forEach(([name, value]) => {
+        const share = value / expense;
+        const percent = `${(share * 100).toFixed(share < 0.1 ? 1 : 0).replace('.', ',')}%`;
+        const longestBar = Math.max(categories[0][1], others);
+        rightY = barRow(right, rightY, name, value, value / longestBar, blue, percent);
+    });
+    if (!shown.length) {
+        pdf.text('Belum ada pengeluaran pada periode ini.', right, rightY, { color: grey });
+        rightY += 13;
     }
+    let y = Math.max(leftY, rightY) + 14;
 
     const newPageIfNeeded = (height, onNewPage) => {
         if (y + height <= 795) return;
@@ -318,7 +335,7 @@ async function buildExportPdf(list, period) {
     const balances = calculateBalancesUntil(
         !period ? null : period.length === 4 ? `${period}-12` : period
     );
-    pdf.text(period ? 'Saldo akhir periode' : 'Saldo akun', 40, y, { size: 11, bold: true });
+    pdf.text(period ? 'Saldo Akhir Periode' : 'Saldo Akun', 40, y, heading);
     y += 18;
     Object.entries(balances).forEach(([name, value]) => {
         newPageIfNeeded(16);
@@ -340,7 +357,7 @@ async function buildExportPdf(list, period) {
     };
     y += 16;
     newPageIfNeeded(60);
-    pdf.text(`Transaksi (${list.length})`, 40, y, { size: 11, bold: true });
+    pdf.text(`Transaksi (${list.length})`, 40, y, heading);
     y += 22;
     tableHead();
     list.forEach(item => {
@@ -374,10 +391,10 @@ async function buildExportPdf(list, period) {
     const site = 'arah.hanifalkhairi.com';
     for (let page = 0; page < pdf.pageCount(); page += 1) {
         const options = { size: 8, color: grey, page };
-        pdf.text(site, 40, 818, { ...options, bold: true, color: blue });
+        pdf.text(site, 40, 818, options);
         pdf.text(
             `Dibuat ${formatDate(getToday())}, ${time}`,
-            40 + pdf.width(site, 8, true) + 12,
+            40 + pdf.width(site, 8) + 12,
             818,
             options
         );
