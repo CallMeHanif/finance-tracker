@@ -53,7 +53,7 @@ function switchPage(pageId) {
         button.removeAttribute('aria-current');
     });
 
-    const navPageId = pageId.startsWith('settings-') ? 'settings' : pageId;
+    const navPageId = pageId.replace(/^(settings|subscriptions)-.*/, '$1');
 
     const activeDesktopButton = document.getElementById('nav-' + navPageId);
     if (activeDesktopButton) {
@@ -66,7 +66,7 @@ function switchPage(pageId) {
     });
 
     const bottomPageId =
-        pageId === 'loans' ? 'dashboard' : pageId.startsWith('settings-') ? 'settings' : pageId;
+        navPageId === 'loans' || navPageId === 'subscriptions' ? 'dashboard' : navPageId;
 
     const activeBottomButton = document.getElementById('nav-bottom-' + bottomPageId);
 

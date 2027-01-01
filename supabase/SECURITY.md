@@ -9,6 +9,7 @@ RLS is on for every table in `public`.
 | Table                                             | Who can do what                                                                                     |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `vault_items`                                     | Signed-in user: read/insert/update/delete own rows, only while `arah_has_commercial_access` is true |
+| `vault_subscriptions`                             | Same rules as `vault_items` (added by `20261228_vault_subscriptions.sql`)                           |
 | `vault_profiles`                                  | Signed-in user: read/insert/update/delete own row                                                   |
 | `user_activity`                                   | Signed-in user: read/insert/update own row                                                          |
 | `entitlements`                                    | Signed-in user: read own rows                                                                       |
@@ -34,6 +35,7 @@ login token, which other sites cannot read, so this is left as is.
 See `_headers` in the repo root (CSP, frame blocking, HSTS, etc.), served by Cloudflare Pages.
 
 ## Notifikasi (web push)
-- `push_subscriptions`: RLS, user hanya bisa membaca/menghapus perangkatnya sendiri; simpan lewat RPC `save_push_subscription` (security definer).
-- `push-send` (edge function): admin JWT untuk tes, atau header `x-cron-secret` untuk jadwal harian. Rahasia jadwal disimpan di Supabase Vault (`push_cron_secret`) dan dicek lewat `push_cron_secret_matches` (hanya service_role).
-- Kunci VAPID ada di secret edge function (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), tidak di repo.
+
+-   `push_subscriptions`: RLS, user hanya bisa membaca/menghapus perangkatnya sendiri; simpan lewat RPC `save_push_subscription` (security definer).
+-   `push-send` (edge function): admin JWT untuk tes, atau header `x-cron-secret` untuk jadwal harian. Rahasia jadwal disimpan di Supabase Vault (`push_cron_secret`) dan dicek lewat `push_cron_secret_matches` (hanya service_role).
+-   Kunci VAPID ada di secret edge function (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`), tidak di repo.

@@ -330,6 +330,7 @@ function saveAccount(e) {
             account: t.account === editId ? name : t.account,
             targetAccount: t.targetAccount === editId ? name : t.targetAccount,
         }));
+        void renameSubscriptionAccount(editId, name);
     } else {
         userAccounts.push({
             name,

@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261215-focus1">
+    <link rel="stylesheet" href="css/styles.css?v=20270101-promo3">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261215-focus1">
+    <link rel="stylesheet" href="css/app.css?v=20270101-promo3">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -248,6 +248,7 @@
                     <button onclick="switchPage('dashboard')" id="nav-dashboard" class="user-desktop-nav-button">Dashboard</button>
                     <button onclick="switchPage('transactions')" id="nav-transactions" class="user-desktop-nav-button">Transaksi</button>
                     <button onclick="switchPage('loans')" id="nav-loans" class="user-desktop-nav-button">Pinjaman</button>
+                    <button onclick="switchPage('subscriptions')" id="nav-subscriptions" class="user-desktop-nav-button">Langganan</button>
                     <button onclick="switchPage('reports')" id="nav-reports" class="user-desktop-nav-button">Laporan</button>
                     <button onclick="switchPage('settings')" id="nav-settings" class="user-desktop-nav-button">Pengaturan</button>
                 </nav>
@@ -597,65 +598,16 @@
         Fitur ARAH
     </h3>
 
-    <div class="mt-3 space-y-2">
-        <button
-            type="button"
-            onclick="switchPage('loans')"
-            class="
-                w-full
-                flex items-center
-                justify-between gap-3
-                p-3
-                rounded-xl
-                bg-slate-50 dark:bg-slate-900
-                border border-slate-200 dark:border-slate-800
-                text-left
-                hover:border-blueSystem-500/50
-                transition-colors
-            "
-        >
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="
-                    shrink-0
-                    w-9 h-9
-                    rounded-xl
-                    flex items-center justify-center
-                    bg-blueSystem-50
-                    dark:bg-blueSystem-900/30
-                    text-blueSystem-500
-                ">
-                    <i
-                        data-lucide="landmark"
-                        class="w-4 h-4"
-                    ></i>
-                </div>
-
-                <div class="min-w-0">
-                    <p class="
-                        text-xs font-semibold
-                        text-slate-900 dark:text-white
-                    ">
-                        Pinjaman
-                    </p>
-
-                    <p class="
-                        mt-0.5
-                        text-[10px]
-                        text-slate-400
-                    ">
-                        Kelola hutang dan piutang
-                    </p>
-                </div>
-            </div>
-
-            <i
-                data-lucide="chevron-right"
-                class="
-                    shrink-0
-                    w-4 h-4
-                    text-slate-400
-                "
-            ></i>
+    <div class="sub-shortcuts">
+        <button type="button" onclick="switchPage('loans')">
+            <span class="sub-shortcut-icon"><i data-lucide="landmark"></i></span>
+            <b>Pinjaman</b>
+            <small>Kelola hutang dan piutang</small>
+        </button>
+        <button type="button" onclick="switchPage('subscriptions')">
+            <span class="sub-shortcut-icon is-violet"><i data-lucide="repeat"></i></span>
+            <b>Langganan</b>
+            <small id="subscriptionShortcutText">Lacak semua langganan</small>
         </button>
     </div>
 </div>
@@ -739,16 +691,14 @@
         </div>
 
         
-        <div id="page-transactions" class="page-content hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        <div id="page-transactions" class="page-content hidden">
+            <div class="lg:hidden user-page-heading tx-heading">
+                <h1 class="user-page-title">Transaksi</h1>
+                <p class="user-page-description">Kelola seluruh transaksi keuanganmu.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
             <div class="transaction-mobile-top md:hidden col-span-full pb-1">
-                <div class="px-1 flex items-start justify-between gap-3 user-page-heading">
-                    <div class="min-w-0">
-                        <h1 class="user-page-title">Transaksi</h1>
-                        <p class="user-page-description">Kelola seluruh transaksi keuanganmu.</p>
-                    </div>
-                </div>
-
-                <div class="relative mt-5">
+                <div class="relative mt-2">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                         <i data-lucide="search" class="w-4 h-4"></i>
                     </span>
@@ -780,12 +730,12 @@
                 </div>
             </div>
 
-            <div class="hidden md:block col-span-full px-1 user-page-heading">
-                <h1 class="user-page-title">Transaksi</h1>
-                <p class="user-page-description">Kelola seluruh transaksi keuanganmu.</p>
-            </div>
-
-            <div class="hidden md:block lg:col-span-4 space-y-3 lg:space-y-4 lg:sticky lg:top-24 max-h-[calc(100vh-120px)] overflow-y-auto pr-1 custom-scrollbar">
+            <div class="hidden md:block lg:col-span-4 lg:sticky lg:top-[5.5rem]">
+                <div class="hidden lg:block px-1 mb-3 user-page-heading">
+                    <h1 class="user-page-title">Transaksi</h1>
+                    <p class="user-page-description">Kelola seluruh transaksi keuanganmu.</p>
+                </div>
+            <div class="space-y-3 lg:space-y-4 max-h-[calc(100vh-170px)] overflow-y-auto pr-1 custom-scrollbar">
                 
                 <div class="hidden md:block bg-slate-950 text-white rounded-2xl p-4 shadow-md">
                     <div class="grid grid-cols-2 gap-2 text-center divide-x divide-slate-800">
@@ -807,8 +757,9 @@
                     <div id="txAccountBalancesContainer" class="grid grid-cols-1 gap-1.5 max-h-[350px] overflow-y-auto pr-1 custom-scrollbar"></div>
                 </div>
             </div>
+            </div>
 
-            <div class="lg:col-span-8 space-y-4">
+            <div class="lg:col-span-8 lg:mt-[3.6rem] space-y-4">
                 <div class="
     hidden md:flex md:flex-col md:space-y-3
     lg:space-y-0
@@ -941,6 +892,7 @@
                 </span>
             </button>
 
+            </div>
         </div>
 
         
@@ -1233,6 +1185,9 @@
 </div>
 
         
+        <div id="page-subscriptions" class="page-content hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start"></div>
+        <div id="page-subscriptions-detail" class="page-content hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start"></div>
+
         <div id="page-reports" class="page-content hidden space-y-5">
             <div class="px-1 user-page-heading">
                 <h1 class="user-page-title">Laporan</h1>
@@ -1345,6 +1300,11 @@
                         <span class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 flex items-center justify-center"><i data-lucide="receipt-text" class="w-4 h-4"></i></span>
                         <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Import Transaksi CSV</span><span class="mt-0.5 block text-[11px] text-slate-400">Masukkan riwayat transaksi dari file CSV.</span></span>
                         <i data-lucide="file-up" class="w-4 h-4 shrink-0 text-slate-400"></i>
+                    </button>
+                    <button type="button" onclick="openExportModal()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/60 transition-colors">
+                        <span class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-500 flex items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i></span>
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-900 dark:text-white">Download Data</span><span class="mt-0.5 block text-[11px] text-slate-400">Simpan transaksimu sebagai PDF atau CSV.</span></span>
+                        <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 text-slate-400"></i>
                     </button>
                     <button type="button" onclick="openDeleteAllModal()" class="w-full px-4 py-4 flex items-center gap-3 text-left hover:bg-rose-50/60 dark:hover:bg-rose-950/20 transition-colors">
                         <span class="w-9 h-9 shrink-0 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></span>
@@ -1693,6 +1653,85 @@
 </div>
 
     
+    <div id="subscriptionFormModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="subscriptionFormTitle">
+        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full max-h-full overflow-y-auto">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5"><i data-lucide="repeat" class="text-blueSystem-500 w-4 h-4"></i> <span id="subscriptionFormTitle">Tambah Langganan</span></h3>
+                <button type="button" onclick="closeSubscriptionForm()" aria-label="Tutup" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form id="subscriptionForm" onsubmit="saveSubscriptionForm(event)" class="p-5 space-y-4">
+                <div class="space-y-1">
+                    <label for="subscription-name" class="text-[10px] font-bold text-slate-400 uppercase">Nama</label>
+                    <input type="text" id="subscription-name" required autocomplete="off" class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
+                </div>
+                <div class="space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Siklus</span>
+                    <div class="sub-segment" role="group" aria-label="Siklus">
+                        <button type="button" data-cycle="monthly" onclick="setSubscriptionCycle('monthly')">Bulanan</button>
+                        <button type="button" data-cycle="yearly" onclick="setSubscriptionCycle('yearly')">Tahunan</button>
+                        <button type="button" data-cycle="other" onclick="setSubscriptionCycle('90d')">Lainnya</button>
+                    </div>
+                    <div id="subscriptionCustomCycle" class="hidden pt-2">
+                        <div class="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Setiap</span>
+                            <input type="text" id="subscription-cycle-count" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Jumlah" oninput="this.value = this.value.replace(/\D/g, ''); changeCustomCycle()" class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
+                            <select id="subscription-cycle-unit" aria-label="Satuan" onchange="changeCustomCycle()" class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
+                                <option value="d">Hari</option>
+                                <option value="m">Bulan</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="space-y-1 min-w-0">
+                        <label for="subscription-amount" class="text-[10px] font-bold text-slate-400 uppercase">Nominal</label>
+                        <input type="text" id="subscription-amount" required inputmode="decimal" autocomplete="off" oninput="formatAmountInput(this)" class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none">
+                    </div>
+                    <div class="space-y-1 min-w-0">
+                        <label for="subscription-date" class="text-[10px] font-bold text-slate-400 uppercase">Perpanjang</label>
+                        <div class="arah-date-shell bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+                            <span class="arah-date-display" data-date-display-for="subscription-date" aria-hidden="true"></span>
+                            <i data-lucide="calendar-days" class="arah-date-icon" aria-hidden="true"></i>
+                            <input type="date" id="subscription-date" required onclick="openDatePicker(this)" class="arah-date-native">
+                        </div>
+                    </div>
+                    <div class="space-y-1 min-w-0 col-span-2">
+                        <label for="subscription-account" class="text-[10px] font-bold text-slate-400 uppercase">Akun</label>
+                        <select id="subscription-account" class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none"></select>
+                    </div>
+                </div>
+                <input type="hidden" id="subscription-edit-id">
+                <div class="pt-1 space-y-3">
+                    <button type="submit" id="subscriptionSaveButton" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Simpan</button>
+                    <button type="button" id="subscriptionDeleteButton" onclick="deleteSubscription()" class="hidden w-full border border-slate-200 dark:border-slate-800 hover:border-rose-400 text-rose-600 dark:text-rose-400 font-semibold py-2.5 rounded-xl text-xs transition-colors">Hapus Langganan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full max-h-full overflow-y-auto">
+            <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="exportTitle" class="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-1.5"><i data-lucide="download" class="text-blueSystem-500 w-4 h-4"></i> Download Data</h3>
+                <button type="button" onclick="closeExportModal()" aria-label="Tutup" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Format</span>
+                    <div class="sub-segment" role="group" aria-label="Format">
+                        <button type="button" data-format="pdf" onclick="setExportFormat('pdf')">PDF</button>
+                        <button type="button" data-format="csv" onclick="setExportFormat('csv')">CSV</button>
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label for="exportPeriod" class="text-[10px] font-bold text-slate-400 uppercase">Periode</label>
+                    <select id="exportPeriod" class="arah-form-control w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none"></select>
+                </div>
+                <button type="button" onclick="downloadData()" class="w-full bg-blueSystem-500 hover:bg-blueSystem-600 disabled:opacity-60 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Download</button>
+            </div>
+        </div>
+    </div>
+
     <div id="setupAccountModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full overflow-hidden">
             <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -3172,6 +3211,39 @@
     </div>
 
     
+    <div id="subscriptionConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="subscriptionConfirmTitle" aria-describedby="subscriptionConfirmMessage" onclick="if (event.target === this) closeSubscriptionConfirm(false)">
+        <div class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl max-w-sm w-full p-5 text-center space-y-4">
+            <div class="mx-auto w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center text-rose-500"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+            <div>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white" id="subscriptionConfirmTitle"></h4>
+                <p id="subscriptionConfirmMessage" class="text-xs text-slate-400 mt-1 break-words"></p>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" id="subscriptionConfirmCancel" onclick="closeSubscriptionConfirm(false)" class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 py-2 rounded-xl text-xs font-semibold">Batal</button>
+                <button type="button" onclick="closeSubscriptionConfirm(true)" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2 rounded-xl text-xs font-semibold">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <dialog id="featurePromo" class="promo" aria-labelledby="featurePromoTitle" onclick="if (event.target === this) this.close()">
+        <div tabindex="-1" autofocus class="promo-box bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <button type="button" class="promo-close" onclick="document.getElementById('featurePromo').close()" aria-label="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="promo-banner" aria-hidden="true">
+                <em>Fitur Baru</em>
+                <div class="promo-card">
+                    <div class="promo-row"><i data-lucide="wifi"></i><span>Internet Rumah<small>Rp 350.000 / bulan</small></span><b class="is-due">Besok</b></div>
+                    <div class="promo-row"><i data-lucide="music"></i><span>Musik<small>Rp 60.000 / bulan</small></span><b class="is-paid">Sudah Lunas</b></div>
+                    <div class="promo-row"><i data-lucide="cloud"></i><span>Cloud<small>Rp 480.000 / tahun</small></span><b class="is-paid">Sudah Lunas</b></div>
+                </div>
+            </div>
+            <div class="p-5 text-center">
+                <h2 id="featurePromoTitle" class="text-base font-bold text-slate-900 dark:text-white">Pantau Semua Langgananmu</h2>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Lihat apa saja langgananmu, kapan jatuh temponya, dan berapa totalnya.</p>
+                <button type="button" onclick="tryNewFeature()" class="mt-4 w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Coba Sekarang!</button>
+            </div>
+        </div>
+    </dialog>
+
     <div id="wipeDataModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-950 border border-rose-200 dark:border-rose-900/50 rounded-2xl shadow-xl max-w-md w-full p-6 text-center space-y-4">
             <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><i data-lucide="trash-2" class="w-7 h-7"></i></div>
@@ -3245,33 +3317,37 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261215-focus1"></script>
-    <script src="js/services/auth.js?v=20261215-focus1"></script>
-    <script src="js/services/vault.js?v=20261215-focus1"></script>
-    <script src="js/services/data.js?v=20261215-focus1"></script>
-    <script src="js/services/activity.js?v=20261215-focus1"></script>
+    <script src="js/services/config.js?v=20270101-promo3"></script>
+    <script src="js/services/auth.js?v=20270101-promo3"></script>
+    <script src="js/services/vault.js?v=20270101-promo3"></script>
+    <script src="js/services/data.js?v=20270101-promo3"></script>
+    <script src="js/services/subscriptions.js?v=20270101-promo3"></script>
+    <script src="js/services/activity.js?v=20270101-promo3"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261215-focus1"></script>
-    <script src="js/app/core/utils.js?v=20261215-focus1"></script>
-    <script src="js/app/core/data.js?v=20261215-focus1"></script>
-    <script src="js/app/core/ui.js?v=20261215-focus1"></script>
-    <script src="js/app/features/messages.js?v=20261215-focus1"></script>
-    <script src="js/app/features/license.js?v=20261215-focus1"></script>
-    <script src="js/app/pages/dashboard.js?v=20261215-focus1"></script>
-    <script src="js/app/pages/transactions.js?v=20261215-focus1"></script>
-    <script src="js/app/loans/core.js?v=20261215-focus1"></script>
-    <script src="js/app/loans/form.js?v=20261215-focus1"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261215-focus1"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261215-focus1"></script>
-    <script src="js/app/loans/detail.js?v=20261215-focus1"></script>
-    <script src="js/app/pages/reports.js?v=20261215-focus1"></script>
-    <script src="js/app/pages/settings.js?v=20261215-focus1"></script>
-    <script src="js/app/features/transaction-form.js?v=20261215-focus1"></script>
-    <script src="js/app/core/sync.js?v=20261215-focus1"></script>
-    <script src="js/app/features/csv-import.js?v=20261215-focus1"></script>
-    <script src="js/app/features/install.js?v=20261215-focus1"></script>
-    <script src="js/app/features/notifications.js?v=20261215-focus1"></script>
-    <script src="js/app/features/onboarding.js?v=20261215-focus1"></script>
-    <script src="js/app/app-shell.js?v=20261215-focus1"></script>
+    <script src="js/app/core/state.js?v=20270101-promo3"></script>
+    <script src="js/app/core/utils.js?v=20270101-promo3"></script>
+    <script src="js/app/core/data.js?v=20270101-promo3"></script>
+    <script src="js/app/core/ui.js?v=20270101-promo3"></script>
+    <script src="js/app/features/messages.js?v=20270101-promo3"></script>
+    <script src="js/app/features/license.js?v=20270101-promo3"></script>
+    <script src="js/app/pages/dashboard.js?v=20270101-promo3"></script>
+    <script src="js/app/pages/transactions.js?v=20270101-promo3"></script>
+    <script src="js/app/loans/core.js?v=20270101-promo3"></script>
+    <script src="js/app/loans/form.js?v=20270101-promo3"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20270101-promo3"></script>
+    <script src="js/app/loans/repayment-link.js?v=20270101-promo3"></script>
+    <script src="js/app/loans/detail.js?v=20270101-promo3"></script>
+    <script src="js/app/pages/reports.js?v=20270101-promo3"></script>
+    <script src="js/app/pages/settings.js?v=20270101-promo3"></script>
+    <script src="js/app/features/transaction-form.js?v=20270101-promo3"></script>
+    <script src="js/app/features/subscriptions.js?v=20270101-promo3"></script>
+    <script src="js/app/features/export-data.js?v=20270101-promo3"></script>
+    <script src="js/app/core/sync.js?v=20270101-promo3"></script>
+    <script src="js/app/features/csv-import.js?v=20270101-promo3"></script>
+    <script src="js/app/features/install.js?v=20270101-promo3"></script>
+    <script src="js/app/features/notifications.js?v=20270101-promo3"></script>
+    <script src="js/app/features/onboarding.js?v=20270101-promo3"></script>
+    <script src="js/app/features/feature-promo.js?v=20270101-promo3"></script>
+    <script src="js/app/app-shell.js?v=20270101-promo3"></script>
 </body>
 </html>

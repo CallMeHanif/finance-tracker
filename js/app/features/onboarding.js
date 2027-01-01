@@ -772,9 +772,12 @@ function openTutorialFromSettings() {
 // Called by license.js once ARAH and the user's data have loaded.
 window.arahOnboardingReady = function () {
     // Give the notification switch a moment to show its real state.
-    setTimeout(obDecideOnLoad, 900);
+    setTimeout(() => {
+        if (!obDecideOnLoad()) window.arahPromoReady?.();
+    }, 900);
 };
 
+// Returns whether the tutorial opens.
 function obDecideOnLoad() {
     ob.state = obLoad();
     const steps = obAvailableSteps();
@@ -782,11 +785,12 @@ function obDecideOnLoad() {
 
     if (ob.state.status === 'active') {
         obStart({});
-        return;
+        return true;
     }
     if (!requiredDone) {
-        if (ob.state.status !== 'declined') obShowWelcome();
-        return;
+        if (ob.state.status === 'declined') return false;
+        obShowWelcome();
+        return true;
     }
 
     // iPhone: reminders only work in the installed app, which has its own storage. A new account that opens the
@@ -802,5 +806,7 @@ function obDecideOnLoad() {
         !obDone(reminder)
     ) {
         obStart({});
+        return true;
     }
+    return false;
 }

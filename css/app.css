@@ -320,6 +320,35 @@ html.dark .user-polish #authGate input:focus {
     box-shadow: 0 0 16px rgba(34, 211, 238, 0.045);
 }
 
+/* The Transaksi title stays under the header while the list scrolls. */
+.tx-heading {
+    position: sticky;
+    top: 4rem;
+    z-index: 30;
+    margin: -0.75rem -1.5rem 0.15rem;
+    padding: 1rem 1.75rem 0.6rem;
+    clip-path: inset(0 -100vmax);
+}
+.tx-heading::before {
+    left: 1.5rem;
+    top: 7px;
+}
+.tx-heading.is-stuck {
+    background: #f8fafc;
+    box-shadow: 0 0 0 100vmax #f8fafc;
+}
+.dark .tx-heading.is-stuck {
+    background: #0b1220;
+    box-shadow: 0 0 0 100vmax #0b1220;
+}
+.tx-heading.is-stuck::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgba(14, 165, 233, 0.14);
+}
+
 .transaction-mobile-top {
     background: transparent !important;
     border-bottom: 0 !important;
@@ -395,6 +424,19 @@ html.dark .user-polish #authGate input:focus {
     transform: translateY(-50%);
     color: #94a3b8;
     pointer-events: none;
+}
+
+/* Form dropdowns: our own arrow, because the browser's sits against the edge. */
+.user-polish select:not(.tx-filter-select):not(.tx-chip-select) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.25rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    background-size: 1rem 1rem;
+    text-overflow: ellipsis;
+    cursor: pointer;
 }
 
 /* Mobile transaction filters: three equal columns, full width, nothing scrolls or gets clipped. */
@@ -1161,5 +1203,348 @@ html.dark .auth-meter i.is-on {
 @media (prefers-reduced-motion: reduce) {
     .auth-tab-pill {
         transition: none;
+    }
+}
+
+/* ---------- langganan & download data ---------- */
+/* The blue card, as wide and as compact as the totals card on the Transaksi page. */
+.sub-hero {
+    padding: 1rem;
+    border-radius: 1rem;
+    background: radial-gradient(120% 140% at 100% 0, #0a7fd6 0%, #0056a3 45%, #003a70 100%);
+    color: #ffffff;
+}
+.sub-hero p,
+.sub-hero small {
+    display: block;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.6875rem;
+}
+.sub-hero strong {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.75rem;
+    overflow-wrap: anywhere;
+}
+.sub-progress {
+    overflow: hidden;
+    height: 0.3rem;
+    margin: 0.45rem 0 0.4rem;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+}
+.sub-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #ffffff;
+}
+.sub-hero dl {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+.sub-hero dt {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.625rem;
+}
+.sub-hero dd {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+.sub-filter {
+    width: 8.25rem !important;
+}
+@media (max-width: 480px) {
+    .sub-filter {
+        width: calc(50vw - 2.9rem) !important;
+    }
+}
+.sub-hero.is-wide dd {
+    font-size: 0.8125rem;
+}
+@media (min-width: 768px) {
+    .sub-hero.is-wide {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 3rem;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+    }
+    .sub-hero.is-wide strong {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+    .sub-hero.is-wide dl {
+        justify-content: flex-end;
+        gap: 0.5rem 2rem;
+        margin-top: 0;
+    }
+    .sub-hero.is-wide dt {
+        font-size: 0.6875rem;
+    }
+    .sub-hero.is-wide dd {
+        font-size: 1rem;
+    }
+}
+.sub-hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.sub-hero-status {
+    flex-shrink: 0;
+    padding: 0.2rem 0.65rem;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+.sub-facts div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    font-size: 0.75rem;
+}
+.sub-facts div + div {
+    border-top: 1px solid #e2e8f0;
+}
+.dark .sub-facts div + div {
+    border-color: #1e293b;
+}
+.sub-facts dd {
+    color: #0f172a;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.dark .sub-facts dd {
+    color: #f1f5f9;
+}
+.sub-facts dt {
+    flex-shrink: 0;
+    color: #94a3b8;
+}
+.sub-facts dd {
+    text-align: right;
+}
+.sub-segment {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #f1f5f9;
+}
+.dark .sub-segment {
+    border-color: #1e293b;
+    background: #0f172a;
+}
+.sub-segment button {
+    padding: 0.55rem 0.5rem;
+    border-radius: 0.55rem;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.sub-segment [aria-pressed='true'] {
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    color: #0056a3;
+}
+.dark .sub-segment [aria-pressed='true'] {
+    background: #1e293b;
+    color: #ffffff;
+}
+.sub-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+.sub-shortcuts button {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding: 0.9rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    text-align: left;
+}
+.dark .sub-shortcuts button {
+    border-color: #1e293b;
+    background: #0f172a;
+}
+.sub-shortcuts b {
+    color: #0f172a;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.dark .sub-shortcuts b {
+    color: #ffffff;
+}
+.sub-shortcuts small {
+    color: #94a3b8;
+    font-size: 0.6875rem;
+    line-height: 1.35;
+}
+.sub-shortcuts small.is-due {
+    color: #d97706;
+    font-weight: 600;
+}
+.dark .sub-shortcuts small.is-due {
+    color: #fcd34d;
+}
+.sub-shortcut-icon {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.75rem;
+    background: rgba(14, 165, 233, 0.12);
+    color: #0ea5e9;
+}
+.sub-shortcut-icon.is-violet {
+    background: rgba(139, 92, 246, 0.13);
+    color: #8b5cf6;
+}
+.sub-shortcut-icon svg {
+    width: 1rem;
+    height: 1rem;
+}
+/* Six menu items: tighter on tablets so the header does not overflow. */
+@media (min-width: 768px) and (max-width: 860px) {
+    .user-desktop-nav {
+        gap: 0 !important;
+    }
+    .user-desktop-nav-button {
+        padding-inline: 0.55rem;
+    }
+}
+
+/* "Fitur Baru" modal on the dashboard */
+.promo {
+    width: min(24rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.promo::backdrop {
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
+}
+.promo[open] {
+    animation: promo-in 0.3s ease-out;
+}
+@keyframes promo-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+.promo-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    outline: none;
+}
+.promo-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+.promo-close:hover {
+    color: #ffffff;
+}
+.promo-banner {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    height: 14.5rem;
+    overflow: hidden;
+    padding: 1.1rem 1.5rem 0;
+    background: radial-gradient(120% 140% at 100% 0, #0a7fd6 0%, #0056a3 45%, #003a70 100%);
+}
+.promo-banner em {
+    padding: 0.25rem 0.7rem;
+    border-radius: 99px;
+    background: #ffffff;
+    color: #0056a3;
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: 700;
+}
+.promo-card {
+    width: 100%;
+    padding: 0.4rem 1rem 2rem;
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 1.25rem 2.5rem rgba(0, 20, 45, 0.35);
+    transform: rotate(-3deg);
+}
+.promo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0;
+    color: #0f172a;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.promo-row + .promo-row {
+    border-top: 1px solid #eef2f7;
+}
+.promo-row svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: #0056a3;
+}
+.promo-row span {
+    flex: 1;
+    min-width: 0;
+}
+.promo-row small {
+    display: block;
+    color: #64748b;
+    font-size: 0.625rem;
+    font-weight: 500;
+}
+.promo-row b {
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.35rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.promo-row .is-paid {
+    background: #ecfdf5;
+    color: #047857;
+}
+.promo-row .is-due {
+    background: #fffbeb;
+    color: #b45309;
+}
+@media (prefers-reduced-motion: reduce) {
+    .promo[open] {
+        animation: none;
     }
 }
