@@ -1469,12 +1469,10 @@ html.dark .auth-meter i.is-on {
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
-    border-radius: 99px;
-    background: rgba(0, 27, 54, 0.35);
-    color: #ffffff;
+    color: rgba(255, 255, 255, 0.85);
 }
 .promo-close:hover {
-    background: rgba(0, 27, 54, 0.6);
+    color: #ffffff;
 }
 .promo-banner {
     display: grid;

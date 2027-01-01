@@ -1,8 +1,14 @@
 // "Fitur Baru" on the dashboard: shown once a day, on the first three days the user opens ARAH
 // after the feature came out. Those days need not follow each other. Remembered per account on
-// this device. For the next feature: change PROMO_ID and the #featurePromo content in index.html.
+// this device. For the next feature: change PROMO_ID, promoFeatureUsed and the #featurePromo
+// content in index.html.
 const PROMO_ID = 'langganan';
 const PROMO_DAYS = 3;
+
+// Someone who already has the category knows the feature.
+function promoFeatureUsed() {
+    return subscriptions.length > 0 || userCategories.expense.some(subIsSubscriptionCategory);
+}
 
 function promoKey() {
     return `arahPromo:${PROMO_ID}:${window.ARAHAuth?.getUser?.()?.id || 'anon'}`;
@@ -22,6 +28,7 @@ function showFeaturePromo() {
     const today = getToday();
     const days = promoDays();
     if (!dialog || dialog.open || days.includes(today) || days.length >= PROMO_DAYS) return;
+    if (promoFeatureUsed()) return;
     // Never on top of the tutorial, a form, or another page.
     if (activePage !== 'dashboard' || ob.view || obBlockingModalOpen()) return;
 
