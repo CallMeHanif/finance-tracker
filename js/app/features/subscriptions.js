@@ -1,6 +1,7 @@
-// Langganan: what the user pays every month, year or other fixed period. Only expenses in the category "Langganan"
-// count. Payments with the same name belong to one subscription, and its status follows them, so
-// it is never stored. A saved record only holds what the user added or changed by hand.
+// Langganan: what the user pays every month, year or other fixed period. Only expenses in the
+// category "Langganan" count. Payments with the same name belong to one subscription, and its
+// status follows them, so it is never stored. A saved record only holds what the user added or
+// changed by hand.
 let subscriptions = [];
 // Names the user marked as "Bukan Langganan".
 let excludedSubscriptionNames = [];
@@ -16,6 +17,7 @@ const SUB_MONTHS =
     'januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|' +
     'jan|feb|mar|apr|jun|jul|agu|agt|sep|sept|okt|nov|des';
 const SUB_NAME_TAIL = new RegExp(`\\s+(?:(?:${SUB_MONTHS})(?:\\s+(?:20)?\\d{2})?|20\\d{2})$`, 'i');
+
 // ---------- names, dates and payments ----------
 // "Bayar listrik Desember 2026" and "bayar listrik" are the same subscription.
 function subNameKey(name) {
@@ -289,7 +291,8 @@ function putSubscription(subscription) {
 async function renameSubscriptionAccount(oldName, newName) {
     if (oldName === newName) return;
     for (const item of subscriptions.filter(entry => entry.account === oldName)) {
-        await putSubscription({ ...item, account: newName });
+        // One message is enough when there is no internet.
+        if (!(await putSubscription({ ...item, account: newName }))) return;
     }
 }
 

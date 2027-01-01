@@ -28,7 +28,8 @@ function showFeaturePromo() {
     const today = getToday();
     const days = promoDays();
     if (!dialog || dialog.open || days.includes(today) || days.length >= PROMO_DAYS) return;
-    if (promoFeatureUsed()) return;
+    // Until the data has loaded, everyone looks like someone without the category.
+    if (subscriptionsState !== 'ready' || promoFeatureUsed()) return;
     // Never on top of the tutorial, a form, or another page.
     if (activePage !== 'dashboard' || ob.view || obBlockingModalOpen()) return;
 
@@ -49,8 +50,12 @@ function tryNewFeature() {
 
 // Called by onboarding.js after loading, when the tutorial does not open.
 let promoReady = false;
-window.arahPromoReady = function () {
+window.arahPromoReady = async function () {
     promoReady = true;
+    // Wait for the subscriptions and for the opening screen to fade, at most ten seconds.
+    for (let i = 0; i < 40 && (subscriptionsState !== 'ready' || obBlockingModalOpen()); i += 1) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+    }
     showFeaturePromo();
 };
 
