@@ -1430,3 +1430,123 @@ html.dark .auth-meter i.is-on {
         padding-inline: 0.55rem;
     }
 }
+
+/* "Fitur Baru" modal on the dashboard */
+.promo {
+    width: min(24rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.promo::backdrop {
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
+}
+.promo[open] {
+    animation: promo-in 0.3s ease-out;
+}
+@keyframes promo-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+.promo-box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    outline: none;
+}
+.promo-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 99px;
+    background: rgba(0, 27, 54, 0.35);
+    color: #ffffff;
+}
+.promo-close:hover {
+    background: rgba(0, 27, 54, 0.6);
+}
+.promo-banner {
+    display: grid;
+    justify-items: start;
+    gap: 1.25rem;
+    height: 14.5rem;
+    overflow: hidden;
+    padding: 1.1rem 1.5rem 0;
+    background: radial-gradient(120% 140% at 100% 0, #0a7fd6 0%, #0056a3 45%, #003a70 100%);
+}
+.promo-banner em {
+    padding: 0.25rem 0.7rem;
+    border-radius: 99px;
+    background: #ffffff;
+    color: #0056a3;
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: 700;
+}
+.promo-card {
+    width: 100%;
+    padding: 0.4rem 1rem 2rem;
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 1.25rem 2.5rem rgba(0, 20, 45, 0.35);
+    transform: rotate(-3deg);
+}
+.promo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0;
+    color: #0f172a;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.promo-row + .promo-row {
+    border-top: 1px solid #eef2f7;
+}
+.promo-row svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: #0056a3;
+}
+.promo-row span {
+    flex: 1;
+    min-width: 0;
+}
+.promo-row small {
+    display: block;
+    color: #64748b;
+    font-size: 0.625rem;
+    font-weight: 500;
+}
+.promo-row b {
+    padding: 0.15rem 0.45rem;
+    border-radius: 0.35rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.promo-row .is-paid {
+    background: #ecfdf5;
+    color: #047857;
+}
+.promo-row .is-due {
+    background: #fffbeb;
+    color: #b45309;
+}
+@media (prefers-reduced-motion: reduce) {
+    .promo[open] {
+        animation: none;
+    }
+}

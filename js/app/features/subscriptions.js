@@ -537,6 +537,22 @@ function renderSubscriptionsPage() {
     const all = subWithStatus();
     const active = all.filter(item => item.status === 'active');
 
+    // Nothing can show up here without the category, so that comes first.
+    if (!all.length && !userCategories.expense.some(subIsSubscriptionCategory)) {
+        page.innerHTML =
+            subHeadingHtml() +
+            subEmptyHtml(
+                'tag',
+                'Tambahkan kategori Langganan',
+                `<p class="mt-1 text-xs text-slate-400">Hanya transaksi berkategori Langganan yang muncul di sini.</p>
+                <button type="button" onclick="ensureSubscriptionCategory()" class="mt-4 ${SUB_PRIMARY_BUTTON}">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Tambah Kategori
+                </button>`
+            );
+        return;
+    }
+
     if (!all.length) {
         page.innerHTML =
             subHeadingHtml() +

@@ -30,13 +30,13 @@
         content="ARAH adalah personal finance tracker untuk mencatat dan memahami perjalanan keuanganmu."
     >
 
-    <link rel="stylesheet" href="css/styles.css?v=20261230-pdf2">
+    <link rel="stylesheet" href="css/styles.css?v=20270101-promo1">
     <script src="https://unpkg.com/lucide@1.23.0/dist/umd/lucide.min.js" integrity="sha384-ouAVEJVCMsf8Svzn+BwqbaBhxBEA0xgeVBhHnxmWd+Wqyv18yhWCQwGegFD/OHLq" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/app.css?v=20261230-pdf2">
+    <link rel="stylesheet" href="css/app.css?v=20270101-promo1">
 </head>
 <body class="user-polish min-h-screen overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-[#0b1220] dark:text-slate-100 flex flex-col transition-colors duration-200">
 
@@ -3225,6 +3225,25 @@
         </div>
     </div>
 
+    <dialog id="featurePromo" class="promo" aria-labelledby="featurePromoTitle" onclick="if (event.target === this) this.close()">
+        <div tabindex="-1" autofocus class="promo-box bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <button type="button" class="promo-close" onclick="document.getElementById('featurePromo').close()" aria-label="Tutup"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <div class="promo-banner" aria-hidden="true">
+                <em>Fitur Baru</em>
+                <div class="promo-card">
+                    <div class="promo-row"><i data-lucide="wifi"></i><span>Internet Rumah<small>Rp 350.000 / bulan</small></span><b class="is-due">Besok</b></div>
+                    <div class="promo-row"><i data-lucide="music"></i><span>Musik<small>Rp 60.000 / bulan</small></span><b class="is-paid">Sudah Lunas</b></div>
+                    <div class="promo-row"><i data-lucide="cloud"></i><span>Cloud<small>Rp 480.000 / tahun</small></span><b class="is-paid">Sudah Lunas</b></div>
+                </div>
+            </div>
+            <div class="p-5 text-center">
+                <h2 id="featurePromoTitle" class="text-base font-bold text-slate-900 dark:text-white">Pantau Semua Langgananmu</h2>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Lihat apa saja langgananmu, kapan jatuh temponya, dan berapa totalnya.</p>
+                <button type="button" onclick="tryNewFeature()" class="mt-4 w-full bg-blueSystem-500 hover:bg-blueSystem-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all">Coba Sekarang!</button>
+            </div>
+        </div>
+    </dialog>
+
     <div id="wipeDataModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-950 border border-rose-200 dark:border-rose-900/50 rounded-2xl shadow-xl max-w-md w-full p-6 text-center space-y-4">
             <div class="mx-auto w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950/40 flex items-center justify-center text-rose-600 dark:text-rose-400"><i data-lucide="trash-2" class="w-7 h-7"></i></div>
@@ -3298,36 +3317,37 @@
     function closeDeleteAllModal() { document.getElementById('wipeDataModal').classList.add('hidden'); }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js" integrity="sha384-MhdBahOTIV3CpyD9W5Cfvb/bMUsDKr1ARTnj24oak3VWKpT5Zc3KJsAEkfDjJWCY" crossorigin="anonymous"></script>
-    <script src="js/services/config.js?v=20261230-pdf2"></script>
-    <script src="js/services/auth.js?v=20261230-pdf2"></script>
-    <script src="js/services/vault.js?v=20261230-pdf2"></script>
-    <script src="js/services/data.js?v=20261230-pdf2"></script>
-    <script src="js/services/subscriptions.js?v=20261230-pdf2"></script>
-    <script src="js/services/activity.js?v=20261230-pdf2"></script>
+    <script src="js/services/config.js?v=20270101-promo1"></script>
+    <script src="js/services/auth.js?v=20270101-promo1"></script>
+    <script src="js/services/vault.js?v=20270101-promo1"></script>
+    <script src="js/services/data.js?v=20270101-promo1"></script>
+    <script src="js/services/subscriptions.js?v=20270101-promo1"></script>
+    <script src="js/services/activity.js?v=20270101-promo1"></script>
     <!-- App scripts: load order matters (later files use functions from earlier ones). -->
-    <script src="js/app/core/state.js?v=20261230-pdf2"></script>
-    <script src="js/app/core/utils.js?v=20261230-pdf2"></script>
-    <script src="js/app/core/data.js?v=20261230-pdf2"></script>
-    <script src="js/app/core/ui.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/messages.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/license.js?v=20261230-pdf2"></script>
-    <script src="js/app/pages/dashboard.js?v=20261230-pdf2"></script>
-    <script src="js/app/pages/transactions.js?v=20261230-pdf2"></script>
-    <script src="js/app/loans/core.js?v=20261230-pdf2"></script>
-    <script src="js/app/loans/form.js?v=20261230-pdf2"></script>
-    <script src="js/app/loans/repayment-flow.js?v=20261230-pdf2"></script>
-    <script src="js/app/loans/repayment-link.js?v=20261230-pdf2"></script>
-    <script src="js/app/loans/detail.js?v=20261230-pdf2"></script>
-    <script src="js/app/pages/reports.js?v=20261230-pdf2"></script>
-    <script src="js/app/pages/settings.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/transaction-form.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/subscriptions.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/export-data.js?v=20261230-pdf2"></script>
-    <script src="js/app/core/sync.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/csv-import.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/install.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/notifications.js?v=20261230-pdf2"></script>
-    <script src="js/app/features/onboarding.js?v=20261230-pdf2"></script>
-    <script src="js/app/app-shell.js?v=20261230-pdf2"></script>
+    <script src="js/app/core/state.js?v=20270101-promo1"></script>
+    <script src="js/app/core/utils.js?v=20270101-promo1"></script>
+    <script src="js/app/core/data.js?v=20270101-promo1"></script>
+    <script src="js/app/core/ui.js?v=20270101-promo1"></script>
+    <script src="js/app/features/messages.js?v=20270101-promo1"></script>
+    <script src="js/app/features/license.js?v=20270101-promo1"></script>
+    <script src="js/app/pages/dashboard.js?v=20270101-promo1"></script>
+    <script src="js/app/pages/transactions.js?v=20270101-promo1"></script>
+    <script src="js/app/loans/core.js?v=20270101-promo1"></script>
+    <script src="js/app/loans/form.js?v=20270101-promo1"></script>
+    <script src="js/app/loans/repayment-flow.js?v=20270101-promo1"></script>
+    <script src="js/app/loans/repayment-link.js?v=20270101-promo1"></script>
+    <script src="js/app/loans/detail.js?v=20270101-promo1"></script>
+    <script src="js/app/pages/reports.js?v=20270101-promo1"></script>
+    <script src="js/app/pages/settings.js?v=20270101-promo1"></script>
+    <script src="js/app/features/transaction-form.js?v=20270101-promo1"></script>
+    <script src="js/app/features/subscriptions.js?v=20270101-promo1"></script>
+    <script src="js/app/features/export-data.js?v=20270101-promo1"></script>
+    <script src="js/app/core/sync.js?v=20270101-promo1"></script>
+    <script src="js/app/features/csv-import.js?v=20270101-promo1"></script>
+    <script src="js/app/features/install.js?v=20270101-promo1"></script>
+    <script src="js/app/features/notifications.js?v=20270101-promo1"></script>
+    <script src="js/app/features/onboarding.js?v=20270101-promo1"></script>
+    <script src="js/app/features/feature-promo.js?v=20270101-promo1"></script>
+    <script src="js/app/app-shell.js?v=20270101-promo1"></script>
 </body>
 </html>
